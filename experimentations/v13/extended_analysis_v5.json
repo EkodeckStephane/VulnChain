@@ -1,0 +1,702 @@
+{
+  "matching_sensitivity": {
+    "current_allfiles_family_basename": {
+      "C1_SAST": {
+        "tp": 27,
+        "fp": 27,
+        "fn": 156,
+        "precision": 0.5,
+        "recall": 0.1475,
+        "f1": 0.2278
+      },
+      "C2_LLM_isolated": {
+        "tp": 103,
+        "fp": 338,
+        "fn": 80,
+        "precision": 0.2336,
+        "recall": 0.5628,
+        "f1": 0.3301
+      },
+      "C3_LLM_raw_context": {
+        "tp": 92,
+        "fp": 405,
+        "fn": 91,
+        "precision": 0.1851,
+        "recall": 0.5027,
+        "f1": 0.2706
+      },
+      "VulnChain": {
+        "tp": 103,
+        "fp": 258,
+        "fn": 80,
+        "precision": 0.2853,
+        "recall": 0.5628,
+        "f1": 0.3787
+      },
+      "delta_vc_c2": 0.0486
+    },
+    "allfiles_exactcwe_basename": {
+      "C1_SAST": {
+        "tp": 23,
+        "fp": 30,
+        "fn": 160,
+        "precision": 0.434,
+        "recall": 0.1257,
+        "f1": 0.1949
+      },
+      "C2_LLM_isolated": {
+        "tp": 95,
+        "fp": 366,
+        "fn": 88,
+        "precision": 0.2061,
+        "recall": 0.5191,
+        "f1": 0.295
+      },
+      "C3_LLM_raw_context": {
+        "tp": 87,
+        "fp": 441,
+        "fn": 96,
+        "precision": 0.1648,
+        "recall": 0.4754,
+        "f1": 0.2447
+      },
+      "VulnChain": {
+        "tp": 95,
+        "fp": 284,
+        "fn": 88,
+        "precision": 0.2507,
+        "recall": 0.5191,
+        "f1": 0.3381
+      },
+      "delta_vc_c2": 0.0431
+    },
+    "allfiles_family_exactpath": {
+      "C1_SAST": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 183,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "C2_LLM_isolated": {
+        "tp": 99,
+        "fp": 402,
+        "fn": 84,
+        "precision": 0.1976,
+        "recall": 0.541,
+        "f1": 0.2895
+      },
+      "C3_LLM_raw_context": {
+        "tp": 89,
+        "fp": 499,
+        "fn": 94,
+        "precision": 0.1514,
+        "recall": 0.4863,
+        "f1": 0.2309
+      },
+      "VulnChain": {
+        "tp": 99,
+        "fp": 305,
+        "fn": 84,
+        "precision": 0.245,
+        "recall": 0.541,
+        "f1": 0.3373
+      },
+      "delta_vc_c2": 0.0478
+    },
+    "primary_family_exactpath": {
+      "C1_SAST": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 183,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "C2_LLM_isolated": {
+        "tp": 93,
+        "fp": 417,
+        "fn": 90,
+        "precision": 0.1824,
+        "recall": 0.5082,
+        "f1": 0.2684
+      },
+      "C3_LLM_raw_context": {
+        "tp": 83,
+        "fp": 517,
+        "fn": 100,
+        "precision": 0.1383,
+        "recall": 0.4536,
+        "f1": 0.212
+      },
+      "VulnChain": {
+        "tp": 93,
+        "fp": 319,
+        "fn": 90,
+        "precision": 0.2257,
+        "recall": 0.5082,
+        "f1": 0.3126
+      },
+      "delta_vc_c2": 0.0442
+    },
+    "primary_exactcwe_exactpath": {
+      "C1_SAST": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 183,
+        "precision": 0,
+        "recall": 0.0,
+        "f1": 0
+      },
+      "C2_LLM_isolated": {
+        "tp": 89,
+        "fp": 423,
+        "fn": 94,
+        "precision": 0.1738,
+        "recall": 0.4863,
+        "f1": 0.2561
+      },
+      "C3_LLM_raw_context": {
+        "tp": 78,
+        "fp": 527,
+        "fn": 105,
+        "precision": 0.1289,
+        "recall": 0.4262,
+        "f1": 0.198
+      },
+      "VulnChain": {
+        "tp": 89,
+        "fp": 325,
+        "fn": 94,
+        "precision": 0.215,
+        "recall": 0.4863,
+        "f1": 0.2982
+      },
+      "delta_vc_c2": 0.0421
+    }
+  },
+  "ablation_by_project": {
+    "webapp_alpha": {
+      "raw_multiagent_locals": {
+        "tp": 10,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.833333,
+        "recall": 0.833333,
+        "f1": 0.833333
+      },
+      "plus_dedup_consolidation": {
+        "tp": 10,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.833333,
+        "recall": 0.833333,
+        "f1": 0.833333
+      },
+      "full_v13_audit_consolidation": {
+        "tp": 10,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.833333,
+        "recall": 0.833333,
+        "f1": 0.833333
+      },
+      "C2_reference": {
+        "tp": 10,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.833333,
+        "recall": 0.833333,
+        "f1": 0.833333
+      }
+    },
+    "webapp_beta": {
+      "raw_multiagent_locals": {
+        "tp": 19,
+        "fp": 67,
+        "fn": 7,
+        "precision": 0.22093,
+        "recall": 0.730769,
+        "f1": 0.339286
+      },
+      "plus_dedup_consolidation": {
+        "tp": 19,
+        "fp": 67,
+        "fn": 7,
+        "precision": 0.22093,
+        "recall": 0.730769,
+        "f1": 0.339286
+      },
+      "full_v13_audit_consolidation": {
+        "tp": 19,
+        "fp": 52,
+        "fn": 7,
+        "precision": 0.267606,
+        "recall": 0.730769,
+        "f1": 0.391753
+      },
+      "C2_reference": {
+        "tp": 19,
+        "fp": 67,
+        "fn": 7,
+        "precision": 0.22093,
+        "recall": 0.730769,
+        "f1": 0.339286
+      }
+    },
+    "webapp_delta": {
+      "raw_multiagent_locals": {
+        "tp": 51,
+        "fp": 245,
+        "fn": 54,
+        "precision": 0.172297,
+        "recall": 0.485714,
+        "f1": 0.254364
+      },
+      "plus_dedup_consolidation": {
+        "tp": 51,
+        "fp": 245,
+        "fn": 54,
+        "precision": 0.172297,
+        "recall": 0.485714,
+        "f1": 0.254364
+      },
+      "full_v13_audit_consolidation": {
+        "tp": 51,
+        "fp": 185,
+        "fn": 54,
+        "precision": 0.216102,
+        "recall": 0.485714,
+        "f1": 0.29912
+      },
+      "C2_reference": {
+        "tp": 51,
+        "fp": 245,
+        "fn": 54,
+        "precision": 0.172297,
+        "recall": 0.485714,
+        "f1": 0.254364
+      }
+    },
+    "webapp_epsilon": {
+      "raw_multiagent_locals": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 11,
+        "precision": 0.555556,
+        "recall": 0.3125,
+        "f1": 0.4
+      },
+      "plus_dedup_consolidation": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 11,
+        "precision": 0.555556,
+        "recall": 0.3125,
+        "f1": 0.4
+      },
+      "full_v13_audit_consolidation": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 11,
+        "precision": 0.555556,
+        "recall": 0.3125,
+        "f1": 0.4
+      },
+      "C2_reference": {
+        "tp": 5,
+        "fp": 4,
+        "fn": 11,
+        "precision": 0.555556,
+        "recall": 0.3125,
+        "f1": 0.4
+      }
+    },
+    "webapp_eta": {
+      "raw_multiagent_locals": {
+        "tp": 5,
+        "fp": 7,
+        "fn": 2,
+        "precision": 0.416667,
+        "recall": 0.714286,
+        "f1": 0.526316
+      },
+      "plus_dedup_consolidation": {
+        "tp": 5,
+        "fp": 7,
+        "fn": 2,
+        "precision": 0.416667,
+        "recall": 0.714286,
+        "f1": 0.526316
+      },
+      "full_v13_audit_consolidation": {
+        "tp": 5,
+        "fp": 6,
+        "fn": 2,
+        "precision": 0.454545,
+        "recall": 0.714286,
+        "f1": 0.555556
+      },
+      "C2_reference": {
+        "tp": 5,
+        "fp": 7,
+        "fn": 2,
+        "precision": 0.416667,
+        "recall": 0.714286,
+        "f1": 0.526316
+      }
+    },
+    "webapp_zeta": {
+      "raw_multiagent_locals": {
+        "tp": 13,
+        "fp": 13,
+        "fn": 4,
+        "precision": 0.5,
+        "recall": 0.764706,
+        "f1": 0.604651
+      },
+      "plus_dedup_consolidation": {
+        "tp": 13,
+        "fp": 13,
+        "fn": 4,
+        "precision": 0.5,
+        "recall": 0.764706,
+        "f1": 0.604651
+      },
+      "full_v13_audit_consolidation": {
+        "tp": 13,
+        "fp": 9,
+        "fn": 4,
+        "precision": 0.590909,
+        "recall": 0.764706,
+        "f1": 0.666667
+      },
+      "C2_reference": {
+        "tp": 13,
+        "fp": 13,
+        "fn": 4,
+        "precision": 0.5,
+        "recall": 0.764706,
+        "f1": 0.604651
+      }
+    }
+  },
+  "ablation_pooled": {
+    "raw_multiagent_locals": {
+      "tp": 103,
+      "fp": 338,
+      "fn": 80,
+      "precision": 0.2336,
+      "recall": 0.5628,
+      "f1": 0.3301
+    },
+    "plus_dedup_consolidation": {
+      "tp": 103,
+      "fp": 338,
+      "fn": 80,
+      "precision": 0.2336,
+      "recall": 0.5628,
+      "f1": 0.3301
+    },
+    "full_v13_audit_consolidation": {
+      "tp": 103,
+      "fp": 258,
+      "fn": 80,
+      "precision": 0.2853,
+      "recall": 0.5628,
+      "f1": 0.3787
+    },
+    "C2_reference": {
+      "tp": 103,
+      "fp": 338,
+      "fn": 80,
+      "precision": 0.2336,
+      "recall": 0.5628,
+      "f1": 0.3301
+    }
+  },
+  "cost_by_project": [
+    {
+      "project": "webapp_alpha",
+      "files": 8,
+      "calls": 31,
+      "tokens_in": 168714,
+      "tokens_out": 20770,
+      "tokens_total": 189484,
+      "cost_usd": 0.06839978000000001,
+      "f1_vc": 0.8333333333333334,
+      "f1_c2": 0.8333333333333334,
+      "delta_f1": 0.0,
+      "calls_per_file": 3.875,
+      "tokens_per_file": 23685.5,
+      "cost_per_file": 0.008549972500000001,
+      "cost_per_call": 0.0022064445161290324
+    },
+    {
+      "project": "webapp_beta",
+      "files": 201,
+      "calls": 763,
+      "tokens_in": 6391180,
+      "tokens_out": 251681,
+      "tokens_total": 6642861,
+      "cost_usd": 2.0024677,
+      "f1_vc": 0.3917525773195876,
+      "f1_c2": 0.3392857142857143,
+      "delta_f1": 0.05246686303387332,
+      "calls_per_file": 3.7960199004975124,
+      "tokens_per_file": 33049.05970149254,
+      "cost_per_file": 0.009962525870646766,
+      "cost_per_call": 0.0026244661861074704
+    },
+    {
+      "project": "webapp_delta",
+      "files": 488,
+      "calls": 1934,
+      "tokens_in": 20207566,
+      "tokens_out": 2146041,
+      "tokens_total": 22353607,
+      "cost_usd": 7.816687920000001,
+      "f1_vc": 0.2991202346041056,
+      "f1_c2": 0.2543640897755611,
+      "delta_f1": 0.04475614482854451,
+      "calls_per_file": 3.9631147540983607,
+      "tokens_per_file": 45806.57172131148,
+      "cost_per_file": 0.0160178031147541,
+      "cost_per_call": 0.004041720744570838
+    },
+    {
+      "project": "webapp_epsilon",
+      "files": 28,
+      "calls": 81,
+      "tokens_in": 540852,
+      "tokens_out": 19454,
+      "tokens_total": 560306,
+      "cost_usd": 0.16742944,
+      "f1_vc": 0.39999999999999997,
+      "f1_c2": 0.39999999999999997,
+      "delta_f1": 0.0,
+      "calls_per_file": 2.892857142857143,
+      "tokens_per_file": 20010.928571428572,
+      "cost_per_file": 0.005979622857142858,
+      "cost_per_call": 0.0020670301234567904
+    },
+    {
+      "project": "webapp_eta",
+      "files": 31,
+      "calls": 102,
+      "tokens_in": 555000,
+      "tokens_out": 60000,
+      "tokens_total": 615000,
+      "cost_usd": 0.2247,
+      "f1_vc": 0.5555555555555556,
+      "f1_c2": 0.5263157894736842,
+      "delta_f1": 0.0292397660818714,
+      "calls_per_file": 3.2903225806451615,
+      "tokens_per_file": 19838.709677419356,
+      "cost_per_file": 0.007248387096774194,
+      "cost_per_call": 0.0022029411764705885
+    },
+    {
+      "project": "webapp_zeta",
+      "files": 55,
+      "calls": 191,
+      "tokens_in": 1445884,
+      "tokens_out": 120110,
+      "tokens_total": 1565994,
+      "cost_usd": 0.52250968,
+      "f1_vc": 0.6666666666666667,
+      "f1_c2": 0.6046511627906976,
+      "delta_f1": 0.0620155038759691,
+      "calls_per_file": 3.4727272727272727,
+      "tokens_per_file": 28472.618181818183,
+      "cost_per_file": 0.009500175999999999,
+      "cost_per_call": 0.0027356527748691097
+    }
+  ],
+  "cost_totals": {
+    "files": 811,
+    "calls": 3102,
+    "tokens_in": 29309196,
+    "tokens_out": 2618056,
+    "tokens_total": 31927252,
+    "cost_usd": 10.80219452
+  },
+  "cost_correlations_spearman": {
+    "files_vs_calls": {
+      "rho": 1.0,
+      "p": 0.0
+    },
+    "files_vs_cost": {
+      "rho": 1.0,
+      "p": 0.0
+    },
+    "files_vs_tokens": {
+      "rho": 1.0,
+      "p": 0.0
+    },
+    "cost_vs_delta_f1": {
+      "rho": 0.7537,
+      "p": 0.0835
+    }
+  },
+  "h2_relations_by_cwe": {
+    "CWE-79": 20,
+    "CWE-347": 19,
+    "CWE-22": 10,
+    "CWE-918": 7,
+    "CWE-89": 5,
+    "CWE-78": 4,
+    "CWE-639": 3,
+    "CWE-117": 3,
+    "CWE-601": 2,
+    "CWE-94": 2,
+    "CWE-862": 2,
+    "CWE-434": 1,
+    "CWE-502": 1,
+    "CWE-915": 1
+  },
+  "h2_test_related_edges": {
+    "webapp_alpha": {
+      "test_related": 0,
+      "total": 2,
+      "pct": 0.0
+    },
+    "webapp_beta": {
+      "test_related": 0,
+      "total": 3,
+      "pct": 0.0
+    },
+    "webapp_delta": {
+      "test_related": 24,
+      "total": 42,
+      "pct": 57.1
+    },
+    "webapp_epsilon": {
+      "test_related": 0,
+      "total": 2,
+      "pct": 0.0
+    },
+    "webapp_eta": {
+      "test_related": 0,
+      "total": 3,
+      "pct": 0.0
+    },
+    "webapp_zeta": {
+      "test_related": 0,
+      "total": 28,
+      "pct": 0.0
+    }
+  },
+  "h2_test_filter_sensitivity": {
+    "webapp_alpha": {
+      "relations_before": 2,
+      "relations_after": 2,
+      "removed": 0,
+      "gt": 6,
+      "found_before": 1,
+      "found_after": 1
+    },
+    "webapp_beta": {
+      "relations_before": 3,
+      "relations_after": 3,
+      "removed": 0,
+      "gt": 5,
+      "found_before": 0,
+      "found_after": 0
+    },
+    "webapp_delta": {
+      "relations_before": 42,
+      "relations_after": 18,
+      "removed": 24,
+      "gt": 6,
+      "found_before": 0,
+      "found_after": 0
+    },
+    "webapp_epsilon": {
+      "relations_before": 2,
+      "relations_after": 2,
+      "removed": 0,
+      "gt": 3,
+      "found_before": 0,
+      "found_after": 0
+    },
+    "webapp_eta": {
+      "relations_before": 3,
+      "relations_after": 3,
+      "removed": 0,
+      "gt": 4,
+      "found_before": 1,
+      "found_after": 1
+    },
+    "webapp_zeta": {
+      "relations_before": 28,
+      "relations_after": 28,
+      "removed": 0,
+      "gt": 4,
+      "found_before": 3,
+      "found_after": 3
+    }
+  },
+  "h2_test_filter_totals": {
+    "relations_before": 80,
+    "relations_after": 56,
+    "removed": 24,
+    "gt": 28,
+    "found_before": 5,
+    "found_after": 5
+  },
+  "h2_by_project": {
+    "webapp_alpha": {
+      "raw_paths": 2,
+      "all_relations": 2,
+      "propagable": 2,
+      "gt": 6,
+      "found": 1
+    },
+    "webapp_beta": {
+      "raw_paths": 3,
+      "all_relations": 3,
+      "propagable": 3,
+      "gt": 5,
+      "found": 0
+    },
+    "webapp_delta": {
+      "raw_paths": 48,
+      "all_relations": 42,
+      "propagable": 42,
+      "gt": 6,
+      "found": 0
+    },
+    "webapp_epsilon": {
+      "raw_paths": 3,
+      "all_relations": 2,
+      "propagable": 2,
+      "gt": 3,
+      "found": 0
+    },
+    "webapp_eta": {
+      "raw_paths": 7,
+      "all_relations": 3,
+      "propagable": 3,
+      "gt": 4,
+      "found": 1
+    },
+    "webapp_zeta": {
+      "raw_paths": 28,
+      "all_relations": 28,
+      "propagable": 28,
+      "gt": 4,
+      "found": 3
+    }
+  },
+  "h3_weighted_aggregate": {
+    "n": 73,
+    "path": 73,
+    "verify": 45,
+    "remediation": 73,
+    "path_pct": 100.0,
+    "verify_pct": 61.6,
+    "remediation_pct": 100.0
+  }
+}

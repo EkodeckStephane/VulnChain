@@ -1,0 +1,12 @@
+
+
+@use '../../styles/variables' as *;
+
+.container {
+  font-size: 14px;
+  margin: $space-l;
+}
+
+#closeButton {
+  float: right;
+}

@@ -1,0 +1,20 @@
+{
+  "project": "webapp_beta",
+  "model": "deepseek-chat",
+  "model_slug": "deepseek-chat",
+  "seed": "42",
+  "ended_at": "2026-05-31T19:25:31.964535+00:00",
+  "total_cost_usd": 2.0024677,
+  "total_tokens_in": 6391180,
+  "total_tokens_out": 251681,
+  "llm_calls": 763,
+  "completed_steps": [
+    "graph",
+    "sast",
+    "c2_llm_isolated",
+    "c3_llm_raw_context",
+    "vulnchain",
+    "h1_metrics",
+    "h2_metrics"
+  ]
+}

@@ -1,0 +1,119 @@
+project: dvpwa
+source_url: https://github.com/anxolerd/dvpwa
+commit_sha: a1d8f89fac2e57093189853c6527c2b01fc1d9c1
+license_note: "DVPWA is MIT licensed. Annotations here are derivative research data."
+description: >
+  Damn Vulnerable Python Web Application — a multi-module asyncio-based
+  webapp built to teach Python-specific security pitfalls. Ground truth is
+  derived from the upstream README and per-route documentation. Line
+  numbers require re-verification after cloning.
+
+vulnerabilities:
+  - file: sqli/routes.py
+    line: null
+    cwe_id: CWE-89
+    cwe_name: "SQL Injection (classic)"
+    severity: critical
+    description: >
+      Login form concatenates user-controlled username/password into a raw
+      SQL statement. Demonstrated by the project's README.
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: >
+      Query construction is imported from a helper; propagation analysis
+      should trace the taint across modules.
+    source: "https://github.com/anxolerd/dvpwa#sql-injection"
+    _needs_line_verification: true
+
+  - file: sqli/db.py
+    line: null
+    cwe_id: CWE-89
+    cwe_name: "SQL Injection (raw cursor.execute)"
+    severity: critical
+    description: "Low-level DB helper accepts pre-formatted strings and runs them raw."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: AMPLIFIED
+    propagation_notes: >
+      Amplified when the calling module (routes) is also unsafe, as is the case.
+    source: "https://github.com/anxolerd/dvpwa"
+    _needs_line_verification: true
+
+  - file: sqli/views.py
+    line: null
+    cwe_id: CWE-79
+    cwe_name: "Cross-site Scripting (reflected)"
+    severity: high
+    description: "Template renders user-supplied search terms without escaping."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Template engine configured without autoescape."
+    source: "https://github.com/anxolerd/dvpwa#xss"
+    _needs_line_verification: true
+
+  - file: sqli/auth.py
+    line: null
+    cwe_id: CWE-522
+    cwe_name: "Insufficiently Protected Credentials"
+    severity: high
+    description: "Passwords are stored in plaintext or weakly hashed (MD5)."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Local weakness."
+    source: "https://github.com/anxolerd/dvpwa"
+    _needs_line_verification: true
+
+  - file: sqli/middleware.py
+    line: null
+    cwe_id: CWE-352
+    cwe_name: "Cross-Site Request Forgery"
+    severity: high
+    description: "No CSRF tokens on state-changing POST endpoints."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Visible in middleware; impacts all routes it wraps."
+    source: "https://github.com/anxolerd/dvpwa#csrf"
+    _needs_line_verification: true
+
+  - file: sqli/settings.py
+    line: null
+    cwe_id: CWE-319
+    cwe_name: "Cleartext Transmission of Sensitive Information"
+    severity: medium
+    description: "HTTPS not enforced; session cookies transmitted over HTTP."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Configuration-level finding."
+    source: "https://github.com/anxolerd/dvpwa"
+    _needs_line_verification: true
+
+  - file: sqli/api.py
+    line: null
+    cwe_id: CWE-601
+    cwe_name: "Open Redirect"
+    severity: medium
+    description: "Redirect target comes directly from a query parameter with no allow-list."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Reaches Location header without validation."
+    source: "https://github.com/anxolerd/dvpwa"
+    _needs_line_verification: true
+
+  - file: sqli/uploads.py
+    line: null
+    cwe_id: CWE-434
+    cwe_name: "Unrestricted File Upload"
+    severity: high
+    description: "File uploads accept any MIME type; stored under web root."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Local weakness."
+    source: "https://github.com/anxolerd/dvpwa"
+    _needs_line_verification: true

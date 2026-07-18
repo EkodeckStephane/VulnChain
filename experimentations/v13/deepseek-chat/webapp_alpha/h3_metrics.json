@@ -1,0 +1,12 @@
+{
+  "project_id": "webapp_alpha",
+  "scope": "VulnChain detailed_vulnerabilities",
+  "n_vulnerabilities": 13,
+  "has_path": 13,
+  "has_path_pct": 100.0,
+  "has_verification": 9,
+  "has_verification_pct": 69.2,
+  "has_remediation": 13,
+  "has_remediation_pct": 100.0,
+  "baselines_note": "C1/C2/C3 ne produisent ni chemin ni verification ni remediation (0%)"
+}

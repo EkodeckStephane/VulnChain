@@ -1,0 +1,54 @@
+{
+  "project_id": "webapp_delta",
+  "model": "deepseek-chat",
+  "scope": "analyzed-files (graph nodes)",
+  "n_analyzed_files": 488,
+  "n_truth_h1_total": 105,
+  "n_truth_h1_in_scope": 105,
+  "n_out_of_scope": 0,
+  "n_truth_h1": 105,
+  "matching": "vuln-level (secondary files + CWE family), scope = analyzed files",
+  "metrics_by_method": {
+    "C1_SAST": {
+      "precision": 0.5185185185185185,
+      "recall": 0.13333333333333333,
+      "f1": 0.21212121212121213,
+      "tp": 14,
+      "fp": 13,
+      "fn": 91,
+      "n_predicted": 28,
+      "n_truth": 105
+    },
+    "C2_LLM_isolated": {
+      "precision": 0.17229729729729729,
+      "recall": 0.4857142857142857,
+      "f1": 0.2543640897755611,
+      "tp": 51,
+      "fp": 245,
+      "fn": 54,
+      "n_predicted": 441,
+      "n_truth": 105
+    },
+    "C3_LLM_raw_context": {
+      "precision": 0.13245033112582782,
+      "recall": 0.38095238095238093,
+      "f1": 0.19656019656019658,
+      "tp": 40,
+      "fp": 262,
+      "fn": 65,
+      "n_predicted": 407,
+      "n_truth": 105
+    },
+    "VulnChain": {
+      "precision": 0.21610169491525424,
+      "recall": 0.4857142857142857,
+      "f1": 0.2991202346041056,
+      "tp": 51,
+      "fp": 185,
+      "fn": 54,
+      "n_predicted": 260,
+      "n_truth": 105
+    }
+  },
+  "delta_F1_VC_minus_C2": 0.0448
+}

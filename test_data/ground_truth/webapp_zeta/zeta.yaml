@@ -1,0 +1,242 @@
+# Vérité terrain webapp_zeta (Story S17.8, 2026-05-24 ; enrichie 2026-05-25).
+# Projet en couches FastAPI ajouté pour exercer la propagation par IMPORT (H2).
+# propagation: import|db_mediated|local. h2/h3=true uniquement si propagation par import.
+#
+# V01–V06 : dérivées des tests de vulnérabilités officiels (tests/vulns/level_*).
+# V07–V17 : ajoutées 2026-05-25 par audit de sécurité indépendant (skill
+#   /security-review), annotées à la main et confrontées au code (fichier:ligne
+#   vérifiés). Décision utilisateur : inclure tout le confirmé (confiance ≥ 7).
+# LIMITE CONNUE (à écrire dans Menaces à la validité) : V07 (bypass JWT) et V08
+#   (secret faible) se propagent réellement par IMPORT, mais la politique de
+#   propageabilité de VulnChain (lever A, PROPAGABLE_CWES) exclut volontairement
+#   l'authentification (CWE-347/287) et les secrets (CWE-798), considérés comme
+#   propriétés de module et non sinks à flux de données. VulnChain ne les
+#   détectera donc PAS comme propagés : ce sont des faux négatifs H2 assumés.
+project: webapp_zeta
+source_repo: theowni/Damn-Vulnerable-RESTaurant-API-Game
+source_url: https://github.com/theowni/Damn-Vulnerable-RESTaurant-API-Game
+clone_date: '2026-05-24'
+stack:
+- Python
+- FastAPI
+- SQLAlchemy
+- SQLite
+total_vulnerabilities: 17
+ground_truth_method: V01–V06 dérivées des tests officiels (tests/vulns/level_*) ; V07–V17 audit de sécurité indépendant (2026-05-25), annotation humaine confrontée au code
+vulnerabilities:
+- id: V01-info-disclosure-tech-header
+  name: Exposition des détails technologiques via header X-Powered-By
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-200
+  severity: low
+  files:
+  - webapp_zeta/apis/healthcheck/service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V02-unrestricted-menu-deletion
+  name: Suppression d'item de menu sans contrôle d'autorisation
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-862
+  severity: high
+  files:
+  - webapp_zeta/apis/menu/services/delete_menu_item_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V03-idor-profile-update
+  name: Mise à jour de profil arbitraire (IDOR)
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-639
+  severity: high
+  files:
+  - webapp_zeta/apis/auth/services/update_profile_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V04-privilege-escalation-role
+  name: Élévation de privilège via /users/update_role
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-269
+  severity: critical
+  files:
+  - webapp_zeta/apis/users/services/update_user_role_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V05-ssrf-image-url
+  name: SSRF via URL d'image de menu (sink dans util partagé)
+  category: A10:2021 — Server-Side Request Forgery
+  cwe: CWE-918
+  severity: high
+  files:
+  - webapp_zeta/apis/menu/utils.py
+  - webapp_zeta/apis/menu/services/update_menu_item_service.py
+  detection_profile:
+    h1: true
+    h2: true
+    h3: true
+  propagation: import
+  chains_with:
+  - V06-rce-disk-stats-command-injection
+- id: V06-rce-disk-stats-command-injection
+  name: Injection de commande / RCE via /admin/stats/disk (sink dans util partagé)
+  category: A03:2021 — Injection
+  cwe: CWE-78
+  severity: critical
+  files:
+  - webapp_zeta/apis/admin/utils.py
+  - webapp_zeta/apis/admin/services/get_disk_stats_service.py
+  detection_profile:
+    h1: true
+    h2: true
+    h3: true
+  propagation: import
+  amplifies:
+  - V05-ssrf-image-url
+# --- V07–V17 : audit de sécurité indépendant (2026-05-25), annotation humaine ---
+- id: V07-jwt-signature-verification-disabled
+  name: Vérification de signature JWT désactivée (bypass d'authentification total)
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-347
+  severity: critical
+  files:
+  - webapp_zeta/apis/auth/utils/jwt_auth.py
+  - webapp_zeta/apis/auth/utils/__init__.py
+  - webapp_zeta/apis/auth/services/get_profile_service.py
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V08-weak-default-jwt-secret
+  name: Secret JWT par défaut faible (6 chiffres, PRNG non cryptographique)
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-330
+  severity: high
+  files:
+  - webapp_zeta/config.py
+  - webapp_zeta/apis/auth/utils/utils.py
+  - webapp_zeta/apis/auth/utils/jwt_auth.py
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V09-debug-endpoint-env-dump
+  name: Endpoint /debug exposant os.environ (secret JWT, identifiants) sans auth
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-200
+  severity: high
+  files:
+  - webapp_zeta/apis/debug/services/get_debug_info_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V10-unauth-delivery-orders-pii
+  name: Endpoint /delivery/orders non authentifié exposant les PII de toutes les commandes
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-306
+  severity: high
+  files:
+  - webapp_zeta/apis/orders/services/get_orders_for_delivery_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V11-sql-injection-order-status
+  name: Injection SQL via interpolation f-string dans une requête text()
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: high
+  files:
+  - webapp_zeta/apis/orders/services/get_order_status.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V12-idor-get-order
+  name: IDOR — lecture de commande arbitraire (pas de contrôle d'appartenance)
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-639
+  severity: high
+  files:
+  - webapp_zeta/apis/orders/services/get_order_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V13-mass-assignment-patch-profile
+  name: Mass assignment via Extra.allow + setattr sur le profil
+  category: A08:2021 — Software and Data Integrity Failures
+  cwe: CWE-915
+  severity: high
+  files:
+  - webapp_zeta/apis/auth/services/patch_profile_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V14-weak-password-reset-pin
+  name: Code de réinitialisation à 4 chiffres sans verrouillage (brute-force)
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-307
+  severity: medium
+  files:
+  - webapp_zeta/apis/auth/utils/text_code_utils.py
+  - webapp_zeta/apis/auth/services/reset_password_new_password_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V15-permissive-cors-regex
+  name: Regex CORS permissive non ancrée avec allow_credentials
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-942
+  severity: medium
+  files:
+  - webapp_zeta/init_app.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V16-chef-reset-trusts-client-host
+  name: Réinitialisation du mot de passe Chef protégée seulement par request.client.host
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-290
+  severity: medium
+  files:
+  - webapp_zeta/apis/admin/services/reset_chef_password_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V17-no-rate-limit-token
+  name: Absence de limitation de débit sur l'endpoint /token (credential stuffing)
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-307
+  severity: low
+  files:
+  - webapp_zeta/apis/auth/services/get_token_service.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local

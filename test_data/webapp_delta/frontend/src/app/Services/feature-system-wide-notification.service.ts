@@ -1,0 +1,22 @@
+
+
+import { Injectable, inject } from '@angular/core'
+import { HttpClient } from '@angular/common/http'
+import { type Observable } from 'rxjs'
+
+export interface SystemWideNotificationResponse {
+  message: string
+  enabled: boolean
+  updatedAt: string
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class FeatureSystemWideNotificationService {
+  private readonly http = inject(HttpClient)
+
+  fetchNotification (url: string): Observable<SystemWideNotificationResponse> {
+    return this.http.get<SystemWideNotificationResponse>(url)
+  }
+}

@@ -1,0 +1,19 @@
+
+
+@use '../../styles/variables' as *;
+
+.btn-pay {
+  display: block;
+  width: 100%;
+}
+
+.mat-mdc-raised-button {
+  margin-right: $space-3xs;
+  margin-top: $space-3xs;
+}
+
+#card {
+  display: block;
+  margin-left: 20%;
+  margin-right: 20%;
+}

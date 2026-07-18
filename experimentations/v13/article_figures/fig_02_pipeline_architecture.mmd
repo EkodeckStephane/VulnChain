@@ -1,0 +1,52 @@
+%%{init: {"theme": "neutral", "fontFamily": "Helvetica, Arial, sans-serif", "flowchart": {"htmlLabels": true, "curve": "linear", "nodeSpacing": 18, "rankSpacing": 35}} }%%
+flowchart LR
+    SRC([Code<br/>source]):::input
+
+    subgraph L1["<b>Parser</b> · statique"]
+        direction TB
+        DISC[discover_files]:::sub
+        IMP[resolve imports]:::sub
+        GB[graph builder<br/>+ topo]:::sub
+        DISC --> IMP --> GB
+    end
+
+    subgraph L2["<b>Analyzer</b> · 1 LLM / fichier"]
+        direction TB
+        AP[/prompt v0.7<br/>+ schema/]:::prompt
+        ALLM((LLM call)):::agent
+        AUD((LocalAuditor<br/>S20.3 / S20.4.2)):::agent
+        AP --> ALLM --> AUD
+    end
+
+    subgraph L3["<b>Propagator</b> · non-leaf"]
+        direction TB
+        PP[/prompt v0.8<br/>+ schema + Linkages/]:::prompt
+        PLLM((LLM call<br/>+ inherited)):::agent
+        POL[policy 35 CWE<br/>+ gate S18.2]:::sub
+        SIG[("Σ statuses")]:::status
+        PP --> PLLM --> POL --> SIG
+    end
+
+    subgraph L4["<b>Reporter</b>"]
+        direction TB
+        CON[consolidation]:::sub
+        DD[dédup + liens H2]:::sub
+        CON --> DD
+    end
+
+    FR([Final<br/>report<br/>+ chaînes H2]):::output
+
+    SRC --> DISC
+    GB --> ALLM
+    GB -. code graph .-> PLLM
+    AUD -- "local reports" --> PLLM
+    AUD --> CON
+    SIG --> CON
+    DD --> FR
+
+    classDef agent fill:#1f77b4,stroke:#0a1a2a,color:#ffffff,stroke-width:1.5px,font-weight:bold
+    classDef sub fill:#eef2f7,stroke:#0a1a2a,stroke-width:1px,color:#0a1a2a
+    classDef prompt fill:#fff7e6,stroke:#7f6000,stroke-width:1px,color:#5c4400,font-style:italic
+    classDef status fill:#fef3f3,stroke:#d62728,stroke-width:1.5px,color:#0a1a2a,font-weight:bold
+    classDef input fill:#fff4e0,stroke:#0a1a2a,stroke-width:1.5px,color:#0a1a2a
+    classDef output fill:#e6f4ea,stroke:#2ca02c,stroke-width:2px,color:#0a1a2a,font-weight:bold

@@ -1,0 +1,26 @@
+{
+  "name": " WebApp",
+  "description": "Probably the most modern and sophisticated feature web application",
+  "keywords": [
+    "web security",
+    "web application security",
+    "webappsec",
+    "",
+    "feature",
+    "feature",
+    "security",
+    "feature",
+    "feature",
+    "broken",
+    "bodgeit",
+    "feature",
+    "feature",
+    "awareness"
+  ],
+  "website": "https://-webapp.example",
+  "repository": "https://github.com/WebApp/WebApp",
+  "logo": "https://raw.githubusercontent.com/WebApp/WebApp/master/frontend/src/assets/public/images/webapp_Logo.png",
+  "engines": {
+    "node": "24.x"
+  }
+}

@@ -1,0 +1,7 @@
+[v13] models=['deepseek-chat'] projects=['webapp_beta']
+[v13] env VULNCHAIN_VERIFY_LOW_CONFIDENCE=0.9
+[v13] >>> deepseek-chat / webapp_beta
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:271: UserWarning: run_all_sast: eslint failed on /Users/delroos/Documents/VulnChain-RAID-CS/v2/test_data/webapp_beta — FileNotFoundError: [Errno 2] No such file or directory: 'eslint'
+  dets = run_all_sast(project_dir, project_id=project, on_error="skip")
+[v13] <<< deepseek-chat / webapp_beta 1974s $2.0025 calls=763
+[v13] DONE ~$2.0025

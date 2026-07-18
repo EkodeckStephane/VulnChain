@@ -1,0 +1,235 @@
+{
+  "project_id": "webapp_delta",
+  "model": "deepseek-chat",
+  "scope": "analyzed-files (graph nodes)",
+  "n_paths_raw": 48,
+  "n_relations_all_cwe": 42,
+  "n_relations_propagable": 42,
+  "relations_by_cwe": {
+    "CWE-89": 2,
+    "CWE-79": 14,
+    "CWE-918": 5,
+    "CWE-22": 10,
+    "CWE-639": 2,
+    "CWE-434": 1,
+    "CWE-117": 3,
+    "CWE-78": 1,
+    "CWE-94": 2,
+    "CWE-601": 1,
+    "CWE-502": 1
+  },
+  "gt_import_chains": 6,
+  "gt_import_chains_found": 0,
+  "relations": [
+    [
+      "CWE-117",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-117",
+      "lib/challengeUtils.ts",
+      "lib/startup/registerWebsocketEvents.ts"
+    ],
+    [
+      "CWE-117",
+      "lib/challengeUtils.ts",
+      "routes/repeatNotification.ts"
+    ],
+    [
+      "CWE-22",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-22",
+      "lib/utils.ts",
+      "lib/startup/customizeApplication.ts"
+    ],
+    [
+      "CWE-22",
+      "lib/utils.ts",
+      "lib/startup/customizeEasterEgg.ts"
+    ],
+    [
+      "CWE-22",
+      "lib/utils.ts",
+      "routes/dataErasure.ts"
+    ],
+    [
+      "CWE-22",
+      "lib/utils.ts",
+      "routes/userProfile.ts"
+    ],
+    [
+      "CWE-22",
+      "lib/utils.ts",
+      "routes/videoHandler.ts"
+    ],
+    [
+      "CWE-22",
+      "lib/utils.ts",
+      "test/server/utilsSpec.ts"
+    ],
+    [
+      "CWE-22",
+      "routes/fileServer.ts",
+      "test/server/fileServerSpec.ts"
+    ],
+    [
+      "CWE-22",
+      "routes/verify.ts",
+      "test/server/verifySpec.ts"
+    ],
+    [
+      "CWE-22",
+      "routes/vulnCodeFixes.ts",
+      "test/server/codingChallengeFixesSpec.ts"
+    ],
+    [
+      "CWE-434",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-502",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-601",
+      "routes/redirect.ts",
+      "test/server/redirectSpec.ts"
+    ],
+    [
+      "CWE-639",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-639",
+      "routes/verify.ts",
+      "test/server/verifySpec.ts"
+    ],
+    [
+      "CWE-78",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-79",
+      "frontend/src/app/Services/product.service.ts",
+      "frontend/src/app/accounting/accounting.component.ts"
+    ],
+    [
+      "CWE-79",
+      "frontend/src/app/Services/product.service.ts",
+      "frontend/src/app/search-result/search-result.component.spec.ts"
+    ],
+    [
+      "CWE-79",
+      "frontend/src/app/Services/product.service.ts",
+      "frontend/src/app/search-result/search-result.component.ts"
+    ],
+    [
+      "CWE-79",
+      "frontend/src/app/last-login-ip/last-login-ip.component.ts",
+      "frontend/src/app/last-login-ip/last-login-ip.component.spec.ts"
+    ],
+    [
+      "CWE-79",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-79",
+      "frontend/src/app/search-result/search-result.component.ts",
+      "frontend/src/app/search-result/search-result.component.spec.ts"
+    ],
+    [
+      "CWE-79",
+      "frontend/src/app/track-result/track-result.component.ts",
+      "frontend/src/app/track-result/track-result.component.spec.ts"
+    ],
+    [
+      "CWE-79",
+      "lib/challengeUtils.ts",
+      "lib/startup/registerWebsocketEvents.ts"
+    ],
+    [
+      "CWE-79",
+      "lib/challengeUtils.ts",
+      "routes/repeatNotification.ts"
+    ],
+    [
+      "CWE-79",
+      "models/feedback.ts",
+      "test/api/feedback.test.ts"
+    ],
+    [
+      "CWE-79",
+      "models/product.ts",
+      "test/api/product.test.ts"
+    ],
+    [
+      "CWE-79",
+      "models/user.ts",
+      "routes/updateUserProfile.ts"
+    ],
+    [
+      "CWE-79",
+      "models/user.ts",
+      "routes/userProfile.ts"
+    ],
+    [
+      "CWE-79",
+      "views/dataErasureForm.hbs",
+      "routes/dataErasure.ts"
+    ],
+    [
+      "CWE-89",
+      "frontend/src/app/Services/basket.service.ts",
+      "frontend/src/app/purchase-basket/purchase-basket.component.ts"
+    ],
+    [
+      "CWE-89",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-918",
+      "frontend/src/app/Services/user.service.ts",
+      "frontend/src/app/change-password/change-password.component.ts"
+    ],
+    [
+      "CWE-918",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-918",
+      "lib/utils.ts",
+      "lib/startup/customizeApplication.ts"
+    ],
+    [
+      "CWE-918",
+      "lib/utils.ts",
+      "lib/startup/customizeEasterEgg.ts"
+    ],
+    [
+      "CWE-918",
+      "lib/webhook.ts",
+      "test/server/webhookSpec.ts"
+    ],
+    [
+      "CWE-94",
+      "frontend/src/app/product-details/product-details.component.ts",
+      "frontend/src/app/product-details/product-details.component.spec.ts"
+    ],
+    [
+      "CWE-94",
+      "routes/b2bOrder.ts",
+      "test/server/b2bOrderSpec.ts"
+    ]
+  ]
+}

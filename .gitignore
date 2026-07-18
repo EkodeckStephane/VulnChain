@@ -1,0 +1,58 @@
+# Cache Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build
+build/
+dist/
+*.egg
+
+# Venv
+.venv/
+venv/
+
+# Secrets
+.env
+src/vulnchain/.env
+
+# Cache LLM disque
+.llm_cache/
+
+# Artefacts d'expérimentation (volumineux, reproductibles)
+experimentations/*/
+!experimentations/README.md
+# Exceptions : on garde les launchers + résultats légers des campagnes
+# pertinentes pour l'article (v11/v12/v13). Cache LLM, llm_calls bruts et
+# module_reports restent exclus (poids + reproductibles).
+!experimentations/v11/
+!experimentations/v12/
+!experimentations/v13/
+experimentations/v1[1-3]/**/_cache/
+experimentations/v1[1-3]/**/llm_calls/
+experimentations/v1[1-3]/**/module_reports/
+experimentations/v1[1-3]/**/checkpoint.json
+experimentations/v1[1-3]/**/run_log.jsonl
+experimentations/v1[1-3]/**/graph.json
+experimentations/v1[1-3]/**/baseline_*.jsonl
+experimentations/v1[1-3]/**/vulnchain_results.jsonl
+# Pour les figures : on ne garde que les légères et pertinentes
+experimentations/v1[1-3]/**/figures/code_graph.png
+experimentations/v1[1-3]/**/figures/code_graph.svg
+experimentations/v1[1-3]/**/figures/overlay_graph.png
+experimentations/v1[1-3]/**/figures/overlay_graph.svg
+experimentations/v1[1-3]/**/figures/propagation_graph.png
+experimentations/v1[1-3]/**/figures/propagation_graph.svg
+experimentations/v1[1-3]/**/figures/ground_truth_graph.svg
+experimentations/v1[1-3]/**/figures/f1_comparison.svg
+experimentations/v1[1-3]/**/figures/cwe_distribution.svg
+experimentations/v1[1-3]/**/figures/h2_status_distribution.svg
+
+# Projets CTF clonés (peuvent être ré-clonés via fetch_ctf_projects.py)
+data/ctf_projects/cloned/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/

@@ -1,0 +1,25 @@
+{
+  "project_id": "webapp_epsilon",
+  "model": "deepseek-chat",
+  "scope": "analyzed-files (graph nodes)",
+  "n_paths_raw": 3,
+  "n_relations_all_cwe": 2,
+  "n_relations_propagable": 2,
+  "relations_by_cwe": {
+    "CWE-79": 2
+  },
+  "gt_import_chains": 3,
+  "gt_import_chains_found": 0,
+  "relations": [
+    [
+      "CWE-79",
+      "musicians/templates/band_list.html",
+      "musicians/views.py"
+    ],
+    [
+      "CWE-79",
+      "musicians/templates/index.html",
+      "musicians/views.py"
+    ]
+  ]
+}

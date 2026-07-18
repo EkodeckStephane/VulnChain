@@ -1,0 +1,1679 @@
+\documentclass[12pt,a4paper]{report}
+
+% ============================================================================
+% PACKAGES
+% ============================================================================
+\usepackage[top=2cm,bottom=2cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tikz}
+\usetikzlibrary{shapes,shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{hyperref}
+\usepackage[babel=true]{csquotes}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{url}
+\usepackage{textcomp}
+\usepackage[bottom]{footmisc}
+
+% ============================================================================
+% CONFIGURATION
+% ============================================================================
+\definecolor{uy1blue}{RGB}{0,51,102}
+\definecolor{vulnred}{RGB}{190,30,45}
+\definecolor{safegreen}{RGB}{39,150,80}
+\definecolor{warnorange}{RGB}{220,120,20}
+\definecolor{softblue}{RGB}{225,238,250}
+\definecolor{softred}{RGB}{252,232,232}
+\definecolor{softgreen}{RGB}{230,245,236}
+\definecolor{softyellow}{RGB}{255,246,218}
+\definecolor{softpurple}{RGB}{240,232,250}
+\definecolor{softgray}{RGB}{240,240,240}
+\definecolor{codegray}{RGB}{90,90,90}
+\definecolor{backcolour}{RGB}{247,247,244}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=uy1blue,
+    citecolor=vulnred,
+    urlcolor=uy1blue
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small VulnChain -- Guide d'expérimentation}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setstretch{1.15}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{uy1blue}}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{30pt}
+
+\renewcommand{\algorithmicrequire}{\textbf{Entrée :}}
+\renewcommand{\algorithmicensure}{\textbf{Sortie :}}
+
+\newcommand{\yes}{\textcolor{safegreen}{\checkmark}}
+\newcommand{\badmark}{\textcolor{vulnred}{$\times$}}
+\newcommand{\partialyes}{\textcolor{warnorange}{Partiel}}
+\newcommand{\vulnchain}{\textsc{VulnChain}}
+\newcommand{\colab}{\textsc{Google Colab}}
+\newcommand{\status}[1]{\textsc{#1}}
+
+% ============================================================================
+% DOCUMENT
+% ============================================================================
+\begin{document}
+
+% ============================================================================
+% PAGE DE GARDE
+% ============================================================================
+\begin{titlepage}
+\begin{center}
+\vspace*{0.5cm}
+
+{\large\textbf{UNIVERSITÉ DE YAOUNDÉ I}}\\[0.2cm]
+{\large Faculté des Sciences}\\[0.1cm]
+{\large Département d'Informatique}\\[0.7cm]
+
+\rule{\textwidth}{1.5pt}\\[0.45cm]
+
+{\LARGE\textbf{\color{uy1blue} Guide d'Expérimentation}}\\[0.3cm]
+{\Large\textbf{\color{uy1blue} Protocole, datasets, métriques et visualisations}}\\[0.3cm]
+{\Large\textbf{\color{uy1blue} pour Google Colab}}\\[0.8cm]
+
+{\Huge\textbf{\color{vulnred} VulnChain}}\\[0.35cm]
+{\Large\textbf{Validation expérimentale du système multi-agent}}\\[0.15cm]
+{\Large\textbf{de détection de vulnérabilités par propagation}}\\[0.15cm]
+{\Large\textbf{bottom-up dans le graphe de dépendances}}\\[0.55cm]
+
+\rule{\textwidth}{1.5pt}\\[1cm]
+
+\begin{minipage}[t]{0.46\textwidth}
+\begin{flushleft}
+{\large\textbf{Étudiant :}}\\[0.2cm]
+{\large TOUNGSI YOUMBISSI}\\
+{\large Delano Roosvelt}\\
+{\large Matricule : 19K2819}
+\end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.46\textwidth}
+\begin{flushright}
+{\large\textbf{Encadrants :}}\\[0.2cm]
+{\large Dr. EKODECK Stéphane}\\
+{\large Gaël Raymond}\\[0.2cm]
+{\large Dr. KAMGANG BEYALA}\\
+{\large Vivien Loïck}
+\end{flushright}
+\end{minipage}
+
+\vfill
+
+{\large\textbf{Mémoire de Master 2 en Informatique}}\\[0.2cm]
+{\large Année académique 2025/2026}\\[0.2cm]
+{\large Soutenance prévue : Juin 2026}\\[0.5cm]
+{\large Mai 2026}
+
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+\pagenumbering{arabic}
+
+% ============================================================================
+% AVANT-PROPOS
+% ============================================================================
+\chapter*{Avant-propos -- Pourquoi ce guide}
+\addcontentsline{toc}{chapter}{Avant-propos -- Pourquoi ce guide}
+
+Ce document est le \textbf{guide d'expérimentation officiel} de VulnChain. Il accompagne le \emph{document d'approche} et le \emph{rapport de présentation}, mais répond à un objectif spécifique demandé par l'encadrement :
+
+\begin{quote}
+\og L'expérimentation doit être réalisée sur \textbf{Google Colab}. Tout doit être visible : datasets utilisés, métriques calculées, graphes produits, comparaisons obtenues. Même les adaptations et changements de paradigme doivent rester traçables, car ces visualisations seront réutilisées dans la rédaction de l'article scientifique. \fg{}
+\end{quote}
+
+Ce guide identifie donc \textbf{exactement} :
+\begin{enumerate}
+    \item les \textbf{datasets} (avec liens directs et stables),
+    \item les \textbf{projets CTF et CVE réelles} sur lesquels les tests globaux seront menés,
+    \item les \textbf{outils de baseline} (SAST, LLM isolé, LLM contexte brut),
+    \item les \textbf{métriques quantitatives} et les \textbf{tests statistiques}\,;
+    \item les \textbf{graphiques attendus} et leurs interprétations\,;
+    \item l'\textbf{organisation Colab} en notebooks numérotés, avec leurs entrées et sorties\,;
+    \item le \textbf{format de traçabilité} pour documenter chaque adaptation.
+\end{enumerate}
+
+\textbf{Ce que ce guide ne contient pas :}
+\begin{itemize}
+    \item aucun code source -- toutes les opérations sont décrites en langage naturel structuré et en pseudo-code lorsque nécessaire\,;
+    \item aucune dépendance non publique : tous les datasets, projets et bibliothèques cités sont accessibles via les liens fournis.
+\end{itemize}
+
+\textbf{Public cible.} Le chercheur (auteur), les encadrants (qui doivent pouvoir valider le protocole), et les évaluateurs externes du jury de soutenance.
+
+% ============================================================================
+% CHAPITRE 1 -- VUE D'ENSEMBLE
+% ============================================================================
+\chapter{Vue d'Ensemble du Protocole Expérimental}
+
+\section{Cadre scientifique}
+
+L'expérimentation suit le cadre Design Science Research (DSR) phase~5 -- \emph{Évaluation}. Elle a pour but de tester empiriquement les trois hypothèses formulées dans l'architecture RAID-CS.
+
+\begin{table}[H]
+\centering
+\caption{Récapitulatif des hypothèses à tester}
+\label{tab:hypotheses}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{0.8cm}|p{4.5cm}|X|}
+\hline
+\textbf{H} & \textbf{Énoncé synthétique} & \textbf{Test empirique principal} \\
+\hline
+$H_1$ & Gain de F1-score $\geq 0{,}15$ avec propagation vs analyse isolée. & Comparaison appariée VulnChain vs LLM isolé sur PrimeVul/DiverseVul (sous-ensemble Python/JS). Test de McNemar. \\
+\hline
+$H_2$ & Au moins 10 cas de neutralisation/amplification correctement classés ($\text{precision} \geq 0{,}70$). & Annotation manuelle sur 30 projets CVE Python/JS et corpus CTF. Intervalle de Wilson. \\
+\hline
+$H_3$ & Score d'exploitabilité $E \geq 0{,}80$ ET $\Delta E \geq 0{,}20$ vs SAST. & Évaluation en aveugle de 50 rapports par 2--3 évaluateurs. Test de Wilcoxon. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Pourquoi Google Colab}
+
+Quatre raisons motivent le choix de \colab{} :
+
+\begin{enumerate}
+    \item \textbf{Reproductibilité publique} : un notebook Colab est partageable via un lien Google Drive ou GitHub. Tout évaluateur peut rejouer l'expérience à l'identique.
+    \item \textbf{Traçabilité des adaptations} : chaque cellule conserve son entrée, sa sortie et son journal d'exécution. Les changements de paradigme (par ex.~remplacement d'un LLM, ajustement d'un seuil) restent visibles dans l'historique.
+    \item \textbf{Pas d'installation locale} : l'environnement gratuit (CPU + 12~Go RAM, GPU optionnel) suffit aux appels API LLM et aux analyses statistiques.
+    \item \textbf{Visualisations intégrées} : les graphiques matplotlib/seaborn/plotly s'affichent inline et peuvent être exportés en PNG/SVG pour l'article.
+\end{enumerate}
+
+\section{Plan en notebooks Colab}
+
+L'expérimentation est découpée en \textbf{huit notebooks} numérotés, chacun avec une responsabilité unique. Cette segmentation facilite la relance partielle (par ex.~ne refaire que la phase de visualisation sans réexécuter les appels LLM).
+
+\begin{table}[H]
+\centering
+\caption{Organisation des notebooks Colab}
+\label{tab:notebooks}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{1.0cm}|p{4.6cm}|X|}
+\hline
+\textbf{N\textsuperscript{o}} & \textbf{Notebook} & \textbf{Rôle} \\
+\hline
+N0 & \texttt{00\_setup\_environment} & Installation des bibliothèques, configuration des clés API, vérification des accès, création des répertoires Drive. \\
+\hline
+N1 & \texttt{01\_data\_acquisition} & Téléchargement des datasets (PrimeVul, DiverseVul, ReposVul) et clonage des projets CTF / CVE depuis GitHub. Hash SHA-256 des artefacts. \\
+\hline
+N2 & \texttt{02\_data\_preparation} & Filtrage Python/JS, équilibrage des classes, construction des splits train/val/test, sérialisation en JSONL. \\
+\hline
+N3 & \texttt{03\_baseline\_sast} & Exécution de Bandit + Semgrep + ESLint security sur tous les projets cibles. Production des rapports SAST normalisés. \\
+\hline
+N4 & \texttt{04\_baseline\_llm\_isolated} & Exécution du LLM isolé ($C_2$) et du LLM contexte brut ($C_3$) sur le même corpus. \\
+\hline
+N5 & \texttt{05\_vulnchain\_pipeline} & Exécution complète du pipeline VulnChain (parseur, analyseur, propagateur, rapporteur). Production des rapports propagés. \\
+\hline
+N6 & \texttt{06\_metrics\_h1\_h2\_h3} & Calcul des métriques par hypothèse, des intervalles de confiance, des tests statistiques. \\
+\hline
+N7 & \texttt{07\_visualizations} & Génération de tous les graphiques pour l'article (figures, heatmaps, distributions). Export PNG + SVG. \\
+\hline
+N8 & \texttt{08\_decision\_journal} & Journal de bord chronologique des adaptations et changements de paradigme. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Diagramme général du flux expérimental}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.65cm,
+    phase/.style={rectangle,rounded corners,draw=uy1blue,thick,fill=softblue,align=center,minimum width=12cm,minimum height=1.0cm,font=\small},
+    arrow/.style={-{Stealth[length=3mm]},very thick}
+]
+\node[phase] (n0) {\textbf{N0 -- Setup} : bibliothèques, clés API, Drive};
+\node[phase,below=of n0] (n1) {\textbf{N1 -- Acquisition} : datasets PrimeVul/DiverseVul/ReposVul + projets CTF + CVE};
+\node[phase,below=of n1] (n2) {\textbf{N2 -- Préparation} : filtrage Python/JS, splits train/val/test, hash};
+\node[phase,below=of n2,fill=softyellow,draw=warnorange] (n34) {\textbf{N3-N4 -- Baselines} : Bandit, Semgrep, ESLint, LLM isolé, LLM contexte brut};
+\node[phase,below=of n34,fill=softred,draw=vulnred] (n5) {\textbf{N5 -- VulnChain} : pipeline complet, rapports propagés, statuts $\sigma$};
+\node[phase,below=of n5,fill=softgreen,draw=safegreen] (n6) {\textbf{N6 -- Métriques} : F1, McNemar, Wilson, Wilcoxon, score $E$};
+\node[phase,below=of n6,fill=softgreen,draw=safegreen] (n7) {\textbf{N7 -- Visualisations} : figures pour l'article (PNG + SVG)};
+\node[phase,below=of n7,fill=softpurple,draw=uy1blue] (n8) {\textbf{N8 -- Journal} : adaptations, changements de paradigme, traçabilité};
+
+\draw[arrow] (n0) -- (n1);
+\draw[arrow] (n1) -- (n2);
+\draw[arrow] (n2) -- (n34);
+\draw[arrow] (n34) -- (n5);
+\draw[arrow] (n5) -- (n6);
+\draw[arrow] (n6) -- (n7);
+\draw[arrow] (n7) -- (n8);
+\end{tikzpicture}
+\caption{Flux expérimental complet -- huit notebooks Colab successifs.}
+\label{fig:flux_global}
+\end{figure}
+
+% ============================================================================
+% CHAPITRE 2 -- DATASETS
+% ============================================================================
+\chapter{Datasets de Vulnérabilités}
+
+\section{Vue d'ensemble}
+
+Comme \vulnchain{} cible exclusivement Python et JavaScript/TypeScript, la sélection de datasets a été \textbf{recentrée} sur des sources spécifiquement Python ou JS, complétées par des bases multi-langages où Python et JS sont substantiellement représentés. Les datasets historiquement dominants (PrimeVul, DiverseVul, BigVul, Devign, CodeXGLUE-Defect-Detection) sont écartés du périmètre principal car C/C++ exclusivement.
+
+Les datasets retenus se répartissent en \textbf{cinq catégories} :
+\begin{enumerate}
+    \item \textbf{Datasets dédiés Python} (VUDENC, PySecDB, DetectVul, SecurityEval, PyVul, LLMSecEval) : pour H1 et calibration des prompts CWE.
+    \item \textbf{Datasets dédiés JavaScript / Node.js} (SecBench.JS, Node.js 957, ETH JS150) : pour H1 côté JS.
+    \item \textbf{Datasets multi-langages couvrant Py et JS} (CVEfixes, CrossVul, OSV-DB bulk, GHSA) : sources principales pour H1 et H2.
+    \item \textbf{CTF et applications volontairement vulnérables} (Juice Shop, NodeGoat, PyGoat, Vulpy, DVPWA) : pour H2 et H3.
+    \item \textbf{Projets open-source avec CVE 2022--2026} (PyLoad, Werkzeug, Express, etc.) : pour H2 (propagation réelle inter-fichiers).
+\end{enumerate}
+
+\textbf{Recommandation centrale.} La combinaison opérationnelle qui couvre nos trois hypothèses est :
+\begin{equation*}
+\textbf{CVEfixes (Py+JS)} \;+\; \textbf{VUDENC (Py)} \;+\; \textbf{SecBench.JS (JS)} \;+\; \textbf{PySecDB (Py)} \;+\; \textbf{OSV-DB bulk}
+\end{equation*}
+complétée par les CTF et CVE réelles ciblées.
+
+\section{Datasets dédiés Python}
+
+\begin{longtable}{|p{2.4cm}|p{4.2cm}|p{1.4cm}|p{6.4cm}|}
+\caption{Datasets Python pour la détection de vulnérabilités}\label{tab:py_datasets}\\
+\hline
+\textbf{Dataset} & \textbf{Lien} & \textbf{Taille} & \textbf{Caractéristiques} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Dataset} & \textbf{Lien} & \textbf{Taille} & \textbf{Caractéristiques} \\
+\hline
+\endhead
+\textbf{VUDENC} (Wartschinski et al., 2022) & \url{https://github.com/LauraWartschinski/VulnerabilityDetection} (données Zenodo) & 25\,040 commits / 14\,686 repos & 7 CWE (SQLi, XSS, cmd-inj, XSRF, RCE, path-disc, open-redirect). Format JSON + word2vec. Labels auto basés sur commits. Licence MIT. \textbf{Fiabilité : élevée} -- F1 80--90\% rapporté. ArXiv : \url{https://arxiv.org/abs/2201.08441}. \\
+\hline
+\textbf{PySecDB} (Sun et al., ICSME 2023) & \url{https://github.com/SunLab-GMU/PySecDB} -- HuggingFace \url{https://huggingface.co/datasets/sunlab/PySecDB} & 1\,258 sec-commits + 2\,791 non-sec & Vérification par 3 experts humains. CSV + git diffs. Source : CVE + filtre keywords + validation manuelle. Accès via formulaire. \textbf{Fiabilité : très élevée} (labels humains). \\
+\hline
+\textbf{DetectVul} (Tran et al., FGCS 2024) & \url{https://github.com/hchautran/DetectVul} -- HF \url{https://huggingface.co/datasets/DetectVul/CVEFixes} & 211\,317 statements / 21\,571 fonctions & 7 CWE, granularité statement-level. Dérivé CVEfixes + VUDENC. JSONL normalisés. MIT. \textbf{Fiabilité : élevée}, récent. \\
+\hline
+\textbf{SecurityEval} (Siddiq \& Santos, MSR 2022) & \url{https://github.com/s2e-lab/SecurityEval} -- HF \url{https://huggingface.co/datasets/s2e-lab/SecurityEval} & 130 scénarios / 75 CWE & Curaté manuellement. JSONL (prompt + insecure\_code). MIT. \textbf{Fiabilité : très élevée} -- petit mais propre, conçu pour évaluer les LLM. \\
+\hline
+\textbf{PyVul} (Quan et al., 2025) & \url{https://github.com/billquan/PyVul} & 1\,157 vulns développeur-vérifiées & 14 CWE. CVE + vérification par les développeurs des packages. Récent (2025). \\
+\hline
+\textbf{LLMSecEval} (Tony et al., MSR 2023) & \url{https://arxiv.org/abs/2303.09384} & 150 prompts NL & Top-25 CWE. Dérivé manuel de \og Asleep at the Keyboard \fg{}. CC BY 4.0. Orienté évaluation de génération de code. \\
+\hline
+\textbf{ETH Py150-open} & \url{https://www.sri.inf.ethz.ch/py150} -- HF \url{https://huggingface.co/datasets/google-research-datasets/eth_py150_open} & 150\,000 fichiers (100K train / 50K eval) & \textbf{Hors sécurité} mais utile comme corpus bénin de référence pour calibrer les faux positifs. JSON ASTs. MIT/BSD/Apache. \\
+\hline
+\textbf{PyPA Advisory DB} & \url{https://github.com/pypa/advisory-database} & $\sim$~5\,000+ advisories & Officiel PyPA, format OSV YAML. Licence CC0. Source pour cross-référencement CVE. \\
+\hline
+\textbf{safety-db} (PyUp) & \url{https://github.com/pyupio/safety-db} & Curated insecure pkgs & JSON. Licence non-commerciale. Utile pour détection de dépendances vulnérables (hors périmètre VulnChain interne mais pertinent comme baseline). \\
+\hline
+\end{longtable}
+
+\section{Datasets dédiés JavaScript et Node.js}
+
+\begin{longtable}{|p{2.6cm}|p{4.2cm}|p{1.4cm}|p{6.0cm}|}
+\caption{Datasets JavaScript pour la détection de vulnérabilités}\label{tab:js_datasets}\\
+\hline
+\textbf{Dataset} & \textbf{Lien} & \textbf{Taille} & \textbf{Caractéristiques} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Dataset} & \textbf{Lien} & \textbf{Taille} & \textbf{Caractéristiques} \\
+\hline
+\endhead
+\textbf{SecBench.JS} (Bhuiyan et al., ICSE 2023) & \url{https://github.com/cristianstaicu/SecBench.js} & 600 vulns avec exploits exécutables & Node.js server-side. CWE couverts : code-injection, command-injection, path-traversal, prototype-pollution, ReDoS. JSON + npm packages reproductibles. Source : Snyk + GHSA + Huntr.dev. MIT. \textbf{Fiabilité : très élevée} -- exploits comme oracle. \\
+\hline
+\textbf{Node.js Vuln Dataset} (Brito et al., 2023) & \url{https://arxiv.org/abs/2301.05097} & 957 vulnérabilités annotées & Annotations source-sink précises. Source : npm advisories + annotation manuelle. CSV / JSON. Accès via artifact paper. \textbf{Fiabilité : élevée}. \\
+\hline
+\textbf{Prototype Pollution Static Analysis} & \url{https://github.com/dottif/prototype-pollution-static-analysis} & Patterns + analyses & Niche CWE-1321. Source : Snyk + VulnCode-DB. \\
+\hline
+\textbf{Vulnerable JS Functions (CNN stacking)} & PMC10909211 (paper) & 1\,360 fonctions vérifiées & Couvre prototype pollution + ReDoS. Source : Snyk + VulnCode-DB. \\
+\hline
+\textbf{ETH JS150} & \url{https://eth-sri.github.io/js150} & 150\,000 fichiers + ASTs & \textbf{Hors sécurité} mais corpus bénin de référence. Symétrique d'ETH Py150 pour JavaScript. Licences ouvertes. \\
+\hline
+\textbf{Benign and Malicious JS Dataset} & \url{https://data.mendeley.com/datasets/3drdhrxjm7/1} & Mixte & Orienté détection de malware côté client, pas vuln serveur. CSV. CC. Pertinence limitée. \\
+\hline
+\end{longtable}
+
+\section{Datasets multi-langages couvrant Python et JavaScript}
+
+C'est dans cette catégorie que se trouvent les sources \textbf{centrales} pour H1.
+
+\begin{longtable}{|p{2.6cm}|p{4.2cm}|p{1.8cm}|p{5.6cm}|}
+\caption{Datasets multi-langages couvrant Python et JavaScript substantiellement}\label{tab:multi_datasets}\\
+\hline
+\textbf{Dataset} & \textbf{Lien} & \textbf{Couverture} & \textbf{Caractéristiques} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Dataset} & \textbf{Lien} & \textbf{Couverture} & \textbf{Caractéristiques} \\
+\hline
+\endhead
+\textbf{CVEfixes v1.0.8} (Bhandari et al., PROMISE 2021) & Code : \url{https://github.com/secureIT-project/CVEfixes} -- Données Zenodo : \url{https://zenodo.org/records/13118970} & Py, JS, Java, Go, PHP, C/C++ & \textbf{Source principale.} 12\,107 fixes / 4\,249 projets / 11\,873 CVE / 272 CWE (jusqu'au 23/07/2024). Base SQLite relationnelle. CC BY 4.0. Filtrage Py+JS direct via la table \texttt{file\_change.programming\_language}. \\
+\hline
+\textbf{CrossVul} (Nikitopoulos et al., FSE 2021) & \url{https://zenodo.org/records/4734050} & 40+ langages dont Py, JS & $\sim$~1{,}4 GB. Archives TAR. Labels NVD/CVE. CC BY 4.0. Complément utile à CVEfixes. \\
+\hline
+\textbf{OSV-DB bulk} (Google) & \url{https://google.github.io/osv.dev/data/} -- PyPI : \texttt{gs://osv-vulnerabilities/PyPI/all.zip} -- npm : \texttt{gs://osv-vulnerabilities/npm/all.zip} -- HTTP : \url{https://storage.googleapis.com/osv-vulnerabilities/} & 18\,792 PyPI + 217\,529 npm & \textbf{Téléchargeable directement.} JSON OSV-Schema. Apache 2.0. Maintenu par Google. Idéal pour collecte massive d'advisories. \\
+\hline
+\textbf{GHSA / advisory-database} & \url{https://github.com/github/advisory-database} & Toutes éco GitHub & YAML OSV. CC BY 4.0. Curé par GitHub. Source canonique pour CVE 2022--2026. Inclut malware npm. \\
+\hline
+\textbf{OSV-Schema} & \url{https://github.com/ossf/osv-schema} & N/A & Schéma de référence pour normaliser les advisories cross-écosystème. Apache 2.0. \\
+\hline
+\textbf{ReposVul} (Wang et al., ICSE Companion 2024) & \url{https://github.com/Eshe0922/ReposVul} & Py + Java + C/C++ & 6\,134 CVE, 236 CWE, 1\,491 projets. Granularité repo/file/function/line. \textbf{Sous-ensemble Python utile pour H1 repository-level.} \\
+\hline
+\textbf{VulnCode-DB} (Google) & \url{https://github.com/google/vulncode-db} & Multi & \textbf{Site désactivé depuis le 13/12/2021.} Le repo GitHub reste accessible avec données partielles. À utiliser avec précaution. \\
+\hline
+\end{longtable}
+
+\section{Bases d'avis (advisory databases) -- sources de labels}
+
+Ces bases ne sont pas des datasets prêts à l'emploi, mais des \emph{sources canoniques} pour étiqueter et croiser des CVE.
+
+\begin{table}[H]
+\centering
+\caption{Bases d'avis utilisées comme sources de labels}
+\label{tab:advisory_dbs}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{|p{3.4cm}|p{4.6cm}|X|}
+\hline
+\textbf{Base} & \textbf{Lien} & \textbf{Usage dans le pipeline} \\
+\hline
+\textbf{NVD (NIST)} & \url{https://nvd.nist.gov/} & Source officielle des CVE. Utilisée pour résoudre les identifiants CVE en CWE. \\
+\hline
+\textbf{GitHub Security Advisories} & \url{https://github.com/advisories} & Filtrage par écosystème (PyPI, npm). Liens directs vers commits de patch. \\
+\hline
+\textbf{OSV.dev} & \url{https://osv.dev/} & Recherche cross-écosystème, API publique. \\
+\hline
+\textbf{Snyk Vulnerability DB} & \url{https://security.snyk.io/} & Source secondaire pour cross-validation. \\
+\hline
+\textbf{Huntr.dev} & \url{https://huntr.com/} & Plateforme de bug bounty open-source ; source de SecBench.JS. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Datasets CWE-spécifiques pour Python et JavaScript}
+
+\begin{table}[H]
+\centering
+\caption{Datasets ou sous-ensembles CWE-spécifiques}
+\label{tab:cwe_specific}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{|p{1.8cm}|p{2.2cm}|X|}
+\hline
+\textbf{CWE} & \textbf{Langage} & \textbf{Sources et notes} \\
+\hline
+CWE-79 (XSS) & JavaScript & Pas de dataset dédié récent. Couvert par filtre GHSA \texttt{npm} + \texttt{CWE-79} et par VUDENC côté Python web. \\
+\hline
+CWE-89 (SQL Injection) & Python & Classe SQLi de VUDENC. Dataset IEEE DataPort \emph{SQL Injection Detection} (244\,068 requêtes HTTP, hors code source). \\
+\hline
+CWE-22 (Path Traversal) & Py + JS & Classes spécifiques de SecBench.JS (path-trav) et VUDENC (path-disc). Filtrage CVEfixes par CWE id. \\
+\hline
+CWE-502 (Deserialization) & Py + JS & Couvert par SecurityEval (Python, 75 CWE) et CVEfixes via filtre. \\
+\hline
+CWE-78 (Command Injection) & Py + JS & Classe cmd-inj de VUDENC (Python) et command-injection de SecBench.JS. \\
+\hline
+CWE-1321 (Prototype Pollution) & JavaScript & SecBench.JS + dottif/prototype-pollution-static-analysis. CWE niche mais critique JS. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Datasets HuggingFace pertinents}
+
+\begin{table}[H]
+\centering
+\caption{Datasets HuggingFace utilisables pour VulnChain}
+\label{tab:hf_datasets}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{|p{4.4cm}|p{2.0cm}|X|}
+\hline
+\textbf{Dataset HF} & \textbf{Langages} & \textbf{Lien et notes} \\
+\hline
+\texttt{s2e-lab/SecurityEval} & Python & \url{https://huggingface.co/datasets/s2e-lab/SecurityEval} -- 130 scénarios / 75 CWE. \\
+\hline
+\texttt{DetectVul/CVEFixes} & Python & \url{https://huggingface.co/datasets/DetectVul/CVEFixes} -- sous-ensemble Python de CVEfixes, 21K+ statements. \\
+\hline
+\texttt{sunlab/PySecDB} & Python & \url{https://huggingface.co/datasets/sunlab/PySecDB} -- 4K commits, validation humaine. \\
+\hline
+\texttt{bstee615/sven} & Py + C/C++ & \url{https://huggingface.co/datasets/bstee615/sven} -- $\sim$~1\,600 paires curées vuln/patch. CCS 2023. \\
+\hline
+\texttt{google-research-datasets/eth\_py150\_open} & Python & \url{https://huggingface.co/datasets/google-research-datasets/eth_py150_open} -- 74K+ fichiers. \textbf{Hors sécurité}, corpus bénin. \\
+\hline
+\texttt{CyberNative/Code\_Vulnerability\_Security\_DPO} & Multi (dont Py, JS) & \url{https://huggingface.co/datasets/CyberNative/Code_Vulnerability_Security_DPO} -- paires DPO synthétiques. Utile fine-tuning, douteux pour évaluation rigoureuse. \\
+\hline
+\texttt{darkknight25/Vulnerable\_Programming\_Dataset} & 10 langages dont Py, JS, TS & \url{https://huggingface.co/datasets/darkknight25/Vulnerable_Programming_Dataset} -- 550 entrées, petit, démo seulement. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Benchmarks récents 2023--2026}
+
+\begin{table}[H]
+\centering
+\caption{Benchmarks et études récentes utilisables comme références ou datasets}
+\label{tab:recent_benchmarks}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{|p{3.6cm}|p{3.8cm}|X|}
+\hline
+\textbf{Référence} & \textbf{Lien} & \textbf{Apport} \\
+\hline
+\textbf{SVEN} (He \& Vechev, CCS 2023) & \url{https://github.com/eth-sri/sven} & 1\,600 fonctions C/C++ + Python (380 paires Py) curées vuln/patch. \\
+\hline
+\textbf{CyberSecEval 2/3/4} (Meta) & \url{https://github.com/meta-llama/PurpleLlama/tree/main/CybersecurityBenchmarks} -- doc \url{https://meta-llama.github.io/PurpleLlama/CyberSecEval/} & \og Insecure Code Detector \fg{} couvrant Py, JS, C. Tests d'injection prompt + génération de code sécurisé. \\
+\hline
+\textbf{Sotiropoulos et al.} (CODASPY 2024) & \url{https://arxiv.org/abs/2404.09537} & Benchmark BiLSTM sur VUDENC. Référence de comparaison. \\
+\hline
+\textbf{Vuln Detection in Popular Languages} (2024) & \url{https://arxiv.org/abs/2412.15905} & Évaluation JS/Java/Py/PHP/Go via CVEfixes. \\
+\hline
+\textbf{Empirical Study of Python Packages} (2025) & \url{https://arxiv.org/abs/2509.04260} & Analyse PyVul + comparaisons. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Stratégie d'utilisation et d'agrégation}
+
+\subsection{Plan opérationnel}
+
+Pour le notebook \texttt{N1\_data\_acquisition}, l'ordre d'acquisition recommandé est :
+
+\begin{enumerate}
+    \item \textbf{CVEfixes v1.0.8} -- Zenodo, archive SQLite. \textbf{Dataset central pour H1.}
+    \item \textbf{VUDENC} -- GitHub + Zenodo. Sous-ensemble Python annoté riche.
+    \item \textbf{SecBench.JS} -- GitHub. \textbf{Source principale JS}, exploits comme oracle.
+    \item \textbf{PySecDB} (sous formulaire) -- HuggingFace si disponible.
+    \item \textbf{SecurityEval} -- GitHub + HF. Évaluation finale orientée LLM.
+    \item \textbf{OSV-DB bulk} -- archives PyPI + npm. Source d'avis cross-écosystème.
+    \item \textbf{GHSA advisory-database} -- pour cross-validation des labels CVE.
+    \item \textbf{ReposVul (Python)} -- pour évaluation repository-level Python.
+    \item \textbf{ETH Py150-open + JS150} -- corpus bénin pour mesurer les faux positifs.
+\end{enumerate}
+
+\subsection{Étapes du notebook}
+
+Pour chaque dataset, le notebook \texttt{N1\_data\_acquisition} effectue :
+\begin{enumerate}
+    \item téléchargement de l'archive (Zenodo, GitHub, HuggingFace, OSV bulk) ;
+    \item calcul du hash SHA-256 du fichier d'origine pour traçabilité ;
+    \item parsing du format natif (JSONL, CSV, JSON, SQLite, YAML OSV) ;
+    \item conversion vers le schéma unifié \texttt{UniformVulnRecord} (cf.~Annexe~B) ;
+    \item découpage en sous-ensembles par langage : \texttt{python}, \texttt{javascript}, \texttt{typescript} ;
+    \item filtrage des CVE postérieures à 2022 pour la cohérence avec H2 ;
+    \item sauvegarde sur Google Drive avec versionnement par date.
+\end{enumerate}
+
+\subsection{Tableau de synthèse final}
+
+\begin{table}[H]
+\centering
+\caption{Synthèse opérationnelle : datasets retenus et leur rôle}
+\label{tab:datasets_synthese}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{|p{2.6cm}|p{1.4cm}|p{2.0cm}|X|}
+\hline
+\textbf{Dataset} & \textbf{Langage} & \textbf{Hypothèse} & \textbf{Rôle dans le protocole} \\
+\hline
+CVEfixes & Py + JS & H1 & \textbf{Source principale} pour le calcul du F1. Filtrage par langage. \\
+\hline
+VUDENC & Py & H1, calibration & Calibration des prompts CWE par classe. \\
+\hline
+SecBench.JS & JS & H1, H2 & Évaluation JS, exploits comme oracle. \\
+\hline
+PySecDB & Py & H1 (qualité humaine) & Sous-corpus avec labels validés humains. \\
+\hline
+SecurityEval & Py & H1 (LLM) & Benchmark final orienté évaluation LLM. \\
+\hline
+PyVul & Py & H1 & 1\,157 vulns développeur-vérifiées, 14 CWE. \\
+\hline
+Node.js 957 & JS & H2 & Annotations source-sink précises pour propagation. \\
+\hline
+ReposVul (Py) & Py & H1 repo-level & Évaluation au niveau repository. \\
+\hline
+OSV-DB bulk & Py + JS & H2 & Source d'advisories pour les CVE 2022--2026. \\
+\hline
+GHSA & Py + JS & H2 & Cross-validation des labels CVE. \\
+\hline
+ETH Py150 / JS150 & Py / JS & Faux positifs & Corpus bénin pour calibrer la spécificité. \\
+\hline
+SVEN & Py + C/C++ & Robustesse & Comparaison historique. \\
+\hline
+CyberSecEval & Py + JS + C & Robustesse & Benchmark Meta pour cross-validation finale. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Notes critiques}
+
+\textbf{Datasets directement téléchargeables sans contact :}
+VUDENC, SecurityEval, CVEfixes (Zenodo), CrossVul (Zenodo), SecBench.JS, OSV bulk, GHSA, PyPA advisory-db, safety-db, ETH Py150/JS150, SVEN, DetectVul, PyVul, CyberSecEval.
+
+\textbf{Datasets nécessitant un formulaire ou un contact :}
+PySecDB (formulaire George Mason), Node.js 957 (artifact paper).
+
+\textbf{Datasets obsolètes ou à éviter :}
+\begin{itemize}
+    \item VulnCode-DB (Google) -- site \texttt{vulncode-db.com} discontinué le 13/12/2021. Repo GitHub accessible avec données partielles.
+    \item PrimeVul, DiverseVul, BigVul, Devign, CodeXGLUE-Defect-Detection -- C/C++ exclusivement, écartés du périmètre principal. Cités en référence bibliographique uniquement.
+\end{itemize}
+
+\textbf{Limite de couverture par CWE.} Aucun dataset ne couvre uniformément l'ensemble des CWE prioritaires de \vulnchain{}. La couverture cumulée par les sources retenues est :
+\begin{itemize}
+    \item CWE-79 (XSS) : VUDENC + CVEfixes + GHSA ;
+    \item CWE-89 (SQLi) : VUDENC + CVEfixes ;
+    \item CWE-22 (Path Traversal) : SecBench.JS + VUDENC + CVEfixes ;
+    \item CWE-78 (Cmd Inj) : VUDENC + SecBench.JS ;
+    \item CWE-502 (Deserialization) : SecurityEval + CVEfixes ;
+    \item CWE-1321 (Prototype Pollution) : SecBench.JS + dottif ;
+    \item CWE-352, CWE-918, CWE-94 : couverts via CVEfixes par filtrage CWE id.
+\end{itemize}
+
+\section{Projets CTF et applications volontairement vulnérables}
+
+Ces projets sont la source principale pour les tests \textbf{globaux et pédagogiques}. Ils sont publiés intentionnellement vulnérables, documentent leurs failles par catégorie OWASP/CWE, et conviennent parfaitement à l'évaluation de la propagation bottom-up dans un graphe de dépendances réel.
+
+\begin{table}[H]
+\centering
+\caption{Projets CTF et applications délibérément vulnérables (H2/H3)}
+\label{tab:ctf_projects}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{|p{2.6cm}|p{4.2cm}|p{2.2cm}|X|}
+\hline
+\textbf{Projet} & \textbf{Lien} & \textbf{Stack} & \textbf{Couverture CWE} \\
+\hline
+\textbf{OWASP Juice Shop} & \url{https://github.com/juice-shop/juice-shop} & Node.js + Express + Angular + TS & OWASP Top 10 complet. 100+ challenges documentés. Licence MIT. \\
+\hline
+\textbf{NodeGoat} (OWASP) & \url{https://github.com/OWASP/NodeGoat} & Node.js + MongoDB & OWASP Top 10 (2013, 2017). Tutoriels intégrés \texttt{/tutorial}. \\
+\hline
+\textbf{PyGoat} & \url{https://github.com/adeyosemanputra/pygoat} & Python / Django & OWASP Top 10 2021 \& 2017 complets. Page OWASP : \url{https://owasp.org/www-project-pygoat/}. \\
+\hline
+\textbf{DVPWA} & \url{https://github.com/anxolerd/dvpwa} & Python / aiohttp & SQLi, XSS, CSRF, SSRF. Docker-compose disponible. \\
+\hline
+\textbf{Vulpy} & \url{https://github.com/fportantier/vulpy} & Python / Flask / SQLite & Versions sécurisées et non sécurisées en parallèle (utile pour H1). \\
+\hline
+\textbf{DSVPWA} & \url{https://github.com/sgabe/DSVPWA} & Python & Damn Simple Vulnerable Python Web App. \\
+\hline
+\textbf{DVFA} & \url{https://github.com/maximilianmarx/DVFA} & Python / Flask & OWASP Top 10. \\
+\hline
+\textbf{breakableflask} & \url{https://github.com/stephenbradshaw/breakableflask} & Python / Flask & Single-file simple. Idéal sanity check. \\
+\hline
+\textbf{Vulnerable-Flask-App} & \url{https://github.com/we45/Vulnerable-Flask-App} & Python / Flask & Démos pentest. \\
+\hline
+\textbf{DVWA} (réf.~secondaire) & \url{https://github.com/digininja/DVWA} & PHP / MariaDB & Référence historique, hors périmètre principal. \\
+\hline
+\textbf{WebGoat} (réf.~secondaire) & \url{https://github.com/WebGoat/WebGoat} & Java / Spring Boot & Comparaison cross-langage uniquement. \\
+\hline
+\textbf{OWASP WrongSecrets} & \url{https://github.com/OWASP/wrongsecrets} & Java + Multi & Spécifique secrets management. Hors périmètre principal. \\
+\hline
+\textbf{Vulhub} & \url{https://github.com/vulhub/vulhub} & Multi (Docker) & Environnements pré-construits par CVE. Utile pour H2 (CVE réelles reproductibles). \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Sélection prioritaire pour le pilote}
+
+Pour la première itération expérimentale (mai 2026), nous retenons un \textbf{noyau réduit} de cinq projets :
+
+\begin{enumerate}
+    \item \textbf{PyGoat} (Python/Django) -- couvre OWASP Top 10 récent ;
+    \item \textbf{Vulpy} (Python/Flask) -- atout pédagogique : duo \og safe / unsafe \fg{} ;
+    \item \textbf{DVPWA} (Python/aiohttp) -- couvre asynchrone et architecture multi-fichiers ;
+    \item \textbf{OWASP Juice Shop} (Node.js/Angular) -- volume et diversité ;
+    \item \textbf{NodeGoat} (Node.js/Mongo) -- structure modulaire claire pour la propagation.
+\end{enumerate}
+
+\section{Projets open-source avec CVE 2022--2026}
+
+Cette catégorie est essentielle pour \textbf{H2} : valider que VulnChain identifie correctement la propagation, neutralisation et amplification dans des codes \emph{réels}, non pédagogiques.
+
+\begin{table}[H]
+\centering
+\caption{Projets open-source avec CVE Python/JS récentes (H2)}
+\label{tab:cve_real}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{|p{2.4cm}|p{3.6cm}|p{2.6cm}|X|}
+\hline
+\textbf{Projet} & \textbf{Repo} & \textbf{CVE} & \textbf{Type / CWE} \\
+\hline
+\textbf{Django} & \url{https://github.com/django/django} & CVE-2024-42005 (CVSS 9.8) & SQLi via JSONField column aliases (CWE-89) \\
+\hline
+Django & \url{https://github.com/django/django} & CVE-2024-53908 & SQLi \texttt{HasKey} lookup Oracle \\
+\hline
+Django & \url{https://github.com/django/django} & CVE-2025-64459 & SQLi critique récent \\
+\hline
+\textbf{Werkzeug} & \url{https://github.com/pallets/werkzeug} & CVE-2024-49766 & Path traversal \texttt{safe\_join} (CWE-22) \\
+\hline
+Werkzeug & \url{https://github.com/pallets/werkzeug} & CVE-2024-34069 & Debugger RCE \\
+\hline
+\textbf{Next.js} & \url{https://github.com/vercel/next.js} & CVE-2025-29927 & Middleware bypass via header \\
+\hline
+Next.js & \url{https://github.com/vercel/next.js} & CVE-2025-66478 (CVSS 10.0) & RSC RCE via HTTP \\
+\hline
+\textbf{Express.js} & \url{https://github.com/expressjs/express} & CVE-2024-43796 & XSS dans \texttt{res.redirect} \\
+\hline
+\textbf{PyLoad} & \url{https://github.com/pyload/pyload} & CVE-2024-47821 (CVSS 8.5) & RCE via \texttt{/flashgot} API. \textbf{Cible idéale H2.} \\
+\hline
+\textbf{flaskcode} & GHSA via PyPI & CVE-2023-52288 & Path traversal \texttt{/resource-data/} \\
+\hline
+\textbf{Flask-Security-Too} & Flask ecosystem & CVE-2023-49438 & Open Redirect \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Sélection prioritaire pour H2}
+
+\textbf{Recommandation : commencer par les petits projets} pour un cycle complet rapide.
+
+\begin{enumerate}
+    \item \textbf{PyLoad} (CVE-2024-47821) -- petit projet Python, RCE par propagation entre fichiers d'API.
+    \item \textbf{flaskcode} (CVE-2023-52288) -- path traversal, démonstration concrète de neutralisation/amplification.
+    \item \textbf{Werkzeug} (CVE-2024-49766) -- exemple frame Python sérieux, propagation bien documentée.
+    \item \textbf{Express} (CVE-2024-43796) -- côté Node.js, XSS inter-fichiers.
+    \item \textbf{Flask-Security-Too} (CVE-2023-49438) -- open redirect impliquant un middleware.
+\end{enumerate}
+
+Les frameworks volumineux (Django, Next.js, React) sont \textbf{réservés à une seconde itération} car le coût d'analyse complet (graphe de plus de 5\,000 fichiers) dépasse les contraintes Colab.
+
+% ============================================================================
+% CHAPITRE 3 -- BASELINES
+% ============================================================================
+\chapter{Outils de Comparaison (Baselines)}
+
+\section{Trois familles de baselines}
+
+Conformément à la formulation PICOS du Research Brief, trois baselines distinctes sont nécessaires.
+
+\begin{table}[H]
+\centering
+\caption{Baselines de comparaison}
+\label{tab:baselines}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|p{1.0cm}|p{3.0cm}|X|}
+\hline
+\textbf{Code} & \textbf{Famille} & \textbf{Justification} \\
+\hline
+$C_1$ & SAST traditionnel & État de la pratique industrielle. Bandit + Semgrep + ESLint security. \\
+\hline
+$C_2$ & LLM isolé & État de l'art académique : même modèle, même prompt analyseur, sans propagation. \\
+\hline
+$C_3$ & LLM contexte brut & Contrôle critique : on donne au LLM le code de $f_i$ \emph{plus} le code concaténé de toutes ses dépendances, sans graphe ni statut. Permet d'isoler la part de gain due à la \emph{structuration} (graphe + propagation $\sigma$). \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Baseline $C_1$ -- Outils SAST}
+
+\begin{table}[H]
+\centering
+\caption{Outils SAST utilisés}
+\label{tab:sast_tools}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{2.6cm}|p{4.6cm}|X|}
+\hline
+\textbf{Outil} & \textbf{Lien} & \textbf{Rôle} \\
+\hline
+\textbf{Bandit} & \url{https://github.com/PyCQA/bandit} & SAST AST-based PyCQA, Apache 2.0. Référence Python. v1.9.3 (2026). \\
+\hline
+\textbf{Semgrep CE} & \url{https://github.com/semgrep/semgrep} & Pattern matching multi-langages, 30+ langages. \\
+\hline
+\textbf{Semgrep Rules} & \url{https://github.com/semgrep/semgrep-rules} & 2\,000+ règles communautaires utilisées en mode \og auto \fg{}. \\
+\hline
+\textbf{CodeQL} & \url{https://github.com/github/codeql} & Moteur de queries sémantiques. Doc : \url{https://codeql.github.com/docs/}. Optionnel pour cross-validation. \\
+\hline
+\textbf{eslint-plugin-security} & \url{https://github.com/eslint-community/eslint-plugin-security} & ESLint Community v4.0.0, MIT. Côté JavaScript. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Baseline $C_2$ -- LLM isolé}
+
+\textbf{Définition opérationnelle.} Pour chaque fichier $f_i$ du corpus de test, on appelle l'agent Analyseur (Algo.~\ref{alg:analyzer} du document d'approche) avec uniquement le code source de $f_i$. Aucun contexte de propagation n'est injecté.
+
+\textbf{Modèle de référence.} DeepSeek-V3 (température 0). Modèles secondaires pour cross-validation : Gemini 2.5 Flash et GPT-4.1-mini.
+
+\section{Baseline $C_3$ -- LLM contexte brut}
+
+\textbf{Définition opérationnelle.} Pour chaque fichier $f_i$, on construit un prompt qui contient :
+\begin{enumerate}
+    \item le code de $f_i$ ;
+    \item la concaténation brute du code de tous les fichiers $j \in \text{deps}(f_i)$ ;
+    \item le \emph{même} prompt analyseur que $C_2$.
+\end{enumerate}
+Aucun rapport de propagation, aucun statut $\sigma$, aucune structure. Le seul ajout par rapport à $C_2$ est la quantité de contexte.
+
+\textbf{Importance scientifique.} Si VulnChain dépasse $C_3$, alors le gain provient bien de la \emph{structuration} (graphe topologique + propagation $\sigma$ + classification), et non simplement de la \emph{quantité de tokens} en entrée.
+
+% ============================================================================
+% CHAPITRE 4 -- MÉTRIQUES
+% ============================================================================
+\chapter{Métriques et Tests Statistiques}
+
+\section{Métriques de classification (H1)}
+
+\subsection{Définitions formelles}
+
+Pour chaque fichier (ou fonction) $f_i$ et chaque vulnérabilité $v$, le résultat d'un détecteur peut être :
+\begin{itemize}
+    \item TP (vrai positif) : $v$ détectée et $v$ réellement présente ;
+    \item FP (faux positif) : $v$ détectée mais absente ;
+    \item FN (faux négatif) : $v$ présente mais non détectée ;
+    \item TN (vrai négatif) : aucune détection et aucune présence.
+\end{itemize}
+
+Les métriques principales sont :
+\begin{align}
+\text{Precision} &= \frac{TP}{TP + FP} \\
+\text{Recall} &= \frac{TP}{TP + FN} \\
+F_1 &= 2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} \\
+\text{Accuracy} &= \frac{TP + TN}{TP + TN + FP + FN}
+\end{align}
+
+\subsection{Métriques par CWE}
+
+Le notebook \texttt{N6\_metrics} calcule les métriques :
+\begin{itemize}
+    \item \textbf{globales} sur le corpus complet ;
+    \item \textbf{par CWE} (CWE-79, CWE-89, CWE-22, CWE-78, CWE-502, CWE-352, CWE-918, CWE-94, etc.) ;
+    \item \textbf{par sévérité} (critical, high, medium, low) ;
+    \item \textbf{par modèle LLM} (DeepSeek vs Gemini vs GPT-4.1-mini).
+\end{itemize}
+
+\section{Tests statistiques (H1)}
+
+\subsection{Test de McNemar}
+
+Le test de McNemar compare deux classifieurs sur le \textbf{même} jeu de données. Soient :
+\begin{itemize}
+    \item $b$ : nombre de cas où VulnChain est correct et $C_2$ incorrect ;
+    \item $c$ : nombre de cas où VulnChain est incorrect et $C_2$ correct.
+\end{itemize}
+La statistique :
+\begin{equation}
+\chi^2 = \frac{(|b - c| - 1)^2}{b + c} \quad\sim\quad \chi^2_1
+\end{equation}
+Le seuil $\alpha = 0{,}05$ donne $\chi^2_{1; 0{,}95} = 3{,}84$. Si $\chi^2 > 3{,}84$, on rejette $H_0$.
+
+\textbf{Implémentation Colab.} \url{https://www.statsmodels.org/dev/generated/statsmodels.stats.contingency_tables.mcnemar.html}
+
+\subsection{Bootstrap pour intervalles de confiance F1}
+
+Pour chaque détecteur, on calcule l'intervalle de confiance bootstrap à 95\% sur $F_1$ :
+\begin{enumerate}
+    \item échantillonnage avec remise de $n$ instances dans le corpus de test, répété $B = 1\,000$ fois ;
+    \item calcul de $F_1$ pour chaque réplicat ;
+    \item percentiles 2,5\% et 97,5\% comme bornes de l'IC.
+\end{enumerate}
+
+\section{Métriques pour H2}
+
+\subsection{Indicateurs}
+
+\begin{itemize}
+    \item $|N|$ : nombre de vulnérabilités classées \status{neutralized} par VulnChain ;
+    \item $|A|$ : nombre de vulnérabilités classées \status{amplified} ;
+    \item $|N \cup A|$ : nombre de cas non triviaux ;
+    \item $\text{Precision}_{N \cup A}$ : fraction des classifications correctes parmi $N \cup A$, vérifiée par annotation manuelle ;
+    \item Profondeur moyenne des chemins de propagation.
+\end{itemize}
+
+\subsection{Intervalle de confiance Wilson}
+
+Pour $N_{\text{tot}}$ cas annotés et $N_{\text{corr}}$ correctement classés, l'IC à 95\% :
+\begin{equation}
+p \in \frac{\hat{p} + \frac{z^2}{2N} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{N} + \frac{z^2}{4N^2}}}{1 + \frac{z^2}{N}}
+\end{equation}
+avec $\hat{p} = N_{\text{corr}}/N_{\text{tot}}$ et $z = 1{,}96$.
+
+\textbf{Implémentation Colab.} \url{https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html} avec \texttt{method="wilson"}.
+
+\subsection{Kappa de Cohen}
+
+Si un second annotateur est disponible (encadrant), on calcule :
+\begin{equation}
+\kappa = \frac{p_o - p_e}{1 - p_e}
+\end{equation}
+où $p_o$ est l'accord observé et $p_e$ l'accord attendu par hasard. Interprétation : $\kappa \geq 0{,}80$ excellent, $0{,}60 \leq \kappa < 0{,}80$ substantiel.
+
+\section{Métriques pour H3}
+
+\subsection{Score d'exploitabilité composite}
+
+\begin{equation}
+E = \frac{\mathbb{1}[\text{chemin}] + L_{\text{exp}} + \mathbb{1}[\text{vérif}]}{7}
+\end{equation}
+avec :
+\begin{itemize}
+    \item $\mathbb{1}[\text{chemin}] \in \{0, 1\}$ : présence d'un chemin de propagation complet ;
+    \item $L_{\text{exp}} \in \{1, 2, 3, 4, 5\}$ : qualité de l'explication (Likert) ;
+    \item $\mathbb{1}[\text{vérif}] \in \{0, 1\}$ : présence d'une procédure de vérification.
+\end{itemize}
+
+\subsection{Test de Wilcoxon signé}
+
+Pour comparer $E_{\text{VulnChain}}$ et $E_{\text{SAST}}$ sur les mêmes 50 rapports évalués en aveugle :
+\begin{enumerate}
+    \item calcul de $d_i = E_{\text{VC}}^{(i)} - E_{\text{SAST}}^{(i)}$ pour chaque rapport $i$ ;
+    \item rang absolu de $|d_i|$ ;
+    \item somme des rangs positifs $W^+$ et négatifs $W^-$ ;
+    \item statistique $W = \min(W^+, W^-)$ comparée à la valeur critique pour $n = 50$.
+\end{enumerate}
+
+% ============================================================================
+% CHAPITRE 5 -- VISUALISATIONS
+% ============================================================================
+\chapter{Graphiques et Visualisations Attendus}
+
+Ce chapitre liste \textbf{tous les graphiques} qui doivent être produits par le notebook \texttt{N7\_visualizations}. Chaque graphique a une fonction précise dans l'argumentation de l'article.
+
+\section{Diagramme de flux des notebooks}
+
+\textbf{Type :} flux Mermaid / TikZ.\\
+\textbf{Contenu :} les huit notebooks et leurs entrées/sorties.\\
+\textbf{Usage article :} section \og Méthodologie d'évaluation \fg{}.
+
+\section{Distribution des CWE dans les corpus}
+
+\textbf{Type :} bar chart horizontal.\\
+\textbf{Axes :} CWE (axe Y), nombre d'occurrences (axe X).\\
+\textbf{Contenu :} top 15 CWE par dataset (PrimeVul, DiverseVul, ReposVul, corpus CTF).\\
+\textbf{Usage article :} section \og Description des datasets \fg{}, justifie la couverture des CWE prioritaires.
+
+\section{Statistiques structurelles des projets}
+
+\textbf{Type :} table + violinplot.\\
+\textbf{Contenu :} pour chaque projet CTF/CVE :
+\begin{itemize}
+    \item nombre de fichiers ;
+    \item nombre d'arêtes du graphe ;
+    \item profondeur du DAG ($h^{\star}$) ;
+    \item taille des SCC ;
+    \item nombre d'imports non résolus.
+\end{itemize}
+\textbf{Usage article :} montre la diversité structurelle.
+
+\section{Graphes de dépendances de référence}
+
+\textbf{Type :} graphe orienté (Graphviz / NetworkX + matplotlib).\\
+\textbf{Contenu :} visualisation pour 3--5 projets pilotes (Vulpy, PyGoat, NodeGoat, PyLoad, Werkzeug).\\
+\textbf{Annotations :} couleur des n\oe{}uds par sévérité maximale détectée ; flèches en pointillé pour les imports non résolus ; mise en évidence des SCC.\\
+\textbf{Usage article :} section \og Cas d'étude \fg{}.
+
+\section{Comparaison F1-score (H1)}
+
+\textbf{Type :} grouped bar chart avec barres d'erreur (IC 95\%).\\
+\textbf{Axes :} dataset (axe X), $F_1$ (axe Y).\\
+\textbf{Contenu :} 4 barres par dataset : SAST ($C_1$), LLM isolé ($C_2$), LLM contexte brut ($C_3$), VulnChain.\\
+\textbf{Usage article :} \textbf{figure principale H1}.
+
+\section{Heatmap des gains par CWE}
+
+\textbf{Type :} heatmap.\\
+\textbf{Axes :} CWE (Y), méthode (X).\\
+\textbf{Cellules :} $\Delta F_1$ par rapport à $C_2$.\\
+\textbf{Usage article :} permet d'identifier les CWE où la propagation aide le plus.
+
+\section{Courbes ROC}
+
+\textbf{Type :} ROC curves superposées par méthode.\\
+\textbf{Axes :} FPR (X), TPR (Y).\\
+\textbf{Contenu :} une courbe par méthode (4 courbes), AUC affiché en légende.\\
+\textbf{Usage article :} démontre la robustesse de la classification.
+
+\section{Matrices de confusion}
+
+\textbf{Type :} confusion matrices ($2\times2$).\\
+\textbf{Contenu :} une matrice par méthode et par dataset principal.\\
+\textbf{Usage article :} décomposition des erreurs.
+
+\section{Distribution des statuts $\sigma$}
+
+\textbf{Type :} pie chart + bar chart.\\
+\textbf{Contenu :} proportion de \status{neutralized} / \status{amplified} / \status{propagated} / \status{not\_applicable} sur tout le corpus VulnChain.\\
+\textbf{Usage article :} \textbf{figure clé H2}.
+
+\section{Profondeur des chemins de propagation}
+
+\textbf{Type :} histogramme.\\
+\textbf{Axes :} profondeur (X), fréquence (Y).\\
+\textbf{Contenu :} distribution de la longueur des chemins $\pi$ pour les vulnérabilités héritées.\\
+\textbf{Usage article :} compare avec les 2,8 couches d'InterPVD [Li et al., 2024].
+
+\section{Cas d'étude détaillé : neutralisation}
+
+\textbf{Type :} schéma TikZ + extrait de rapport.\\
+\textbf{Contenu :} un cas concret tiré de Vulpy ou PyGoat où VulnChain identifie une neutralisation que les SAST ratent.\\
+\textbf{Usage article :} narratif H2.
+
+\section{Cas d'étude détaillé : amplification}
+
+\textbf{Type :} schéma TikZ + extrait de rapport.\\
+\textbf{Contenu :} un cas concret (par ex. CVE PyLoad) où la vulnérabilité est amplifiée par exposition publique.\\
+\textbf{Usage article :} narratif H2.
+
+\section{Score d'exploitabilité (H3)}
+
+\textbf{Type :} box plot.\\
+\textbf{Axes :} méthode (X : VulnChain vs SAST), score $E$ (Y).\\
+\textbf{Contenu :} distribution des scores $E$ sur les 50 rapports évalués.\\
+\textbf{Usage article :} \textbf{figure principale H3}.
+
+\section{Décomposition du score $E$}
+
+\textbf{Type :} stacked bar chart.\\
+\textbf{Contenu :} décomposition de $E$ en ses trois composantes (chemin, explication, vérification) pour VulnChain et SAST.\\
+\textbf{Usage article :} explique le gain dans chaque composante.
+
+\section{Coût et latence}
+
+\textbf{Type :} double-axis chart.\\
+\textbf{Axes :} taille du projet ($n$, X), coût USD (Y gauche), latence secondes (Y droite).\\
+\textbf{Contenu :} mesures empiriques sur les projets pilotes.\\
+\textbf{Usage article :} démontre la viabilité opérationnelle.
+
+\section{Comparaison entre modèles LLM}
+
+\textbf{Type :} radar chart.\\
+\textbf{Axes :} dimensions = $F_1$, précision, rappel, coût, latence, robustesse.\\
+\textbf{Contenu :} comparaison DeepSeek-V3, Gemini 2.5 Flash, GPT-4.1-mini.\\
+\textbf{Usage article :} démontre la généralité.
+
+\section{Stabilité (température 0)}
+
+\textbf{Type :} boxplot.\\
+\textbf{Contenu :} 5 réexécutions du pipeline VulnChain sur le même projet ; mesure de la variance des $F_1$ entre exécutions.\\
+\textbf{Usage article :} démontre la reproductibilité (P1).
+
+\section{Évolution chronologique}
+
+\textbf{Type :} line chart.\\
+\textbf{Axes :} date (X), $F_1$ (Y).\\
+\textbf{Contenu :} évolution du $F_1$ au cours des itérations expérimentales.\\
+\textbf{Usage article :} traçabilité des adaptations (annexe).
+
+\section{Tableau de synthèse final}
+
+\textbf{Type :} table LaTeX.\\
+\textbf{Contenu :} récapitulatif : pour chaque hypothèse, valeur observée vs seuil cible, statut accepté/rejeté.\\
+\textbf{Usage article :} \textbf{table de conclusion}.
+
+\section{Récapitulatif des graphiques}
+
+\begin{table}[H]
+\centering
+\caption{Vue d'ensemble des 18 graphiques attendus}
+\label{tab:graphics_summary}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabularx}{\textwidth}{|p{0.6cm}|p{4.0cm}|p{2.4cm}|X|}
+\hline
+\textbf{N\textsuperscript{o}} & \textbf{Graphique} & \textbf{Type} & \textbf{Hypothèse / usage} \\
+\hline
+1 & Flux des notebooks & TikZ / Mermaid & Méthodologie \\
+2 & Distribution CWE & Bar chart & Datasets \\
+3 & Statistiques structurelles & Table + violinplot & Datasets \\
+4 & Graphes de dépendances & Graphe orienté & Cas d'étude \\
+5 & Comparaison F1 & Bar chart + IC & H1 \\
+6 & Heatmap gains par CWE & Heatmap & H1 \\
+7 & ROC curves & ROC + AUC & H1 \\
+8 & Matrices de confusion & Matrices $2\times2$ & H1 \\
+9 & Distribution des statuts $\sigma$ & Pie + bar chart & H2 \\
+10 & Profondeur des chemins & Histogramme & H2 \\
+11 & Cas d'étude neutralisation & TikZ + extrait & H2 \\
+12 & Cas d'étude amplification & TikZ + extrait & H2 \\
+13 & Score $E$ & Boxplot & H3 \\
+14 & Décomposition $E$ & Stacked bar & H3 \\
+15 & Coût et latence & Double-axis & Viabilité \\
+16 & Comparaison modèles LLM & Radar chart & Généralité \\
+17 & Stabilité (température 0) & Boxplot & Reproductibilité \\
+18 & Tableau de synthèse final & Table & Conclusion \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPITRE 6 -- NOTEBOOKS DÉTAILLÉS
+% ============================================================================
+\chapter{Spécification Détaillée des Notebooks}
+
+\section{Notebook N0 -- Setup environment}
+
+\textbf{Cellule 1 -- Métadonnées.}\\
+Affiche : auteur, date, version, branche git, hash de commit. Fournit la traçabilité minimale (P6).
+
+\textbf{Cellule 2 -- Installation des bibliothèques.}\\
+Liste publique :
+\begin{itemize}
+    \item \texttt{tree-sitter}, \texttt{tree-sitter-python}, \texttt{tree-sitter-javascript}, \texttt{tree-sitter-typescript} (via \url{https://github.com/tree-sitter}) ;
+    \item \texttt{google-generativeai}, \texttt{openai} (clients LLM) ;
+    \item \texttt{statsmodels}, \texttt{scikit-learn}, \texttt{scipy}, \texttt{pandas}, \texttt{numpy} ;
+    \item \texttt{matplotlib}, \texttt{seaborn}, \texttt{plotly}, \texttt{networkx} ;
+    \item \texttt{bandit}, \texttt{semgrep} ;
+    \item \texttt{requests}, \texttt{tqdm}, \texttt{rich}.
+\end{itemize}
+
+\textbf{Cellule 3 -- Configuration des clés API.}\\
+Stockage sécurisé via Colab Secrets ou Google Drive chiffré. Variables : \texttt{DEEPSEEK\_API\_KEY}, \texttt{GEMINI\_API\_KEY}.
+
+\textbf{Cellule 4 -- Vérification de connectivité.}\\
+Test d'un appel \og ping \fg{} sur chaque API : envoyer un message minimal, recevoir une réponse, vérifier la latence et la facturation.
+
+\textbf{Cellule 5 -- Création des répertoires Drive.}\\
+Arborescence Drive :
+\begin{itemize}
+    \item \texttt{vulnchain/datasets/} (PrimeVul, DiverseVul, ReposVul, etc.)
+    \item \texttt{vulnchain/projects/} (clones GitHub)
+    \item \texttt{vulnchain/cache/} (cache LLM)
+    \item \texttt{vulnchain/results/} (sorties JSON)
+    \item \texttt{vulnchain/figures/} (PNG + SVG)
+    \item \texttt{vulnchain/journal/} (journal de bord)
+\end{itemize}
+
+\section{Notebook N1 -- Data acquisition}
+
+\textbf{Cellule 1.} Téléchargement de PrimeVul depuis \url{https://github.com/DLVulDet/PrimeVul}.
+
+\textbf{Cellule 2.} Téléchargement de DiverseVul (Google Drive).
+
+\textbf{Cellule 3.} Clonage de ReposVul. Filtrage du sous-ensemble Python.
+
+\textbf{Cellule 4.} Clonage des cinq projets CTF pilotes : Vulpy, PyGoat, DVPWA, Juice Shop, NodeGoat.
+
+\textbf{Cellule 5.} Téléchargement et préparation des cinq projets CVE pilotes : PyLoad, flaskcode, Werkzeug, Express, Flask-Security-Too.
+
+\textbf{Cellule 6.} Calcul des hash SHA-256 de chaque artefact, stockage dans \texttt{datasets\_inventory.json}.
+
+\textbf{Cellule 7.} Affichage du tableau récapitulatif : nom, version, hash, taille, langage.
+
+\section{Notebook N2 -- Data preparation}
+
+\textbf{Cellule 1.} Définition du schéma uniforme \texttt{UniformVulnRecord} : (project\_id, file\_path, function\_name, line\_start, line\_end, cwe\_id, severity, label, source\_dataset).
+
+\textbf{Cellule 2.} Conversion PrimeVul $\to$ schéma uniforme.
+
+\textbf{Cellule 3.} Conversion DiverseVul $\to$ schéma uniforme.
+
+\textbf{Cellule 4.} Conversion ReposVul (Python) $\to$ schéma uniforme.
+
+\textbf{Cellule 5.} Pour les projets CTF/CVE, extraction des labels depuis la documentation officielle (README, CHANGELOG, advisories).
+
+\textbf{Cellule 6.} Construction des splits : train (70~\%), val (15~\%), test (15~\%) avec split \emph{stratifié par CWE}.
+
+\textbf{Cellule 7.} Sauvegarde en JSONL versionnés avec date dans \texttt{vulnchain/datasets/processed/}.
+
+\textbf{Cellule 8.} Visualisation : graphique 2 (Distribution CWE).
+
+\section{Notebook N3 -- Baseline SAST}
+
+\textbf{Cellule 1.} Lancement Bandit sur tous les fichiers Python du corpus de test.
+
+\textbf{Cellule 2.} Lancement Semgrep avec le ruleset \texttt{auto} sur Python et JS.
+
+\textbf{Cellule 3.} Lancement ESLint security sur JS/TS.
+
+\textbf{Cellule 4.} Conversion des sorties au schéma uniforme \texttt{UniformDetection}.
+
+\textbf{Cellule 5.} Sauvegarde dans \texttt{vulnchain/results/baseline\_sast.jsonl}.
+
+\textbf{Cellule 6.} Calcul rapide des métriques de premier ordre (\og sanity check \fg{}).
+
+\section{Notebook N4 -- Baseline LLM isolé et contexte brut}
+
+\textbf{Cellule 1.} Pour chaque fichier du corpus, exécution de l'agent Analyseur \emph{seul} (\textbf{baseline $C_2$}).
+
+\textbf{Cellule 2.} Pour chaque fichier, construction d'un prompt avec code+dépendances brutes (\textbf{baseline $C_3$}). Exécution.
+
+\textbf{Cellule 3.} Sauvegarde de \texttt{baseline\_llm\_isolated.jsonl} et \texttt{baseline\_llm\_raw\_context.jsonl}.
+
+\textbf{Cellule 4.} Suivi du coût accumulé (compteur de tokens). Sortie : tableau coût par modèle et par baseline.
+
+\section{Notebook N5 -- Pipeline VulnChain}
+
+\textbf{Cellule 1.} Phase 1 + 2 : pour chaque projet, exécution du Parseur (algorithme \ref{alg:parser} du document d'approche). Sortie : \texttt{ProjectGraph} sérialisés.
+
+\textbf{Cellule 2.} Visualisation du graphe pour 5 projets pilotes (graphique 4).
+
+\textbf{Cellule 3.} Phase 4 : exécution de la boucle d'analyse bottom-up. Pour chaque n\oe{}ud, choix Analyseur ou Propagateur selon $\text{deps}(f) = \emptyset$.
+
+\textbf{Cellule 4.} Phase 5 : consolidation par le Rapporteur. Sortie : \texttt{vulnchain\_results.jsonl} et \texttt{final\_reports/}.
+
+\textbf{Cellule 5.} Vérification des invariants I1--I4 (cf.~chapitre Démonstrations du document d'approche).
+
+\textbf{Cellule 6.} Compteur de tokens : tableau de coût total VulnChain.
+
+\section{Notebook N6 -- Calcul des métriques}
+
+\textbf{Cellule 1.} Chargement de tous les résultats : SAST, $C_2$, $C_3$, VulnChain.
+
+\textbf{Cellule 2.} Calcul des matrices TP/FP/FN/TN par méthode et par dataset.
+
+\textbf{Cellule 3.} Calcul des $F_1$, précision, rappel, accuracy : globaux, par CWE, par sévérité.
+
+\textbf{Cellule 4.} Bootstrap pour IC 95\% sur $F_1$.
+
+\textbf{Cellule 5.} Test de McNemar : VulnChain vs $C_2$, VulnChain vs $C_3$, VulnChain vs $C_1$.
+
+\textbf{Cellule 6.} Comptage de $|N|$, $|A|$, $|N \cup A|$ pour H2.
+
+\textbf{Cellule 7.} IC Wilson sur $\text{Precision}_{N \cup A}$.
+
+\textbf{Cellule 8.} Calcul du score $E$ pour H3 (à partir des évaluations en aveugle stockées).
+
+\textbf{Cellule 9.} Test de Wilcoxon $E_{\text{VC}}$ vs $E_{\text{SAST}}$.
+
+\textbf{Cellule 10.} Sauvegarde de \texttt{metrics\_summary.json}.
+
+\section{Notebook N7 -- Visualisations}
+
+Ce notebook produit les 18 graphiques recensés au chapitre 5. Chaque graphique a sa propre cellule, avec :
+\begin{itemize}
+    \item un titre de cellule explicite (\og Figure 5 -- F1 par méthode \fg{}) ;
+    \item une description textuelle au-dessus ;
+    \item un export PNG (300 DPI) et SVG dans \texttt{vulnchain/figures/} ;
+    \item un nom de fichier strict : \texttt{fig\_NN\_description.png}.
+\end{itemize}
+
+\section{Notebook N8 -- Journal de bord}
+
+\textbf{Cellule 1.} En-tête : objectif et règles de tenue du journal.
+
+\textbf{Cellules suivantes (chronologiques).} Chaque adaptation, chaque changement de paramètre, chaque pivot méthodologique reçoit sa propre cellule avec :
+\begin{itemize}
+    \item date (\texttt{YYYY-MM-DD HH:MM}) ;
+    \item décision prise (1--3 phrases) ;
+    \item motivation (référence au résultat ou à la littérature) ;
+    \item impact attendu sur les métriques ;
+    \item commit Git (si applicable) ;
+    \item statut (testé, en attente, abandonné).
+\end{itemize}
+
+\textbf{Exemple synthétique d'entrée.}
+
+\begin{quote}\small
+\textbf{2026-05-15 14:30 -- Adaptation 7.}\\
+\textbf{Décision :} Bascule du modèle principal de DeepSeek-V3 à Gemini 2.5 Flash pour les feuilles, DeepSeek-V3 conservé pour les n\oe{}uds avec dépendances.\\
+\textbf{Motivation :} Le coût des feuilles s'élève à $\sim$~30~\% du total ; Gemini Flash est 4 fois moins cher pour une qualité équivalente sur les fichiers courts.\\
+\textbf{Impact attendu :} Réduction du coût total de 25~\% sans perte de F1.\\
+\textbf{Commit :} \texttt{a3e7f12}.\\
+\textbf{Statut :} testé sur Vulpy, validé.
+\end{quote}
+
+% ============================================================================
+% CHAPITRE 7 -- TRAÇABILITÉ
+% ============================================================================
+\chapter{Traçabilité, Adaptations et Changements de Paradigme}
+
+\section{Pourquoi rendre les adaptations visibles}
+
+L'expérimentation scientifique est rarement linéaire. Trois types de modifications sont attendues :
+\begin{enumerate}
+    \item \textbf{Adaptations de paramètres} (changement de seuil, de modèle, de prompt) -- fréquentes ;
+    \item \textbf{Adaptations méthodologiques} (ajout d'un baseline, modification d'une métrique) -- moins fréquentes ;
+    \item \textbf{Changements de paradigme} (révision d'une hypothèse, abandon d'un dataset) -- rares mais structurants.
+\end{enumerate}
+
+L'encadrement a explicitement demandé que ces changements \textbf{restent visibles} dans le notebook Colab pour pouvoir être :
+\begin{itemize}
+    \item \emph{justifiés} dans l'article scientifique ;
+    \item \emph{audités} par le jury de soutenance ;
+    \item \emph{reproduits} par un évaluateur externe.
+\end{itemize}
+
+\section{Mécanismes de traçabilité Colab}
+
+\subsection{Versionnement de notebooks}
+
+Chaque notebook est associé à un dépôt GitHub. À chaque modification significative :
+\begin{enumerate}
+    \item commit Git avec message structuré (Conventional Commits : \texttt{feat}, \texttt{fix}, \texttt{adapt}) ;
+    \item tag de version si la modification affecte la phase courante ;
+    \item synchronisation avec une copie Drive horodatée.
+\end{enumerate}
+
+\subsection{Cellule de log dans chaque notebook}
+
+Chaque notebook commence par une cellule de \og log d'exécution \fg{} qui affiche :
+\begin{itemize}
+    \item date et heure de l'exécution ;
+    \item version du notebook (hash de commit) ;
+    \item versions des bibliothèques majeures ;
+    \item état des artefacts précédents (présence et hash) ;
+    \item liste des paramètres clés (modèles LLM, seeds, seuils).
+\end{itemize}
+
+\subsection{Captures d'état}
+
+À la fin de chaque notebook, une cellule \og snapshot \fg{} sérialise :
+\begin{itemize}
+    \item les variables de configuration ;
+    \item les métriques calculées (mêmes intermédiaires) ;
+    \item les hash SHA-256 des fichiers produits ;
+\end{itemize}
+dans un fichier \texttt{snapshot\_NN\_YYYYMMDD.json}.
+
+\subsection{Cache LLM versionné}
+
+Le cache LLM (clé : SHA-256 du prompt + modèle, valeur : réponse) est sauvegardé dans \texttt{vulnchain/cache/}. À chaque changement de prompt, l'ancien cache reste consultable, avec un nouvel ensemble produit pour la version actuelle.
+
+\subsection{Journal des changements de paradigme}
+
+Le notebook N8 (cf.~chapitre précédent) tient le journal narratif. Chaque changement majeur y est documenté avec sa motivation et son impact attendu.
+
+\section{Cas typiques de paradigme à anticiper}
+
+\begin{table}[H]
+\centering
+\caption{Changements de paradigme anticipés et leur traitement}
+\label{tab:paradigm_changes}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{4.5cm}|X|}
+\hline
+\textbf{Paradigme} & \textbf{Action si déclenché} \\
+\hline
+Modèle principal LLM s'avère insuffisant & Bascule documentée vers modèle alternatif. Ré-exécution complète avec ancienne et nouvelle version conservées. Comparaison dans le rapport. \\
+\hline
+Dataset choisi inadapté (pas de Python/JS) & Substitution par le sous-ensemble pertinent ou ajout d'un dataset complémentaire. Annonce dans le journal. \\
+\hline
+Hypothèse $H_1$ non atteinte mais proche ($\Delta F_1 \in [0{,}05; 0{,}15]$) & Ajustement des prompts, ré-évaluation. Si toujours en-dessous : réécriture de l'hypothèse en \og amélioration significative (sans seuil quantitatif fixe) \fg{}. Documentation transparente. \\
+\hline
+Coût API dépasse le budget & Réduction de la taille du corpus de test, choix de modèles moins coûteux, parallélisation par niveau du DAG. \\
+\hline
+Latence Colab incompatible & Migration vers Colab Pro+ ou exécution locale avec rapport explicite. \\
+\hline
+LLM produit des sorties hors schéma à un taux élevé & Renforcement du validateur, ajout d'exemples \emph{few-shot} supplémentaires, possible bascule vers un modèle plus rigoureux. \\
+\hline
+SAST baselines insuffisants pour comparaison équitable & Ajout de CodeQL ou d'un autre outil. Justification documentée. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Format de rapport d'expérience}
+
+À la fin de chaque cycle d'expérience (typiquement chaque semaine), un \textbf{rapport d'expérience} est produit :
+
+\begin{itemize}
+    \item objectif du cycle ;
+    \item modifications appliquées (référence au journal N8) ;
+    \item résultats observés (3--5 graphiques clés) ;
+    \item interprétation ;
+    \item décisions pour le cycle suivant.
+\end{itemize}
+
+Ces rapports sont consolidés dans \texttt{v2/doc/rapport/cycles/}.
+
+% ============================================================================
+% CHAPITRE 8 -- PROTOCOLE DÉTAILLÉ
+% ============================================================================
+\chapter{Protocole d'Évaluation Détaillé par Hypothèse}
+
+\section{Protocole H1 -- Gain de F1-score}
+
+\subsection{Objectif}
+
+Vérifier $F_{1,\text{prop}} - F_{1,\text{iso}} \geq 0{,}15$.
+
+\subsection{Étapes}
+
+\begin{enumerate}
+    \item \textbf{Préparation du corpus de test.} Sous-ensemble Python de ReposVul + corpus CTF Python (Vulpy, PyGoat, DVPWA) + corpus JS (Juice Shop, NodeGoat). Total cible : 500 fonctions/fichiers étiquetés.
+    \item \textbf{Exécution des 4 méthodes} sur le même corpus : SAST ($C_1$), LLM isolé ($C_2$), LLM contexte brut ($C_3$), VulnChain.
+    \item \textbf{Calcul des métriques} (F1, précision, rappel) globalement et par CWE.
+    \item \textbf{Test de McNemar} VulnChain vs $C_2$ et VulnChain vs $C_3$.
+    \item \textbf{Bootstrap} pour IC 95\%.
+    \item \textbf{Décision.}
+    \begin{itemize}
+        \item Si $\Delta F_1 \geq 0{,}15$ et $p < 0{,}05$ : H1 acceptée.
+        \item Si $0{,}05 \leq \Delta F_1 < 0{,}15$ : ajustement des prompts, ré-évaluation.
+        \item Si $\Delta F_1 < 0{,}05$ : remise en question de l'architecture (déclencheur d'itération RAID-CS).
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Graphiques produits}
+
+Graphiques 5 (F1), 6 (heatmap par CWE), 7 (ROC), 8 (matrices confusion).
+
+\section{Protocole H2 -- Neutralisation et amplification}
+
+\subsection{Objectif}
+
+Vérifier $|N \cup A| \geq 10$ et $\text{Precision}_{N \cup A} \geq 0{,}70$.
+
+\subsection{Étapes}
+
+\begin{enumerate}
+    \item \textbf{Sélection des projets cibles.} Cinq projets CTF prioritaires + cinq projets CVE Python/JS (cf.~Tableau~\ref{tab:cve_real}).
+    \item \textbf{Exécution VulnChain} sur chaque projet.
+    \item \textbf{Extraction} des cas \status{neutralized} et \status{amplified} produits par le Propagateur.
+    \item \textbf{Annotation manuelle}. Pour chaque cas, le chercheur évalue :
+    \begin{itemize}
+        \item la classification est-elle correcte ?
+        \item la justification cite-t-elle un mécanisme valide ?
+        \item le chemin de propagation est-il complet ?
+    \end{itemize}
+    \item \textbf{Annotation par un second évaluateur} si possible (encadrant) sur 30~\% des cas.
+    \item \textbf{Calcul} de $\text{Precision}_{N \cup A}$ et de l'IC Wilson 95\%.
+    \item \textbf{Calcul} du $\kappa$ de Cohen si second évaluateur disponible.
+    \item \textbf{Décision.}
+    \begin{itemize}
+        \item $|N \cup A| \geq 10$ et $\text{Precision} \geq 0{,}70$ : H2 acceptée.
+        \item $|N \cup A| < 10$ : ajout de projets, ajustement de prompts.
+        \item $\text{Precision} < 0{,}70$ : revue critique de l'arbre de décision $\sigma$.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Graphiques produits}
+
+Graphiques 9 (distribution $\sigma$), 10 (profondeur), 11 (cas neutralisation), 12 (cas amplification).
+
+\section{Protocole H3 -- Exploitabilité}
+
+\subsection{Objectif}
+
+Vérifier $E_{\text{VulnChain}} \geq 0{,}80$ et $\Delta E \geq 0{,}20$.
+
+\subsection{Étapes}
+
+\begin{enumerate}
+    \item \textbf{Échantillonnage} de 50 vulnérabilités issues du corpus de test (stratifié par sévérité).
+    \item Pour chaque vulnérabilité, génération de \emph{deux} rapports : VulnChain et SAST (Bandit ou Semgrep).
+    \item \textbf{Anonymisation} : les rapports sont présentés sans indication de leur source.
+    \item \textbf{Évaluation en aveugle} par 2--3 évaluateurs (chercheur + encadrants) selon la grille :
+    \begin{itemize}
+        \item présence d'un chemin de propagation complet (0/1) ;
+        \item qualité de l'explication du mécanisme (Likert 1--5) ;
+        \item présence d'une procédure de vérification (0/1).
+    \end{itemize}
+    \item \textbf{Calcul} de $E$ pour chaque rapport.
+    \item \textbf{Test de Wilcoxon} signé : $E_{\text{VC}}$ vs $E_{\text{SAST}}$.
+    \item \textbf{Décision.}
+    \begin{itemize}
+        \item $E_{\text{VC}} \geq 0{,}80$ et $\Delta E \geq 0{,}20$ et $p < 0{,}05$ : H3 acceptée.
+        \item Sinon : revue du format des rapports VulnChain.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Graphiques produits}
+
+Graphiques 13 (boxplot $E$), 14 (décomposition $E$).
+
+\section{Décisions globales}
+
+\begin{table}[H]
+\centering
+\caption{Critères de validation globale du système}
+\label{tab:global_decision}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{2.5cm}|X|}
+\hline
+\textbf{Cas} & \textbf{Conclusion} \\
+\hline
+$H_1 \land H_2 \land H_3$ & Validation pleine. Article publiable en l'état. \\
+\hline
+$H_1 \land H_2$ & Minimum requis. Discussion explicite des limites de H3. \\
+\hline
+$H_1$ seulement & Validation partielle. Interprétation prudente, focus sur le gain quantitatif. \\
+\hline
+Aucune & Itération RAID-CS Phase 2 (architecture). Documentation transparente du résultat négatif. \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPITRE 9 -- BUDGET ET CALENDRIER
+% ============================================================================
+\chapter{Budget et Calendrier d'Exécution}
+
+\section{Budget API}
+
+D'après les calculs détaillés du document d'approche (chapitre Calculs) :
+
+\begin{itemize}
+    \item Coût par projet de 100 fichiers avec DeepSeek-V3 : $\sim 0{,}13$ USD ;
+    \item Coût total expérience H1 (500 échantillons $\times$ 3 conditions $\times$ 2 modèles) : $\sim 6{,}5$ USD ;
+    \item Coût H2 (1\,500 fichiers) : $\sim 2{,}1$ USD ;
+    \item Coût H3 (50 rapports) : $\sim 0{,}05$ USD ;
+    \item Marge $\times 3$ pour itérations : \textbf{enveloppe totale $\sim 30$ USD}.
+\end{itemize}
+
+Ce budget reste largement sous l'enveloppe de 100 EUR.
+
+\section{Calendrier prévisionnel}
+
+\begin{table}[H]
+\centering
+\caption{Calendrier des notebooks Colab}
+\label{tab:calendrier_colab}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{3.0cm}|p{3.0cm}|X|}
+\hline
+\textbf{Période} & \textbf{Notebooks} & \textbf{Activité} \\
+\hline
+Semaine 1 (mai 2026) & N0, N1, N2 & Setup, acquisition, préparation des données. \\
+\hline
+Semaine 2 & N3, N4 & Exécution des baselines SAST et LLM. \\
+\hline
+Semaine 3 & N5 & Exécution complète du pipeline VulnChain. \\
+\hline
+Semaine 4 & N6 & Calcul des métriques et tests statistiques. \\
+\hline
+Semaine 5 & N7, N8 & Génération des visualisations, journal de bord. \\
+\hline
+Semaine 6 & -- & Annotation manuelle pour H2. \\
+\hline
+Semaine 7 & -- & Évaluation en aveugle pour H3 (encadrants). \\
+\hline
+Semaine 8 & -- & Consolidation, rédaction du rapport d'expérience. \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% CONCLUSION
+% ============================================================================
+\chapter*{Conclusion -- Ce que le guide garantit}
+\addcontentsline{toc}{chapter}{Conclusion -- Ce que le guide garantit}
+
+\section*{Garanties offertes par ce guide}
+
+\begin{enumerate}
+    \item \textbf{Datasets identifiés et accessibles}. Les huit datasets académiques et les douze projets CTF/CVE sont listés avec liens directs vérifiés (cf.~chapitres 2 et 3).
+    \item \textbf{Baselines explicites}. Trois baselines complémentaires ($C_1$, $C_2$, $C_3$) avec leurs outils respectifs (Bandit, Semgrep, ESLint, LLM isolé, LLM contexte brut).
+    \item \textbf{Métriques rigoureuses}. F1, précision, rappel, accuracy, McNemar, bootstrap, Wilson, Wilcoxon, kappa de Cohen.
+    \item \textbf{Visualisations standardisées}. Dix-huit graphiques pour l'article, chacun avec son rôle argumentatif et son notebook de production.
+    \item \textbf{Organisation Colab}. Huit notebooks numérotés, chacun avec son objectif unique, ses entrées et ses sorties.
+    \item \textbf{Traçabilité des adaptations}. Mécanismes versionnés (Git), journaux narratifs (N8), captures d'état (snapshots), cache LLM préservé.
+    \item \textbf{Protocole par hypothèse}. Chaque hypothèse a son enchaînement explicite d'étapes, ses graphiques attendus et ses critères de décision.
+    \item \textbf{Budget et calendrier}. $\sim 30$ USD total pour les expériences, calendrier de 8 semaines.
+\end{enumerate}
+
+\section*{Promesse au lecteur}
+
+Tout évaluateur (encadrant, jury, reviewer) qui ouvre le notebook Colab et déroule les huit cellules doit pouvoir :
+
+\begin{itemize}
+    \item identifier les datasets utilisés en moins d'une minute ;
+    \item retrouver chaque graphique de l'article dans une cellule numérotée ;
+    \item comprendre chaque adaptation par sa cellule du journal de bord ;
+    \item reproduire un cycle complet d'évaluation en relançant les notebooks dans l'ordre.
+\end{itemize}
+
+C'est cette \emph{transparence} -- du dataset à la figure -- que le guide garantit.
+
+% ============================================================================
+% ANNEXES
+% ============================================================================
+\appendix
+
+\chapter{Annexe A -- Fiche de référence rapide des liens}
+
+\section*{Datasets Python}
+\begin{itemize}
+    \item VUDENC : \url{https://github.com/LauraWartschinski/VulnerabilityDetection}
+    \item PySecDB : \url{https://github.com/SunLab-GMU/PySecDB} -- HF \url{https://huggingface.co/datasets/sunlab/PySecDB}
+    \item DetectVul : \url{https://github.com/hchautran/DetectVul} -- HF \url{https://huggingface.co/datasets/DetectVul/CVEFixes}
+    \item SecurityEval : \url{https://github.com/s2e-lab/SecurityEval} -- HF \url{https://huggingface.co/datasets/s2e-lab/SecurityEval}
+    \item PyVul : \url{https://github.com/billquan/PyVul}
+    \item LLMSecEval : \url{https://arxiv.org/abs/2303.09384}
+    \item ETH Py150-open : \url{https://www.sri.inf.ethz.ch/py150}
+    \item PyPA Advisory DB : \url{https://github.com/pypa/advisory-database}
+    \item safety-db : \url{https://github.com/pyupio/safety-db}
+\end{itemize}
+
+\section*{Datasets JavaScript / Node.js}
+\begin{itemize}
+    \item SecBench.JS : \url{https://github.com/cristianstaicu/SecBench.js}
+    \item Node.js Vuln Dataset (957) : \url{https://arxiv.org/abs/2301.05097}
+    \item Prototype Pollution Static Analysis : \url{https://github.com/dottif/prototype-pollution-static-analysis}
+    \item ETH JS150 : \url{https://eth-sri.github.io/js150}
+\end{itemize}
+
+\section*{Datasets multi-langages couvrant Py et JS}
+\begin{itemize}
+    \item CVEfixes (code) : \url{https://github.com/secureIT-project/CVEfixes}
+    \item CVEfixes v1.0.8 (Zenodo) : \url{https://zenodo.org/records/13118970}
+    \item CrossVul : \url{https://zenodo.org/records/4734050}
+    \item OSV-DB bulk PyPI : \url{https://storage.googleapis.com/osv-vulnerabilities/PyPI/all.zip}
+    \item OSV-DB bulk npm : \url{https://storage.googleapis.com/osv-vulnerabilities/npm/all.zip}
+    \item OSV.dev : \url{https://google.github.io/osv.dev/data/}
+    \item GHSA advisory-database : \url{https://github.com/github/advisory-database}
+    \item OSV-Schema : \url{https://github.com/ossf/osv-schema}
+    \item ReposVul : \url{https://github.com/Eshe0922/ReposVul}
+\end{itemize}
+
+\section*{Benchmarks récents 2023--2026}
+\begin{itemize}
+    \item SVEN : \url{https://github.com/eth-sri/sven} -- HF \url{https://huggingface.co/datasets/bstee615/sven}
+    \item CyberSecEval (Meta) : \url{https://github.com/meta-llama/PurpleLlama/tree/main/CybersecurityBenchmarks}
+    \item Sotiropoulos et al. CODASPY 2024 : \url{https://arxiv.org/abs/2404.09537}
+    \item Vuln Detection in Popular Languages 2024 : \url{https://arxiv.org/abs/2412.15905}
+    \item Empirical Study of Python Packages 2025 : \url{https://arxiv.org/abs/2509.04260}
+\end{itemize}
+
+\section*{Datasets de référence (C/C++) cités à titre bibliographique uniquement}
+\begin{itemize}
+    \item PrimeVul : \url{https://github.com/DLVulDet/PrimeVul}
+    \item DiverseVul : \url{https://github.com/wagner-group/diversevul}
+    \item BigVul : \url{https://github.com/ZeoVan/MSR_20_Code_vulnerability_CSV_Dataset}
+    \item CWE-Bench-Java : \url{https://github.com/iris-sast/cwe-bench-java}
+    \item SARD NIST : \url{https://samate.nist.gov/SARD/}
+\end{itemize}
+
+\section*{Projets CTF}
+\begin{itemize}
+    \item OWASP Juice Shop : \url{https://github.com/juice-shop/juice-shop}
+    \item OWASP NodeGoat : \url{https://github.com/OWASP/NodeGoat}
+    \item PyGoat : \url{https://github.com/adeyosemanputra/pygoat}
+    \item DVPWA : \url{https://github.com/anxolerd/dvpwa}
+    \item Vulpy : \url{https://github.com/fportantier/vulpy}
+    \item Vulhub : \url{https://github.com/vulhub/vulhub}
+\end{itemize}
+
+\section*{Projets CVE Python/JS}
+\begin{itemize}
+    \item PyLoad (CVE-2024-47821) : \url{https://github.com/pyload/pyload}
+    \item Werkzeug (CVE-2024-49766) : \url{https://github.com/pallets/werkzeug}
+    \item Express (CVE-2024-43796) : \url{https://github.com/expressjs/express}
+    \item Django : \url{https://github.com/django/django}
+    \item Next.js : \url{https://github.com/vercel/next.js}
+\end{itemize}
+
+\section*{SAST baselines}
+\begin{itemize}
+    \item Bandit : \url{https://github.com/PyCQA/bandit}
+    \item Semgrep : \url{https://github.com/semgrep/semgrep}
+    \item Semgrep rules : \url{https://github.com/semgrep/semgrep-rules}
+    \item CodeQL : \url{https://github.com/github/codeql}
+    \item eslint-plugin-security : \url{https://github.com/eslint-community/eslint-plugin-security}
+\end{itemize}
+
+\section*{Bibliothèques Colab}
+\begin{itemize}
+    \item py-tree-sitter : \url{https://github.com/tree-sitter/py-tree-sitter}
+    \item tree-sitter-python : \url{https://github.com/tree-sitter/tree-sitter-python}
+    \item tree-sitter-javascript : \url{https://github.com/tree-sitter/tree-sitter-javascript}
+    \item tree-sitter-typescript : \url{https://github.com/tree-sitter/tree-sitter-typescript}
+    \item statsmodels (McNemar / Wilson) : \url{https://www.statsmodels.org/}
+    \item scikit-learn : \url{https://scikit-learn.org/}
+    \item matplotlib : \url{https://matplotlib.org/}
+    \item seaborn : \url{https://seaborn.pydata.org/}
+    \item plotly : \url{https://plotly.com/python/}
+    \item networkx : \url{https://networkx.org/}
+\end{itemize}
+
+\chapter{Annexe B -- Schéma uniforme de vulnérabilité}
+
+Le schéma \texttt{UniformVulnRecord} unifie tous les datasets en un format unique. Champs :
+
+\begin{itemize}
+    \item \texttt{record\_id} : identifiant unique (UUID v4) ;
+    \item \texttt{source\_dataset} : \{primevul, diversevul, reposvul, bigvul, ctf, cve\} ;
+    \item \texttt{project\_id} : identifiant du projet ;
+    \item \texttt{file\_path} : chemin relatif au projet ;
+    \item \texttt{function\_name} : si applicable ;
+    \item \texttt{line\_start}, \texttt{line\_end} : plage de lignes ;
+    \item \texttt{cwe\_id} : identifiant CWE ;
+    \item \texttt{cwe\_name} : nom du CWE ;
+    \item \texttt{severity} : critical / high / medium / low ;
+    \item \texttt{label} : 1 (vulnérable) ou 0 (sûr) ;
+    \item \texttt{cve\_id} : si applicable ;
+    \item \texttt{language} : python / javascript / typescript / autre ;
+    \item \texttt{commit\_hash} : version du code source ;
+    \item \texttt{annotation\_origin} : \{automatic, human, semi-automatic\} ;
+    \item \texttt{notes} : texte libre.
+\end{itemize}
+
+\chapter{Annexe C -- Liste de contrôle pré-soutenance}
+
+\begin{enumerate}
+    \item \yes{} Tous les datasets sont téléchargés et hashés.
+    \item \yes{} Tous les projets cibles (CTF + CVE) sont clonés.
+    \item \yes{} Les trois baselines ($C_1$, $C_2$, $C_3$) ont été exécutées.
+    \item \yes{} Le pipeline VulnChain a été exécuté sur tout le corpus.
+    \item \yes{} Les invariants I1--I4 sont vérifiés.
+    \item \yes{} Les métriques sont calculées et leurs IC bootstrap fournis.
+    \item \yes{} Le test de McNemar est effectué et son $p$ rapporté.
+    \item \yes{} L'annotation manuelle H2 est complétée.
+    \item \yes{} L'évaluation en aveugle H3 est complétée par 2--3 évaluateurs.
+    \item \yes{} Les 18 graphiques sont produits, exportés en PNG + SVG.
+    \item \yes{} Le journal de bord (N8) est tenu à jour.
+    \item \yes{} Le coût total reste sous le budget de 100 EUR.
+    \item \yes{} Tous les notebooks Colab sont versionnés sur GitHub.
+    \item \yes{} Les snapshots de chaque notebook sont stockés sur Drive.
+    \item \yes{} Le rapport final est cohérent avec le journal de bord.
+\end{enumerate}
+
+\end{document}

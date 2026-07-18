@@ -1,0 +1,443 @@
+{
+  "project_name": "webapp_eta",
+  "summary": {
+    "total_vulnerabilities": 21,
+    "by_severity": {
+      "critical": 6,
+      "high": 3,
+      "medium": 11,
+      "low": 1
+    },
+    "by_cwe": {
+      "CWE-89": 7,
+      "CWE-79": 2,
+      "CWE-489": 1,
+      "CWE-352": 7,
+      "CWE-327": 1,
+      "CWE-732": 1,
+      "CWE-209": 1,
+      "CWE-117": 1
+    }
+  },
+  "detailed_vulnerabilities": [
+    {
+      "id": "cwe-89-sqli_dao_student_py-37",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "critical",
+      "source_file": "sqli/dao/student.py",
+      "line": 37,
+      "description": "The 'name' parameter is directly interpolated into the SQL query string using Python's % formatting, without parameterization or escaping. An attacker can inject arbitrary SQL commands via the 'name' argument.",
+      "propagation_paths": [
+        [
+          "sqli/dao/student.py"
+        ],
+        [
+          "sqli/dao/student.py",
+          "sqli/views.py"
+        ],
+        [
+          "sqli/dao/student.py",
+          "sqli/views.py",
+          "sqli/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign POST request to confirm the endpoint works: `curl -X POST http://localhost:5000/students -d \"name=Alice\"`. Expect a success response (e.g., 201 Created).",
+        "Step 3: Send a malicious payload that triggers SQL injection: `curl -X POST http://localhost:5000/students -d \"name=Alice'); DROP TABLE students;--\"`. If the application returns an error (e.g., 500 Internal Server Error) or the table is dropped, the vulnerability is confirmed.",
+        "Step 4: Check the database to verify the injection: `sqlite3 students.db \"SELECT * FROM students;\"` (or equivalent). If the table is empty or missing, the injection succeeded.",
+        "Step 5: Alternatively, send a payload that extracts data: `curl -X POST http://localhost:5000/students -d \"name=Alice' UNION SELECT sql FROM sqlite_master WHERE type='table';--\"`. Observe the response for leaked schema information."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-89-sqli_views_py-27",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "critical",
+      "source_file": "sqli/views.py",
+      "line": 27,
+      "description": "The username from POST data is directly concatenated into a SQL query in User.get_by_username. No parameterization or escaping is visible; an attacker can inject SQL via the username field.",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ],
+        [
+          "sqli/views.py",
+          "sqli/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python app.py` or `uvicorn app:app`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Send a benign POST request to the login endpoint to confirm normal behavior: `curl -X POST http://localhost:8000/login -d \"username=admin&password=test\"`. Expect a normal response (e.g., success or failure).",
+        "Step 3: Send a malicious payload that triggers SQL injection: `curl -X POST http://localhost:8000/login -d \"username=admin' OR '1'='1&password=test\"`. If the response indicates successful login (e.g., returns a session token or success message), the vulnerability is confirmed.",
+        "Step 4: Alternatively, send a payload that causes a SQL error: `curl -X POST http://localhost:8000/login -d \"username=admin' AND 1=CAST((SELECT 1) AS INT)--&password=test\"`. Observe if the application returns a database error message, confirming injection.",
+        "Step 5: Check application logs for the executed SQL query to see the injected fragment. If logs show the raw query with the injected string, exploitability is confirmed."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-89-sqli_views_py-42",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "critical",
+      "source_file": "sqli/views.py",
+      "line": 42,
+      "description": "The name from POST data is passed to Student.create, which likely constructs a SQL INSERT statement with string concatenation. No parameterization or escaping is visible; an attacker can inject SQL via the name field.",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ],
+        [
+          "sqli/views.py",
+          "sqli/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python app.py` or `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign POST request to confirm the endpoint works: `curl -X POST -d 'name=Alice' http://localhost:5000/students`. Expect a success response (e.g., 201 Created).",
+        "Step 3: Send a malicious payload that attempts SQL injection: `curl -X POST -d \"name=Bob'); DROP TABLE students; --\" http://localhost:5000/students`. If the application crashes or returns a database error, the injection is likely exploitable.",
+        "Step 4: Check the application logs or database state to confirm the injected SQL was executed. For example, if the students table is dropped, the vulnerability is confirmed. Alternatively, use a benign injection like `' OR '1'='1` to see if unexpected data is returned."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-89-sqli_views_py-63",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "critical",
+      "source_file": "sqli/views.py",
+      "line": 63,
+      "description": "The title and description from POST data are passed to Course.create, which likely constructs a SQL INSERT statement with string concatenation. No parameterization or escaping is visible; an attacker can inject SQL via the title or description fields.",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ],
+        [
+          "sqli/views.py",
+          "sqli/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python app.py` or `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign POST request to the course creation endpoint (e.g., `/courses`) to confirm normal behavior: `curl -X POST http://localhost:5000/courses -d 'title=Test&description=Test desc'`. Expect a 200 response or redirect.",
+        "Step 3: Send a malicious POST request with a SQL injection payload in the title field: `curl -X POST http://localhost:5000/courses -d \"title=Test' OR '1'='1&description=Test\"`. If the application returns an error (e.g., SQL syntax error) or unexpected data, the injection is confirmed.",
+        "Step 4: Check the application logs or database query logs for the executed SQL statement. Look for the injected fragment `OR '1'='1` in the INSERT statement. If present, the vulnerability is exploitable."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-89-sqli_views_py-89",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "critical",
+      "source_file": "sqli/views.py",
+      "line": 89,
+      "description": "The review_text from POST data is passed to Review.create, which likely constructs a SQL INSERT statement with string concatenation. No parameterization or escaping is visible; an attacker can inject SQL via the review_text field.",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ],
+        [
+          "sqli/views.py",
+          "sqli/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally with `python app.py` (or the project's equivalent) and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign POST request to confirm the endpoint works: `curl -X POST http://localhost:5000/review -d 'course_id=1&review_text=Great course'`. Expect a success response.",
+        "Step 3: Send a malicious payload that triggers SQL injection: `curl -X POST http://localhost:5000/review -d 'course_id=1&review_text=test%27%3B%20DROP%20TABLE%20reviews%3B--'`. The injected text contains `'; DROP TABLE reviews;--`.",
+        "Step 4: Check the application logs or database state to see if the `reviews` table was dropped (e.g., subsequent requests fail). If the table is dropped, the vulnerability is confirmed."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-89-sqli_views_py-107",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "critical",
+      "source_file": "sqli/views.py",
+      "line": 107,
+      "description": "The points from POST data (after validation) are passed to Mark.create, which likely constructs a SQL INSERT statement with string concatenation. Although validated by EVALUATE_SCHEMA, the points value may still be injectable if not properly parameterized.",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ],
+        [
+          "sqli/views.py",
+          "sqli/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally with `python app.py` (or the project's equivalent) and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign POST request to confirm the endpoint works: `curl -X POST http://localhost:5000/marks -H \"Content-Type: application/json\" -d '{\"student_id\":1,\"course_id\":1,\"points\":\"10\"}'`. Expect a success response.",
+        "Step 3: Send a malicious payload that attempts SQL injection in the points field: `curl -X POST http://localhost:5000/marks -H \"Content-Type: application/json\" -d '{\"student_id\":1,\"course_id\":1,\"points\":\"10; DROP TABLE marks;--\"}'`. Observe if the application returns an error or behaves unexpectedly.",
+        "Step 4: Check the application logs or database to see if the injected SQL was executed. If the marks table is dropped or an SQL error is logged, the vulnerability is confirmed.",
+        "Step 5: If the application does not expose an HTTP endpoint, simulate by writing a unit test that calls `Mark.create(conn, 1, 1, \"10; DROP TABLE marks;--\")` and observe the resulting SQL query in logs."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-79-sqli_app_py-28",
+      "cwe_id": "CWE-79",
+      "cwe_name": "Cross-Site Scripting",
+      "severity": "high",
+      "source_file": "sqli/app.py",
+      "line": 28,
+      "description": "Jinja2 autoescape is disabled (autoescape=False), allowing template injection and XSS if user input is rendered without explicit escaping.",
+      "propagation_paths": [
+        [
+          "sqli/app.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally with `flask run` and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign request to a page that renders user input (e.g., search or profile) to confirm normal behavior: `curl 'http://localhost:5000/search?q=test'`. Expect the word 'test' to appear in the response.",
+        "Step 3: Send a request with a JavaScript payload: `curl 'http://localhost:5000/search?q=<script>alert(1)</script>'`. If the response contains the unescaped script tag (e.g., `<script>alert(1)</script>`), the vulnerability is confirmed.",
+        "Step 4: Check the response headers for `Content-Type: text/html` and inspect the HTML source to verify the script tag is not escaped."
+      ],
+      "remediation": "Use a templating engine with auto-escaping (Jinja2 autoescape, React JSX) or call html.escape() / encodeURIComponent before rendering user-controlled data."
+    },
+    {
+      "id": "cwe-89-sqli_dao_student_py-22",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "high",
+      "source_file": "sqli/dao/student.py",
+      "line": 22,
+      "description": "The 'limit' and 'offset' parameters are concatenated into the SQL query string using string formatting with %(limit)s and %(offset)s placeholders, but the values are passed as query parameters via the params dict. However, the query string contains a syntax error ('LIMIT + %(limit)s' with a plus sign) and the formatting is done via string concatenation, not parameterization. The actual execution uses params, but the string is built with % formatting, which could be vulnerable if the params are not properly handled. However, since the params are passed separately to execute(), the injection risk is mitigated for limit and offset. The main vulnerability is in the create method.",
+      "propagation_paths": [
+        [
+          "sqli/dao/student.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open a Python shell in the project's virtual environment: `python`.",
+        "Step 2: Import the vulnerable function: `from sqli.dao.student import StudentDAO`.",
+        "Step 3: Create an instance of StudentDAO: `dao = StudentDAO()`.",
+        "Step 4: Call the vulnerable method with a malicious payload for 'limit': `dao.get_students(limit=\"1 OR 1=1\", offset=0)`. If the method returns all students instead of just one, the injection is confirmed.",
+        "Step 5: Alternatively, call with a payload that causes a SQL error: `dao.get_students(limit=\"1; DROP TABLE students\", offset=0)`. If an exception is raised or the table is dropped (not recommended), the injection is confirmed."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-79-sqli_templates_evaluate_jinja2-16",
+      "cwe_id": "CWE-79",
+      "cwe_name": "Cross-Site Scripting",
+      "severity": "high",
+      "source_file": "sqli/templates/evaluate.jinja2",
+      "line": 16,
+      "description": "The 'errors' variable is rendered unsafely via {{ errors }} without escaping. If errors contains user-controlled data, an attacker can inject arbitrary HTML/JavaScript.",
+      "propagation_paths": [
+        [
+          "sqli/templates/evaluate.jinja2"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 2: Access the endpoint that renders evaluate.jinja2 (e.g., `/evaluate`) with a benign request to confirm normal behavior: `curl 'http://localhost:5000/evaluate?fieldname=test'`.",
+        "Step 3: Send a request with a malicious payload in a parameter that ends up in the 'errors' variable. For example, if errors comes from form validation, submit a form with a field that triggers an error and includes `<script>alert('XSS')</script>` in the input.",
+        "Step 4: Observe the response. If the HTML source contains `<script>alert('XSS')</script>` unescaped, the vulnerability is confirmed.",
+        "Step 5: Alternatively, if no direct HTTP route is available, simulate by rendering the template with a crafted errors value: `from jinja2 import Environment; env = Environment(); template = env.from_string('<p>{{ fieldname }}: {{ errors }}</p>'); print(template.render(fieldname='test', errors='<script>alert(1)</script>'))`. If the output includes the script tag unescaped, the vulnerability is confirmed."
+      ],
+      "remediation": "Use a templating engine with auto-escaping (Jinja2 autoescape, React JSX) or call html.escape() / encodeURIComponent before rendering user-controlled data."
+    },
+    {
+      "id": "cwe-489-sqli_app_py-18",
+      "cwe_id": "CWE-489",
+      "cwe_name": "Active Debug Code",
+      "severity": "medium",
+      "source_file": "sqli/app.py",
+      "line": 18,
+      "description": "Application is created with debug=True, which may expose sensitive information in error messages and allow arbitrary code execution in some frameworks.",
+      "propagation_paths": [
+        [
+          "sqli/app.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-489."
+    },
+    {
+      "id": "cwe-352-sqli_app_py-20",
+      "cwe_id": "CWE-352",
+      "cwe_name": "Cross-Site Request Forgery",
+      "severity": "medium",
+      "source_file": "sqli/app.py",
+      "line": 20,
+      "description": "CSRF middleware is commented out, leaving state-changing routes unprotected against cross-site requests.",
+      "propagation_paths": [
+        [
+          "sqli/app.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Enable a CSRF middleware (Django, Flask-WTF) that validates a per-session token on every state-changing request. Verify the Origin / Referer header."
+    },
+    {
+      "id": "cwe-327-sqli_dao_user_py-30",
+      "cwe_id": "CWE-327",
+      "cwe_name": "Use of a Broken or Risky Cryptographic Algorithm",
+      "severity": "medium",
+      "source_file": "sqli/dao/user.py",
+      "line": 30,
+      "description": "MD5 is used for password hashing, which is cryptographically broken and vulnerable to collision and preimage attacks. This weakens password storage security.",
+      "propagation_paths": [
+        [
+          "sqli/dao/user.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-327."
+    },
+    {
+      "id": "cwe-732-sqli_middlewares_py-14",
+      "cwe_id": "CWE-732",
+      "cwe_name": "Incorrect Permission Assignment for Critical Resource",
+      "severity": "medium",
+      "source_file": "sqli/middlewares.py",
+      "line": 14,
+      "description": "RedisStorage is initialized with httponly=False, allowing client-side JavaScript access to the session cookie, which increases the risk of session theft via XSS.",
+      "propagation_paths": [
+        [
+          "sqli/middlewares.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Restrict file/directory permissions to the minimum required (chmod 600 for secrets). Avoid world-writable paths and validate umask."
+    },
+    {
+      "id": "cwe-352-sqli_templates_course_jinja2-30",
+      "cwe_id": "CWE-352",
+      "cwe_name": "Cross-Site Request Forgery",
+      "severity": "medium",
+      "source_file": "sqli/templates/course.jinja2",
+      "line": 30,
+      "description": "The form at line 30 uses method POST to a state-changing URL (/students/{id}/evaluate/{course_id}) without any CSRF token visible in the template. The absence of a CSRF protection mechanism (e.g., hidden input with token) allows an attacker to forge requests on behalf of an authenticated admin.",
+      "propagation_paths": [
+        [
+          "sqli/templates/course.jinja2"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Enable a CSRF middleware (Django, Flask-WTF) that validates a per-session token on every state-changing request. Verify the Origin / Referer header."
+    },
+    {
+      "id": "cwe-209-sqli_templates_errors_50x_jinja2-6",
+      "cwe_id": "CWE-209",
+      "cwe_name": "Information Exposure Through an Error Message",
+      "severity": "medium",
+      "source_file": "sqli/templates/errors/50x.jinja2",
+      "line": 6,
+      "description": "The template renders the entire error object's dictionary via {{ error.__dict__ }}, which may expose sensitive internal details such as stack traces, configuration, or environment variables to the user.",
+      "propagation_paths": [
+        [
+          "sqli/templates/errors/50x.jinja2"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-209."
+    },
+    {
+      "id": "cwe-352-sqli_views_py-24",
+      "cwe_id": "CWE-352",
+      "cwe_name": "Cross-Site Request Forgery",
+      "severity": "medium",
+      "source_file": "sqli/views.py",
+      "line": 24,
+      "description": "The index route handles POST for login without any CSRF token or protection. An attacker can forge a cross-site POST request to log in as a victim if the victim is already authenticated (though login is for unauthenticated users, the lack of CSRF still allows login CSRF).",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Enable a CSRF middleware (Django, Flask-WTF) that validates a per-session token on every state-changing request. Verify the Origin / Referer header."
+    },
+    {
+      "id": "cwe-352-sqli_views_py-40",
+      "cwe_id": "CWE-352",
+      "cwe_name": "Cross-Site Request Forgery",
+      "severity": "medium",
+      "source_file": "sqli/views.py",
+      "line": 40,
+      "description": "The students route handles POST for creating a student without any CSRF token or protection. An attacker can forge a cross-site POST request to create a student on behalf of an authenticated user.",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Enable a CSRF middleware (Django, Flask-WTF) that validates a per-session token on every state-changing request. Verify the Origin / Referer header."
+    },
+    {
+      "id": "cwe-352-sqli_views_py-61",
+      "cwe_id": "CWE-352",
+      "cwe_name": "Cross-Site Request Forgery",
+      "severity": "medium",
+      "source_file": "sqli/views.py",
+      "line": 61,
+      "description": "The courses route handles POST for creating a course without any CSRF token or protection. An attacker can forge a cross-site POST request to create a course on behalf of an authenticated user.",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Enable a CSRF middleware (Django, Flask-WTF) that validates a per-session token on every state-changing request. Verify the Origin / Referer header."
+    },
+    {
+      "id": "cwe-352-sqli_views_py-85",
+      "cwe_id": "CWE-352",
+      "cwe_name": "Cross-Site Request Forgery",
+      "severity": "medium",
+      "source_file": "sqli/views.py",
+      "line": 85,
+      "description": "The review route handles POST for creating a review without any CSRF token or protection. An attacker can forge a cross-site POST request to create a review on behalf of an authenticated user.",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Enable a CSRF middleware (Django, Flask-WTF) that validates a per-session token on every state-changing request. Verify the Origin / Referer header."
+    },
+    {
+      "id": "cwe-352-sqli_views_py-97",
+      "cwe_id": "CWE-352",
+      "cwe_name": "Cross-Site Request Forgery",
+      "severity": "medium",
+      "source_file": "sqli/views.py",
+      "line": 97,
+      "description": "The evaluate route handles POST for creating a mark without any CSRF token or protection. An attacker can forge a cross-site POST request to create a mark on behalf of an authenticated user.",
+      "propagation_paths": [
+        [
+          "sqli/views.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Enable a CSRF middleware (Django, Flask-WTF) that validates a per-session token on every state-changing request. Verify the Origin / Referer header."
+    },
+    {
+      "id": "cwe-117-sqli_middlewares_py-27",
+      "cwe_id": "CWE-117",
+      "cwe_name": "Improper Output Neutralization for Logs",
+      "severity": "low",
+      "source_file": "sqli/middlewares.py",
+      "line": 27,
+      "description": "Log message includes request.rel_url directly without sanitization; if the URL contains malicious content, it could lead to log injection or forged log entries.",
+      "propagation_paths": [
+        [
+          "sqli/middlewares.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Sanitise log inputs (escape newlines, control characters) or use a structured logger that handles encoding (e.g. structlog, JSON logs)."
+    }
+  ],
+  "neutralized": [],
+  "amplified": [],
+  "graph_visualization": "graph TD;\n  run_py[run.py];\n  sqli_app_py[sqli/app.py];\n  sqli_middlewares_py[sqli/middlewares.py];\n  sqli_schema_config_py[sqli/schema/config.py];\n  sqli_services_db_py[sqli/services/db.py];\n  sqli_services_redis_py[sqli/services/redis.py];\n  sqli_utils_jinja2_py[sqli/utils/jinja2.py];\n  sqli_routes_py[sqli/routes.py];\n  sqli_templates_errors_40x_jinja2[sqli/templates/errors/40x.jinja2];\n  sqli_templates_errors_50x_jinja2[sqli/templates/errors/50x.jinja2];\n  sqli___init___py[sqli/__init__.py];\n  sqli_views_py[sqli/views.py];\n  sqli_templates_course_jinja2[sqli/templates/course.jinja2];\n  sqli_templates_base_jinja2[sqli/templates/base.jinja2];\n  sqli_templates_courses_jinja2[sqli/templates/courses.jinja2];\n  sqli_templates_evaluate_jinja2[sqli/templates/evaluate.jinja2];\n  sqli_templates_index_jinja2[sqli/templates/index.jinja2];\n  sqli_templates_review_jinja2[sqli/templates/review.jinja2];\n  sqli_templates_student_jinja2[sqli/templates/student.jinja2];\n  sqli_templates_students_jinja2[sqli/templates/students.jinja2];\n  sqli_utils_auth_py[sqli/utils/auth.py];\n  sqli_dao_user_py[sqli/dao/user.py];\n  sqli_dao_course_py[sqli/dao/course.py];\n  sqli_dao_mark_py[sqli/dao/mark.py];\n  sqli_dao_review_py[sqli/dao/review.py];\n  sqli_dao_student_py[sqli/dao/student.py];\n  sqli_schema_forms_py[sqli/schema/forms.py];\n  run_py --> sqli_app_py;\n  sqli_app_py --> sqli_middlewares_py;\n  sqli_app_py --> sqli_schema_config_py;\n  sqli_app_py --> sqli_services_db_py;\n  sqli_app_py --> sqli_services_redis_py;\n  sqli_app_py --> sqli_utils_jinja2_py;\n  sqli_app_py --> sqli_routes_py;\n  sqli_middlewares_py --> sqli_templates_errors_40x_jinja2;\n  sqli_middlewares_py --> sqli_templates_errors_50x_jinja2;\n  sqli_routes_py --> sqli___init___py;\n  sqli_routes_py --> sqli_views_py;\n  sqli_templates_course_jinja2 --> sqli_templates_base_jinja2;\n  sqli_templates_courses_jinja2 --> sqli_templates_base_jinja2;\n  sqli_templates_errors_40x_jinja2 --> sqli_templates_base_jinja2;\n  sqli_templates_errors_50x_jinja2 --> sqli_templates_base_jinja2;\n  sqli_templates_evaluate_jinja2 --> sqli_templates_base_jinja2;\n  sqli_templates_index_jinja2 --> sqli_templates_base_jinja2;\n  sqli_templates_review_jinja2 --> sqli_templates_base_jinja2;\n  sqli_templates_student_jinja2 --> sqli_templates_base_jinja2;\n  sqli_templates_students_jinja2 --> sqli_templates_base_jinja2;\n  sqli_utils_auth_py --> sqli_dao_user_py;\n  sqli_utils_jinja2_py --> sqli_utils_auth_py;\n  sqli_views_py --> sqli_dao_course_py;\n  sqli_views_py --> sqli_dao_mark_py;\n  sqli_views_py --> sqli_dao_review_py;\n  sqli_views_py --> sqli_dao_student_py;\n  sqli_views_py --> sqli_dao_user_py;\n  sqli_views_py --> sqli_schema_forms_py;\n  sqli_views_py --> sqli_utils_auth_py;",
+  "warnings": []
+}

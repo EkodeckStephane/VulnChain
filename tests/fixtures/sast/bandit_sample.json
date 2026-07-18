@@ -1,0 +1,82 @@
+{
+  "errors": [],
+  "generated_at": "2026-05-06T10:00:00Z",
+  "metrics": {
+    "_totals": {
+      "CONFIDENCE.HIGH": 1,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 2,
+      "SEVERITY.HIGH": 1,
+      "SEVERITY.LOW": 1,
+      "SEVERITY.MEDIUM": 2,
+      "loc": 100,
+      "nosec": 0
+    }
+  },
+  "results": [
+    {
+      "code": "query = \"SELECT * FROM users WHERE id = '\" + user_id + \"'\"\nresult = cursor.execute(query)\n",
+      "col_offset": 12,
+      "filename": "src/auth.py",
+      "issue_confidence": "HIGH",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "HIGH",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 42,
+      "line_range": [42, 43],
+      "more_info": "https://bandit.readthedocs.io/en/1.7.5/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "subprocess.call(\"rm -rf \" + path, shell=True)",
+      "col_offset": 4,
+      "filename": "src/utils.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 78,
+        "link": "https://cwe.mitre.org/data/definitions/78.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible OS command injection via subprocess with shell=True.",
+      "line_number": 10,
+      "line_range": [10, 12],
+      "more_info": "https://bandit.readthedocs.io/en/1.7.5/plugins/b602_subprocess_popen_with_shell_equals_true.html",
+      "test_id": "B602",
+      "test_name": "subprocess_popen_with_shell_equals_true"
+    },
+    {
+      "code": "open(user_input, 'r')",
+      "col_offset": 4,
+      "filename": "src/utils.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 22,
+        "link": "https://cwe.mitre.org/data/definitions/22.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Path traversal: user input is used directly to open a file.",
+      "line_number": 25,
+      "line_range": [25],
+      "more_info": "https://bandit.readthedocs.io/...",
+      "test_id": "B100",
+      "test_name": "path_traversal_check"
+    },
+    {
+      "code": "assert password == stored",
+      "col_offset": 4,
+      "filename": "src/auth.py",
+      "issue_confidence": "MEDIUM",
+      "issue_severity": "MEDIUM",
+      "issue_text": "Use of assert detected. Asserts are stripped when running with optimisation.",
+      "line_number": 60,
+      "line_range": null,
+      "more_info": "https://bandit.readthedocs.io/...",
+      "test_id": "B101",
+      "test_name": "assert_used"
+    }
+  ]
+}

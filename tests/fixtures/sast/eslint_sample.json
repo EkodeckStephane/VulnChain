@@ -1,0 +1,71 @@
+[
+  {
+    "filePath": "/repo/webapp/src/handler.js",
+    "messages": [
+      {
+        "ruleId": "security/detect-non-literal-fs-filename",
+        "severity": 1,
+        "message": "Found fs.readFileSync with non-literal argument.",
+        "line": 23,
+        "column": 9,
+        "endLine": 23,
+        "endColumn": 50,
+        "nodeType": "CallExpression",
+        "messageId": "detected"
+      },
+      {
+        "ruleId": "security/detect-eval-with-expression",
+        "severity": 2,
+        "message": "eval with non-literal argument can lead to code injection.",
+        "line": 41,
+        "column": 5,
+        "endLine": 41,
+        "endColumn": 30,
+        "nodeType": "CallExpression"
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 1,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0,
+    "source": "...",
+    "usedDeprecatedRules": []
+  },
+  {
+    "filePath": "/repo/webapp/src/api.ts",
+    "messages": [
+      {
+        "ruleId": "security/detect-child-process",
+        "severity": 2,
+        "message": "Found child_process.exec called with a non-literal argument.",
+        "line": 5,
+        "column": 3,
+        "endLine": 5,
+        "endColumn": 60,
+        "nodeType": "CallExpression"
+      },
+      {
+        "ruleId": "no-unused-vars",
+        "severity": 1,
+        "message": "'tmp' is assigned a value but never used.",
+        "line": 12,
+        "column": 9,
+        "endLine": 12,
+        "endColumn": 12,
+        "nodeType": "Identifier"
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 1,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0
+  },
+  {
+    "filePath": "/repo/webapp/src/clean.js",
+    "messages": [],
+    "errorCount": 0,
+    "warningCount": 0,
+    "fixableErrorCount": 0,
+    "fixableWarningCount": 0
+  }
+]

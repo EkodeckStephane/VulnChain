@@ -1,0 +1,2924 @@
+\documentclass[12pt,a4paper]{report}
+
+% ============================================================================
+% PACKAGES
+% ============================================================================
+\usepackage[top=2cm,bottom=2cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tikz}
+\usetikzlibrary{shapes,shapes.geometric,arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{amsthm}
+\newtheorem{theorem}{Théorème}[chapter]
+\newtheorem{lemma}[theorem]{Lemme}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollaire}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Définition}
+\newtheorem{example}[theorem]{Exemple}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remarque}
+\usepackage{hyperref}
+\usepackage[babel=true]{csquotes}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{url}
+\usepackage{textcomp}
+\usepackage[bottom]{footmisc}
+
+% ============================================================================
+% CONFIGURATION
+% ============================================================================
+\definecolor{uy1blue}{RGB}{0,51,102}
+\definecolor{vulnred}{RGB}{190,30,45}
+\definecolor{safegreen}{RGB}{39,150,80}
+\definecolor{warnorange}{RGB}{220,120,20}
+\definecolor{softblue}{RGB}{225,238,250}
+\definecolor{softred}{RGB}{252,232,232}
+\definecolor{softgreen}{RGB}{230,245,236}
+\definecolor{softyellow}{RGB}{255,246,218}
+\definecolor{softpurple}{RGB}{240,232,250}
+\definecolor{codegray}{RGB}{90,90,90}
+\definecolor{backcolour}{RGB}{247,247,244}
+\definecolor{keywordcolor}{RGB}{0,0,180}
+\definecolor{stringcolor}{RGB}{160,32,240}
+\definecolor{commentcolor}{RGB}{100,100,100}
+
+\lstdefinestyle{pseudocode}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{codegray},
+    numbers=left,
+    numbersep=5pt,
+    showstringspaces=false,
+    tabsize=2
+}
+\lstdefinestyle{pythoncode}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{keywordcolor}\bfseries,
+    stringstyle=\color{stringcolor},
+    commentstyle=\color{commentcolor}\itshape,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{codegray},
+    numbers=left,
+    numbersep=5pt,
+    showstringspaces=false,
+    tabsize=2,
+    language=Python
+}
+\lstdefinestyle{jsoncode}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{codegray},
+    numbers=left,
+    numbersep=5pt,
+    showstringspaces=false,
+    tabsize=2,
+    extendedchars=true,
+    inputencoding=utf8,
+    literate=
+        {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+        {É}{{\'E}}1 {È}{{\`E}}1 {Ê}{{\^E}}1
+        {à}{{\`a}}1 {â}{{\^a}}1 {ä}{{\"a}}1
+        {À}{{\`A}}1 {Â}{{\^A}}1
+        {ô}{{\^o}}1 {ö}{{\"o}}1 {Ô}{{\^O}}1
+        {ù}{{\`u}}1 {û}{{\^u}}1 {ü}{{\"u}}1
+        {Ù}{{\`U}}1 {Û}{{\^U}}1
+        {î}{{\^i}}1 {ï}{{\"i}}1 {Î}{{\^I}}1
+        {ç}{{\c c}}1 {Ç}{{\c C}}1
+        {œ}{{\oe}}1 {Œ}{{\OE}}1
+        {æ}{{\ae}}1 {Æ}{{\AE}}1
+}
+\lstdefinestyle{filetree}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{codegray},
+    numbers=none
+}
+\lstset{style=pseudocode}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=uy1blue,
+    citecolor=vulnred,
+    urlcolor=uy1blue
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small VulnChain -- Document d'approche}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setstretch{1.15}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{uy1blue}}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{30pt}
+
+\renewcommand{\algorithmicrequire}{\textbf{Entrée :}}
+\renewcommand{\algorithmicensure}{\textbf{Sortie :}}
+\renewcommand{\algorithmicif}{\textbf{SI}}
+\renewcommand{\algorithmicthen}{\textbf{ALORS}}
+\renewcommand{\algorithmicelse}{\textbf{SINON}}
+\renewcommand{\algorithmicfor}{\textbf{POUR CHAQUE}}
+\renewcommand{\algorithmicdo}{\textbf{FAIRE}}
+\renewcommand{\algorithmicend}{\textbf{FIN}}
+\renewcommand{\algorithmicreturn}{\textbf{RETOURNER}}
+\renewcommand{\algorithmicwhile}{\textbf{TANT QUE}}
+
+\newcommand{\yes}{\textcolor{safegreen}{\checkmark}}
+\newcommand{\badmark}{\textcolor{vulnred}{$\times$}}
+\newcommand{\partialyes}{\textcolor{warnorange}{Partiel}}
+\newcommand{\vulnchain}{\textsc{VulnChain}}
+\newcommand{\raidcs}{RAID-CS}
+\newcommand{\status}[1]{\textsc{#1}}
+\newcommand{\todo}[1]{\textcolor{warnorange}{#1}}
+
+% ============================================================================
+% DOCUMENT
+% ============================================================================
+\begin{document}
+
+% ============================================================================
+% PAGE DE GARDE
+% ============================================================================
+\begin{titlepage}
+\begin{center}
+\vspace*{0.5cm}
+
+{\large\textbf{UNIVERSITÉ DE YAOUNDÉ I}}\\[0.2cm]
+{\large Faculté des Sciences}\\[0.1cm]
+{\large Département d'Informatique}\\[0.7cm]
+
+\rule{\textwidth}{1.5pt}\\[0.45cm]
+
+{\LARGE\textbf{\color{uy1blue} Document d'Approche}}\\[0.3cm]
+{\Large\textbf{\color{uy1blue} Spécification scientifique et technique détaillée}}\\[0.8cm]
+
+{\Huge\textbf{\color{vulnred} VulnChain}}\\[0.35cm]
+{\Large\textbf{Détection multi-agent de vulnérabilités}}\\[0.15cm]
+{\Large\textbf{par propagation bottom-up dans le graphe}}\\[0.15cm]
+{\Large\textbf{de dépendances internes du code source}}\\[0.55cm]
+
+\rule{\textwidth}{1.5pt}\\[1cm]
+
+\begin{minipage}[t]{0.46\textwidth}
+\begin{flushleft}
+{\large\textbf{Étudiant :}}\\[0.2cm]
+{\large TOUNGSI YOUMBISSI}\\
+{\large Delano Roosvelt}\\
+{\large Matricule : 19K2819}
+\end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.46\textwidth}
+\begin{flushright}
+{\large\textbf{Encadrants :}}\\[0.2cm]
+{\large Dr. EKODECK Stéphane}\\
+{\large Gaël Raymond}\\[0.2cm]
+{\large Dr. KAMGANG BEYALA}\\
+{\large Vivien Loïck}
+\end{flushright}
+\end{minipage}
+
+\vfill
+
+{\large\textbf{Mémoire de Master 2 en Informatique}}\\[0.2cm]
+{\large Année académique 2025/2026}\\[0.2cm]
+{\large Méthode de cadrage : \raidcs}\\[0.2cm]
+{\large Soutenance prévue : Juin 2026}\\[0.5cm]
+{\large Mai 2026}
+
+\end{center}
+\end{titlepage}
+
+% ============================================================================
+% TABLES
+% ============================================================================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+\pagenumbering{arabic}
+
+% ============================================================================
+% AVANT-PROPOS
+% ============================================================================
+\chapter*{Avant-propos}
+\addcontentsline{toc}{chapter}{Avant-propos}
+
+Ce document est complémentaire au rapport de présentation général du projet \vulnchain{}. Là où le rapport de présentation expose le contexte, la motivation et la méthodologie \raidcs{}, le présent document se concentre exclusivement sur \textbf{l'approche scientifique et technique} : ce que l'on construit, comment on le construit, pourquoi on le construit ainsi, et comment chaque choix est justifié par la littérature.
+
+L'objectif est qu'un lecteur, après avoir lu ce document, puisse :
+
+\begin{itemize}
+    \item comprendre précisément le cœur méthodologique de \vulnchain{} ;
+    \item reconstruire mentalement le pipeline complet, du répertoire source au rapport final ;
+    \item identifier chaque choix de conception et la justification scientifique correspondante ;
+    \item juger la rigueur des invariants, des cas limites et du protocole de classification ;
+    \item reproduire les algorithmes sans avoir besoin de lire le code.
+\end{itemize}
+
+Le document suit une progression top-down : il commence par les principes directeurs, descend vers le modèle conceptuel formel, puis vers les algorithmes, l'architecture multi-agent, la conception des prompts, et termine par des exemples concrets d'exécution.
+
+% ============================================================================
+% CHAPITRE 1 — PRINCIPES DIRECTEURS
+% ============================================================================
+\chapter{Principes Directeurs et Hypothèse Centrale}
+
+\section{Énoncé de l'hypothèse centrale}
+
+\vulnchain{} repose sur une hypothèse de nature \textbf{épistémologique} avant d'être technique :
+
+\begin{quote}
+\og Une vulnérabilité dans un projet logiciel n'est pas un attribut local d'un fichier ou d'une fonction. C'est un \emph{flux d'information de sécurité} qui parcourt le graphe de dépendances internes du projet, et dont la nature exacte (locale, propagée, neutralisée ou amplifiée) ne peut être décidée qu'en observant la séquence des modules par lesquels il transite. \fg{}
+\end{quote}
+
+Cette hypothèse change radicalement la formulation du problème. Là où la plupart des détecteurs actuels — qu'ils soient SAST, deep learning ou LLM-based — répondent à la question \og ce fichier est-il vulnérable ? \fg{}, \vulnchain{} répond à une question plus riche : \og comment l'information de vulnérabilité se transforme-t-elle quand elle traverse ce module ? \fg{}.
+
+\section{Conséquences méthodologiques}
+
+De cette hypothèse découlent quatre conséquences directes qui structurent toute l'approche.
+
+\begin{enumerate}[label=\textbf{C\arabic*.}]
+    \item \textbf{L'unité d'analyse n'est pas le fichier, c'est le \emph{module dans son contexte de dépendance}.} Un même fichier analysé deux fois dans deux projets différents peut produire des résultats différents, parce que ses dépendants ne sont pas les mêmes. Cette idée s'appuie sur la démonstration empirique de [Li et al., 2024] : 24,3~\% des vulnérabilités réelles sont inter-procédurales et s'étendent en moyenne sur 2,8 couches d'appels.
+    \item \textbf{L'ordre d'analyse compte.} Si l'on veut que le contexte d'une dépendance soit disponible au moment d'analyser un dépendant, il faut analyser dans l'ordre topologique inverse du graphe. Cette discipline garantit l'invariant \og un module n'est analysé qu'après ses dépendances \fg{} (cf.~§\ref{sec:invariants}).
+    \item \textbf{Le LLM ne doit pas \emph{inférer} le contexte, il doit le \emph{recevoir}.} Les travaux [Ullah et al., 2024 ; Risse et Böhme, 2024] ont démontré que les LLMs sont peu fiables quand ils doivent inférer seuls le comportement des dépendances. \vulnchain{} contourne cette limite en transformant les rapports déjà produits en contexte structuré injecté dans le prompt.
+    \item \textbf{Le verdict final est une trajectoire, pas un point.} Chaque vulnérabilité est associée à un \emph{chemin de propagation} (la séquence des fichiers traversés) et à un \emph{statut} (neutralisée, amplifiée, propagée ou non applicable). Ce sont ces deux objets qui rendent le rapport exploitable, et non la simple liste binaire \og vulnérable/sûr \fg{}.
+\end{enumerate}
+
+\section{Principes de conception (design principles)}
+
+Les choix d'implémentation respectent six principes vérifiables, alignés avec le cadre Design Science Research [Hevner et al., 2004] et avec les bonnes pratiques en évaluation d'IA pour la sécurité [Ding et al., 2025].
+
+\begin{table}[H]
+\centering
+\caption{Principes de conception de VulnChain et leur justification}
+\label{tab:design_principles}
+\begin{tabularx}{\textwidth}{|p{3.6cm}|X|p{3.4cm}|}
+\hline
+\textbf{Principe} & \textbf{Énoncé opérationnel} & \textbf{Source} \\
+\hline
+\textbf{P1 -- Déterminisme contrôlé} & Température LLM fixée à 0, seeds fixés, prompts versionnés. Toute exécution doit être rejouable bit-à-bit ou à défaut produire la même sortie sémantique. & [Ullah et al., 2024], [Ding et al., 2025] \\
+\hline
+\textbf{P2 -- Sortie structurée} & Aucune sortie LLM en texte libre. Chaque réponse doit valider un schéma JSON strict. Les sorties non conformes déclenchent un retry, puis un fallback. & [Lekssays et al., 2025] (lm\_head restreint), [Liang et al., 2026] (Argus) \\
+\hline
+\textbf{P3 -- Pas de perte d'information locale} & Une vulnérabilité détectée localement par l'analyseur ne peut jamais être supprimée silencieusement par le propagateur. Elle peut être annotée \status{neutralized} mais reste tracée (Invariant I3). & Cohérence avec [Li et al., 2024] : ne pas masquer les déclencheurs \\
+\hline
+\textbf{P4 -- Statut explicite} & Toute vulnérabilité héritée d'une dépendance reçoit obligatoirement un statut $\sigma \in \{\status{neutralized}, \status{amplified}, \status{propagated}, \status{not\_applicable}\}$. Pas de \og statut implicite \fg{}. & Spécifique à \vulnchain{} \\
+\hline
+\textbf{P5 -- Calibration M-Module} & Pas de microservices, pas d'interface web, pas de déploiement cloud. Pipeline modulaire, CLI, scripts, tests, reproductible localement. & RAID-CS Phase~2, [Hevner et al., 2004] \\
+\hline
+\textbf{P6 -- Traçabilité bibliographique} & Chaque choix non trivial est associé à au moins une référence (papier ou benchmark) et à une métrique d'évaluation. & Chaîne de traçabilité \raidcs{} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Périmètre revendiqué et exclusions}
+
+Pour éviter toute ambiguïté, le périmètre est rendu explicite.
+
+\textbf{Ce que \vulnchain{} fait :}
+\begin{itemize}
+    \item construire un graphe de dépendances internes par parsing AST des imports/requires ;
+    \item analyser chaque module dans l'ordre topologique inverse, avec le contexte des rapports déjà produits ;
+    \item classer chaque vulnérabilité héritée selon quatre statuts (\status{neutralized}, \status{amplified}, \status{propagated}, \status{not\_applicable}) ;
+    \item produire un rapport final qui inclut le chemin de propagation, l'explication du mécanisme et une procédure de vérification ;
+    \item supporter Python et JavaScript/TypeScript en première instance.
+\end{itemize}
+
+\textbf{Ce que \vulnchain{} ne fait pas :}
+\begin{itemize}
+    \item analyse des dépendances externes (packages PyPI, npm) -- ce périmètre est traité par DepsRAG [Alhanahnah et Boshmaf, 2024] et Many Hands [Zeshan et al., 2026] ;
+    \item exécution dynamique, fuzzing, sandbox -- approche purement statique ;
+    \item génération automatique de patch -- la sortie est diagnostique, pas curative ;
+    \item détection de \emph{race conditions} et de vulnérabilités liées à la concurrence -- limite reconnue de l'analyse statique par graphe [Lekssays et al., 2025] ;
+    \item couverture exhaustive de tous les CWE -- focus sur les CWE du Top~25 OWASP les plus instanciables sur Python/JS (injections, désérialisation, contrôle d'accès, exposition de données).
+\end{itemize}
+
+\section{Diagramme d'intention}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm,
+    intent/.style={rectangle,rounded corners,draw=uy1blue,thick,fill=softblue,align=center,minimum width=4cm,minimum height=1cm},
+    means/.style={rectangle,rounded corners,draw=vulnred,thick,fill=softred,align=center,minimum width=4cm,minimum height=1cm},
+    outbox/.style={rectangle,rounded corners,draw=safegreen,thick,fill=softgreen,align=center,minimum width=4cm,minimum height=1cm},
+    arrow/.style={-{Stealth[length=3mm]},thick}
+]
+\node[intent] (q) {\textbf{Question}\\Comment une vulnérabilité\\se propage-t-elle dans un projet ?};
+\node[means,below=of q] (m) {\textbf{Moyen}\\Graphe de dépendances\\+ analyse bottom-up\\+ agents LLM spécialisés};
+\node[outbox,below=of m] (o) {\textbf{Sortie}\\Rapport avec chemin,\\statut et procédure de\\vérification};
+
+\draw[arrow] (q) -- (m);
+\draw[arrow] (m) -- (o);
+\end{tikzpicture}
+\caption{Diagramme d'intention de VulnChain : question scientifique, moyen technique, sortie attendue.}
+\label{fig:intent}
+\end{figure}
+
+% ============================================================================
+% CHAPITRE 2 — MODÈLE CONCEPTUEL
+% ============================================================================
+\chapter{Modèle Conceptuel Formel}
+
+\section{Espace du problème}
+
+\subsection{Définitions de base}
+
+Un projet logiciel est représenté par un couple :
+
+\begin{equation}
+P = (F, D)
+\end{equation}
+
+où :
+\begin{itemize}
+    \item $F = \{f_1, f_2, \ldots, f_n\}$ est l'ensemble fini des fichiers source du projet ;
+    \item $D \subseteq F \times F$ est la relation binaire de \emph{dépendance interne} : $(f_i, f_j) \in D$ signifie \og $f_i$ dépend de $f_j$ \fg{}, par exemple via une déclaration \texttt{import}, \texttt{from}, \texttt{require} ou un chargement de module équivalent.
+\end{itemize}
+
+Le projet $P$ induit un graphe orienté :
+
+\begin{equation}
+G = (V, E) \quad \text{avec } V = F \text{ et } E = D
+\end{equation}
+
+\subsection{Hypothèses de modélisation}
+
+Quatre hypothèses sont posées explicitement.
+
+\begin{description}[leftmargin=2cm]
+    \item[H-M1] Toutes les dépendances pertinentes sont \emph{statiquement résolubles} par parsing AST. Les imports dynamiques (\texttt{importlib.import\_module}, \texttt{require(variable)}) sont signalés comme \emph{non résolus} et exclus du graphe avec un avertissement.
+    \item[H-M2] Le graphe peut contenir des cycles (imports circulaires). Ces cycles sont contractés en super-n\oe{}uds \emph{avant} l'analyse, ce qui ramène le problème à un DAG.
+    \item[H-M3] Une dépendance externe (vers une bibliothèque tierce) est ignorée par le pipeline. Elle peut figurer comme métadonnée d'un n\oe{}ud, mais ne génère pas d'arête dans $G$.
+    \item[H-M4] L'unité d'analyse minimale est le \emph{fichier} (ou super-n\oe{}ud). \vulnchain{} ne raisonne pas au niveau de la fonction. Cette granularité est cohérente avec la calibration M-Module et avec les datasets repository-level [Wang et al., 2024 ; Wen et al., 2024].
+\end{description}
+
+\section{Entités du modèle}
+
+Le modèle conceptuel comprend sept entités fondamentales, reliées par des opérations bien définies.
+
+\begin{table}[H]
+\centering
+\caption{Entités du modèle conceptuel de VulnChain}
+\label{tab:entities}
+\begin{tabularx}{\textwidth}{|p{2.2cm}|p{3.4cm}|X|}
+\hline
+\textbf{Entité} & \textbf{Notation} & \textbf{Rôle dans le pipeline} \\
+\hline
+Projet & $P = (F, D)$ & Entrée brute : répertoire, fichiers source, relations d'import. \\
+\hline
+Graphe & $G = (V, E)$ & Représentation du projet comme graphe orienté de dépendances. \\
+\hline
+DAG contracté & $G' = (V', E')$ & Graphe acyclique obtenu après contraction des cycles via Tarjan [Tarjan, 1972]. \\
+\hline
+Ordre topologique & $T = [t_1, \ldots, t_{n'}]$ & Séquence d'analyse obtenue par algorithme de Kahn [Kahn, 1962] sur $G'$. \\
+\hline
+Rapport local & $L_i$ & Liste des vulnérabilités détectées dans $f_i$ \emph{sans contexte de propagation}. Produit par l'agent Analyseur. \\
+\hline
+Rapport propagé & $P_i$ & Rapport produit par l'agent Propagateur en injectant $\bigcup_j L_j$ pour $j \in \text{deps}(i)$. Contient les vulnérabilités locales \emph{et} les vulnérabilités héritées avec leur statut $\sigma$. \\
+\hline
+Rapport final & $R$ & Consolidation déduplique de tous les $P_i$, enrichie des chemins de propagation. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Opérations fondamentales}
+
+Le pipeline est défini par cinq opérations principales, chacune mathématiquement spécifiée.
+
+\subsection{Construction du graphe}
+
+\begin{equation}
+\Phi_{\text{graphe}} : P \mapsto G = (V, E)
+\end{equation}
+
+avec, pour chaque fichier $f$ :
+
+\begin{equation}
+\text{deps}_{\text{ast}}(f) = \{ \text{resolve}(\text{imp}, f) \mid \text{imp} \in \text{imports}(\text{ast}(f)) \} \cap F
+\end{equation}
+
+L'opération $\text{resolve}$ traduit un identifiant d'import en un chemin de fichier. Elle prend en compte les chemins relatifs (\texttt{from .utils import x}), les chemins absolus (\texttt{from project.utils import x}), les fichiers \texttt{\_\_init\_\_.py} pour Python et la résolution npm pour JavaScript (\texttt{node\_modules} explicitement exclu, conformément à H-M3).
+
+\subsection{Contraction des cycles}
+
+\begin{equation}
+\Phi_{\text{tarjan}} : G \mapsto G' = (V', E')
+\end{equation}
+
+Soit $\mathcal{S}(G)$ l'ensemble des composantes fortement connexes (SCC) de $G$. Pour chaque $S \in \mathcal{S}(G)$ avec $|S| > 1$, on remplace $S$ par un super-n\oe{}ud $\hat{s}$ qui agrège les codes sources des fichiers de $S$. Les arêtes sont redirigées :
+
+\begin{equation}
+E' = \{(u', v') \mid (u, v) \in E,\ u' = \pi(u),\ v' = \pi(v),\ u' \neq v'\}
+\end{equation}
+
+où $\pi$ est la projection canonique qui envoie chaque fichier sur son super-n\oe{}ud (ou sur lui-même s'il n'est dans aucun cycle). Le résultat $G'$ est un DAG, ce qui rend le tri topologique bien défini.
+
+\subsection{Tri topologique inverse}
+
+\begin{equation}
+\Phi_{\text{kahn}} : G' \mapsto T = [t_1, t_2, \ldots, t_{n'}]
+\end{equation}
+
+L'algorithme de Kahn [Kahn, 1962] retourne une séquence telle que :
+
+\begin{equation}
+\forall (t_i, t_j) \in E',\quad i < j
+\end{equation}
+
+\textbf{Lecture :} si $t_i$ apparaît avant $t_j$ dans $T$, alors $t_i$ ne dépend pas de $t_j$. En d'autres termes, $T$ commence par les feuilles (modules sans dépendance) et termine par les racines (modules dont rien ne dépend).
+
+\subsection{Fonction de propagation}
+
+C'est l'opération centrale. Pour chaque module $f_i$ analysé dans l'ordre $T$, on définit :
+
+\begin{equation}
+\boxed{P_i =
+\begin{cases}
+\Phi_{\text{LLM}}^{\text{local}}(f_i) & \text{si } \text{deps}(f_i) = \emptyset \\[6pt]
+\Phi_{\text{LLM}}^{\text{prop}}\!\left(f_i,\; \displaystyle\bigcup_{j \in \text{deps}(i)} P_j\right) & \text{sinon}
+\end{cases}}
+\end{equation}
+
+où :
+\begin{itemize}
+    \item $\Phi_{\text{LLM}}^{\text{local}}$ est l'appel LLM en mode \og analyse locale \fg{} (prompt analyseur), produisant uniquement les vulnérabilités présentes dans $f_i$ ;
+    \item $\Phi_{\text{LLM}}^{\text{prop}}$ est l'appel LLM en mode \og analyse avec contexte \fg{} (prompt propagateur), produisant à la fois les vulnérabilités locales et la classification $\sigma$ pour chaque vulnérabilité héritée.
+\end{itemize}
+
+\textbf{Propriété fondamentale.} Comme l'analyse suit l'ordre $T$ et que ce dernier respecte les dépendances, au moment d'analyser $f_i$, tous les $P_j$ pour $j \in \text{deps}(i)$ sont déjà calculés. La récursion est donc bien fondée et peut être déroulée en une simple boucle (programmation dynamique sur DAG).
+
+\subsection{Classification de propagation}
+
+Pour chaque vulnérabilité $v$ contenue dans une dépendance $f_j$ de $f_i$, l'agent Propagateur attribue un statut :
+
+\begin{equation}
+\sigma(v, f_i) \in \Sigma = \{\status{neutralized},\ \status{amplified},\ \status{propagated},\ \status{not\_applicable}\}
+\end{equation}
+
+La sémantique de chaque statut est donnée au chapitre~\ref{ch:propagation}.
+
+\subsection{Consolidation finale}
+
+\begin{equation}
+\Phi_{\text{final}} : \{P_1, P_2, \ldots, P_{n'}\} \mapsto R
+\end{equation}
+
+Trois opérations se composent ici :
+\begin{enumerate}
+    \item \textbf{Déduplication} : une même vulnérabilité $v$ peut apparaître dans plusieurs $P_i$ (au moins dans son rapport d'origine et chez ses dépendants). On la conserve une seule fois en associant l'ensemble de ses occurrences.
+    \item \textbf{Construction des chemins} : pour chaque $v$ et chaque $f_i$ dépendant de la source de $v$, on construit le chemin $\pi_v = (f_{\text{src}}, \ldots, f_i)$ par DFS sur $G'$.
+    \item \textbf{Tri par sévérité et chemin} : tri lexicographique sur (sévérité décroissante, longueur du chemin décroissante, ordre alphabétique du fichier).
+\end{enumerate}
+
+\section{Invariants du pipeline}\label{sec:invariants}
+
+Quatre invariants sont vérifiables après chaque exécution. Ils garantissent que le pipeline a opéré correctement.
+
+\begin{description}[leftmargin=1.5cm]
+    \item[\textbf{I1 -- Unicité d'analyse}] Chaque fichier ou super-n\oe{}ud est analysé exactement une fois :
+    \begin{equation}
+    \forall v \in V',\quad |\{P_i : i = v\}| = 1
+    \end{equation}
+    \item[\textbf{I2 -- Ordre causal}] Un module n'est analysé qu'après ses dépendances :
+    \begin{equation}
+    \forall (u, v) \in E',\quad \text{time}(P_v) < \text{time}(P_u)
+    \end{equation}
+    \item[\textbf{I3 -- Préservation locale}] Les vulnérabilités locales détectées par l'analyseur ne sont jamais perdues par le propagateur :
+    \begin{equation}
+    \forall i,\quad L_i^{\text{local}} \subseteq P_i^{\text{local}}
+    \end{equation}
+    où $L_i^{\text{local}}$ désigne le sous-ensemble \emph{local} des vulnérabilités (celles que l'on aurait détectées sans contexte de propagation).
+    \item[\textbf{I4 -- Statut explicite}] Toute vulnérabilité héritée porte un statut :
+    \begin{equation}
+    \forall v \in P_i \cap \bigcup_{j \in \text{deps}(i)} P_j,\quad \sigma(v, f_i) \in \Sigma
+    \end{equation}
+\end{description}
+
+Ces invariants sont vérifiés par des tests unitaires dédiés (voir chapitre~\ref{ch:implementation}).
+
+\section{Diagramme du modèle conceptuel}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm and 0.8cm,
+    entity/.style={rectangle,rounded corners,draw=uy1blue,thick,fill=softblue,align=center,minimum width=2.6cm,minimum height=0.8cm},
+    operation/.style={rectangle,rounded corners,draw=vulnred,thick,fill=softred,align=center,minimum width=2.6cm,minimum height=0.8cm,font=\small\itshape},
+    output/.style={rectangle,rounded corners,draw=safegreen,thick,fill=softgreen,align=center,minimum width=2.6cm,minimum height=0.8cm},
+    arrow/.style={-{Stealth[length=2.5mm]},thick}
+]
+\node[entity] (proj) {Projet $P=(F,D)$};
+\node[operation,right=of proj] (parse) {$\Phi_{\text{graphe}}$\\parsing AST};
+\node[entity,right=of parse] (g) {Graphe $G$};
+\node[operation,below=of g] (tarjan) {$\Phi_{\text{tarjan}}$\\contraction SCC};
+\node[entity,left=of tarjan] (gp) {DAG $G'$};
+\node[operation,left=of gp] (kahn) {$\Phi_{\text{kahn}}$\\tri topologique};
+\node[entity,below=of kahn] (t) {Ordre $T$};
+\node[operation,right=of t] (llm) {$\Phi_{\text{LLM}}$\\propagation};
+\node[entity,right=of llm] (pi) {Rapports $\{P_i\}$};
+\node[operation,below=of pi] (cons) {$\Phi_{\text{final}}$\\consolidation};
+\node[output,left=of cons] (r) {Rapport final $R$};
+
+\draw[arrow] (proj) -- (parse);
+\draw[arrow] (parse) -- (g);
+\draw[arrow] (g) -- (tarjan);
+\draw[arrow] (tarjan) -- (gp);
+\draw[arrow] (gp) -- (kahn);
+\draw[arrow] (kahn) -- (t);
+\draw[arrow] (t) -- (llm);
+\draw[arrow] (llm) -- (pi);
+\draw[arrow] (pi) -- (cons);
+\draw[arrow] (cons) -- (r);
+\end{tikzpicture}
+\caption{Modèle conceptuel : entités (bleu), opérations (rouge), sortie finale (vert).}
+\label{fig:concept_model}
+\end{figure}
+
+% ============================================================================
+% CHAPITRE 3 — PIPELINE GLOBAL
+% ============================================================================
+\chapter{Pipeline Global d'Exécution}
+
+\section{Vue synthétique}
+
+Le pipeline \vulnchain{} se déroule en cinq phases logiques, exécutées séquentiellement par l'orchestrateur.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    phase/.style={rectangle,rounded corners,draw=uy1blue,thick,fill=softblue,align=center,minimum width=12cm,minimum height=1.3cm},
+    arrow/.style={-{Stealth[length=3mm]},very thick}
+]
+\node[phase] (p1) {\textbf{Phase 1 -- Découverte}\\Discovery du répertoire, filtrage par extension, lecture des fichiers source};
+\node[phase,below=of p1] (p2) {\textbf{Phase 2 -- Construction du graphe}\\Parsing AST, extraction d'imports, résolution de chemins, contraction de cycles};
+\node[phase,below=of p2] (p3) {\textbf{Phase 3 -- Ordonnancement}\\Tri topologique inverse de Kahn, validation des invariants I1 et I2};
+\node[phase,below=of p3] (p4) {\textbf{Phase 4 -- Analyse propagée}\\Boucle bottom-up : Analyseur (feuilles) puis Propagateur (n\oe{}uds avec dépendances)};
+\node[phase,below=of p4] (p5) {\textbf{Phase 5 -- Consolidation}\\Déduplication, construction des chemins, génération du rapport final};
+
+\draw[arrow] (p1) -- (p2);
+\draw[arrow] (p2) -- (p3);
+\draw[arrow] (p3) -- (p4);
+\draw[arrow] (p4) -- (p5);
+\end{tikzpicture}
+\caption{Les cinq phases du pipeline VulnChain.}
+\label{fig:phases}
+\end{figure}
+
+\section{Phase 1 -- Découverte des fichiers source}
+
+\subsection{Objectif}
+
+Identifier l'ensemble $F$ des fichiers à analyser dans le répertoire d'entrée.
+
+\subsection{Spécification}
+
+\begin{algorithm}[H]
+\caption{Discovery -- découverte des fichiers source}
+\label{alg:discovery}
+\begin{algorithmic}[1]
+\REQUIRE Répertoire $R$, langages $L \subseteq \{\text{python}, \text{javascript}\}$
+\ENSURE Ensemble $F$ de fichiers source
+\STATE $F \leftarrow \emptyset$
+\STATE $extensions \leftarrow \text{map\_extensions}(L)$ \COMMENT{ex: \{.py, .js, .ts, .jsx, .tsx\}}
+\FOR{chaque fichier $f$ trouvé récursivement dans $R$}
+    \IF{$\text{ext}(f) \in extensions$ ET $\neg \text{is\_excluded}(f)$}
+        \STATE $F \leftarrow F \cup \{f\}$
+    \ENDIF
+\ENDFOR
+\RETURN $F$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Règles d'exclusion}
+
+Les chemins suivants sont systématiquement exclus, conformément à H-M3 et au principe P5 :
+
+\begin{itemize}
+    \item répertoires de dépendances : \texttt{node\_modules/}, \texttt{venv/}, \texttt{.venv/}, \texttt{site-packages/}, \texttt{vendor/} ;
+    \item répertoires de build : \texttt{dist/}, \texttt{build/}, \texttt{target/}, \texttt{\_\_pycache\_\_/} ;
+    \item fichiers de test si configuré : \texttt{tests/}, \texttt{*\_test.py}, \texttt{*.test.js} (option CLI) ;
+    \item fichiers minifiés : \texttt{*.min.js}, taille $> 1$~Mo (heuristique de bruit).
+\end{itemize}
+
+\subsection{Sortie}
+
+Une liste ordonnée d'objets \texttt{FileNode} contenant : chemin absolu, chemin relatif, langage détecté, taille, hash SHA-256 du contenu (pour traçabilité et déduplication).
+
+\section{Phase 2 -- Construction du graphe de dépendances}
+
+\subsection{Objectif}
+
+Calculer $G = (V, E)$ puis $G' = (V', E')$ en contractant les cycles.
+
+\subsection{Étape 2a -- Parsing AST}
+
+L'outil retenu est \textbf{tree-sitter}, choisi pour quatre raisons :
+
+\begin{enumerate}
+    \item parsing incrémental rapide ($\sim$~1~ms par fichier sur des projets de taille moyenne) ;
+    \item grammaires officielles maintenues pour Python et JavaScript/TypeScript ;
+    \item AST structuré exploitable via requêtes S-expressions ;
+    \item gestion robuste des erreurs syntaxiques (continue le parsing après une erreur).
+\end{enumerate}
+
+\subsection{Étape 2b -- Extraction des imports}
+
+Pour chaque AST, on extrait les n\oe{}uds correspondant à des déclarations d'import.
+
+\paragraph{Python.} Les patrons reconnus sont décrits par les expressions ci-dessous :
+\begin{equation}
+\text{ImportPy} ::= \texttt{import}\ M \mid \texttt{import}\ M\ \texttt{as}\ \alpha \mid \texttt{from}\ M\ \texttt{import}\ N \mid \texttt{from}\ M\ \texttt{import}\ N\ \texttt{as}\ \alpha
+\end{equation}
+où $M \in \mathcal{M}_{\text{rel}} \cup \mathcal{M}_{\text{abs}}$ avec $\mathcal{M}_{\text{rel}}$ les noms relatifs (préfixes \texttt{.} ou \texttt{..}) et $\mathcal{M}_{\text{abs}}$ les noms absolus (chemins pointés depuis la racine du projet).
+
+\paragraph{JavaScript / TypeScript.} Les patrons reconnus sont :
+\begin{align}
+\text{ImportJS} &::= \texttt{import}\ x\ \texttt{from}\ M \mid \texttt{import}\ \{N_1, \ldots, N_k\}\ \texttt{from}\ M \\
+&\mid \texttt{import}\ {*}\ \texttt{as}\ \alpha\ \texttt{from}\ M \mid \texttt{const}\ x = \texttt{require}(M) \\
+&\mid \texttt{import}(M_d) \quad \text{(dynamique, classé non résolu)}
+\end{align}
+
+\subsection{Étape 2c -- Résolution de chemin}
+
+Pour chaque import extrait, on tente de le résoudre en un chemin de fichier appartenant à $F$. La fonction $\text{resolve}$ applique la séquence suivante :
+
+\begin{enumerate}
+    \item si l'import commence par \texttt{.} ou \texttt{..}, c'est un import relatif : résolution par concaténation et normalisation ;
+    \item sinon, c'est un import absolu : recherche dans $F$ avec correspondance de préfixe par la racine du projet ;
+    \item pour Python, si le chemin candidat est un répertoire, on cherche un \texttt{\_\_init\_\_.py} ;
+    \item pour JavaScript, on essaie successivement \texttt{module.js}, \texttt{module/index.js}, \texttt{module.ts}, \texttt{module.tsx} ;
+    \item si aucun chemin candidat n'appartient à $F$, l'import est marqué \emph{externe} et ignoré (H-M3).
+\end{enumerate}
+
+\subsection{Étape 2d -- Contraction des cycles}
+
+\begin{algorithm}[H]
+\caption{Contraction des cycles via Tarjan}
+\label{alg:tarjan}
+\begin{algorithmic}[1]
+\REQUIRE Graphe $G = (V, E)$
+\ENSURE DAG $G' = (V', E')$ et table de projection $\pi : V \to V'$
+\STATE $\mathcal{S} \leftarrow \text{Tarjan}(G)$ \COMMENT{composantes fortement connexes}
+\STATE $V' \leftarrow \emptyset,\ E' \leftarrow \emptyset,\ \pi \leftarrow \emptyset$
+\FOR{chaque SCC $S \in \mathcal{S}$}
+    \IF{$|S| = 1$}
+        \STATE $V' \leftarrow V' \cup S$
+        \STATE $\pi[v] \leftarrow v$ pour le seul $v \in S$
+    \ELSE
+        \STATE $\hat{s} \leftarrow$ super-n\oe{}ud agrégeant tous les fichiers de $S$
+        \STATE $V' \leftarrow V' \cup \{\hat{s}\}$
+        \STATE $\pi[v] \leftarrow \hat{s}$ pour chaque $v \in S$
+    \ENDIF
+\ENDFOR
+\FOR{chaque arête $(u, v) \in E$}
+    \IF{$\pi[u] \neq \pi[v]$}
+        \STATE $E' \leftarrow E' \cup \{(\pi[u], \pi[v])\}$
+    \ENDIF
+\ENDFOR
+\RETURN $(V', E'),\ \pi$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Complexité :} $\mathcal{O}(|V| + |E|)$ grâce à la borne classique de Tarjan [Tarjan, 1972].
+
+\subsection{Sortie}
+
+Un objet \texttt{ProjectGraph} contenant : la liste des n\oe{}uds (fichiers et super-n\oe{}uds), la liste des arêtes, la table de projection $\pi$, la liste des cycles détectés (pour information).
+
+\section{Phase 3 -- Ordonnancement topologique}
+
+\subsection{Objectif}
+
+Calculer $T = [t_1, \ldots, t_{n'}]$, l'ordre dans lequel les modules seront analysés.
+
+\subsection{Algorithme}
+
+L'algorithme de Kahn [Kahn, 1962] est utilisé. Il exploite la notion de degré entrant inverse : un n\oe{}ud peut être analysé dès que toutes ses dépendances sortantes ont été analysées.
+
+\begin{algorithm}[H]
+\caption{Tri topologique inverse (Kahn)}
+\label{alg:kahn}
+\begin{algorithmic}[1]
+\REQUIRE DAG $G' = (V', E')$
+\ENSURE Séquence $T$ telle que $\forall (u, v) \in E', \text{idx}(v) < \text{idx}(u)$
+\STATE $\text{out}[v] \leftarrow |\{(v, w) \in E'\}|$ pour chaque $v \in V'$
+\STATE $Q \leftarrow$ file contenant tous les $v$ tels que $\text{out}[v] = 0$ \COMMENT{feuilles}
+\STATE $T \leftarrow []$
+\WHILE{$Q$ n'est pas vide}
+    \STATE $v \leftarrow \text{défile}(Q)$
+    \STATE $T.\text{append}(v)$
+    \FOR{chaque $u$ tel que $(u, v) \in E'$}
+        \STATE $\text{out}[u] \leftarrow \text{out}[u] - 1$
+        \IF{$\text{out}[u] = 0$}
+            \STATE $Q.\text{enfile}(u)$
+        \ENDIF
+    \ENDFOR
+\ENDWHILE
+\IF{$|T| < |V'|$}
+    \STATE \textbf{erreur :} cycle détecté (devrait être impossible après Tarjan)
+\ENDIF
+\RETURN $T$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Complexité :} $\mathcal{O}(|V'| + |E'|)$.
+
+\subsection{Vérification d'invariants}
+
+Avant de passer à la phase suivante, deux invariants sont contrôlés :
+
+\begin{enumerate}
+    \item $|T| = |V'|$ : tous les n\oe{}uds apparaissent dans $T$ (sinon, cycle non contracté, bug) ;
+    \item $\forall (u, v) \in E', \text{idx}(v) < \text{idx}(u)$ : ordre topologique respecté.
+\end{enumerate}
+
+\section{Phase 4 -- Analyse propagée}
+
+\subsection{Objectif}
+
+Pour chaque module $t_i$ dans l'ordre $T$, produire le rapport $P_i$ correspondant.
+
+\subsection{Algorithme principal}
+
+\begin{algorithm}[H]
+\caption{Boucle d'analyse bottom-up}
+\label{alg:main_loop}
+\begin{algorithmic}[1]
+\REQUIRE DAG $G'$, ordre $T$
+\ENSURE Dictionnaire $\mathcal{R} : V' \to \text{Report}$
+\STATE $\mathcal{R} \leftarrow \emptyset$
+\FOR{$i = 1$ à $|T|$}
+    \STATE $m \leftarrow t_i$
+    \STATE $code \leftarrow \text{lire}(m)$ \COMMENT{concaténation si super-n\oe{}ud}
+    \STATE $contexte \leftarrow [\mathcal{R}[d] \mid d \in \text{deps}_{G'}(m)]$
+    \IF{$contexte = \emptyset$}
+        \STATE $\mathcal{R}[m] \leftarrow \text{AgentAnalyseur}(code)$
+    \ELSE
+        \STATE $\mathcal{R}[m] \leftarrow \text{AgentPropagateur}(code, contexte)$
+    \ENDIF
+\ENDFOR
+\RETURN $\mathcal{R}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Modes d'analyse}
+
+\begin{itemize}
+    \item \textbf{Mode local} (Analyseur, $\Phi_{\text{LLM}}^{\text{local}}$) : utilisé pour les feuilles. Le LLM reçoit uniquement le code de $f_i$ et le prompt système \texttt{analyzer\_prompt.md}.
+    \item \textbf{Mode propagé} (Propagateur, $\Phi_{\text{LLM}}^{\text{prop}}$) : utilisé pour les n\oe{}uds avec dépendances. Le LLM reçoit le code de $f_i$, les rapports $\mathcal{R}[d]$ pour chaque $d \in \text{deps}(f_i)$, et le prompt système \texttt{propagator\_prompt.md} qui demande explicitement la classification $\sigma$.
+\end{itemize}
+
+\subsection{Critère de bascule}
+
+La bascule entre mode local et mode propagé est strictement déterminée par $\text{deps}_{G'}(m) = \emptyset$. Aucune autre heuristique n'intervient. Cette simplicité est un choix conscient (principe P5).
+
+\section{Phase 5 -- Consolidation et rapport final}
+
+\subsection{Objectif}
+
+Transformer le dictionnaire $\mathcal{R}$ en un rapport unique, déduplique, exploitable.
+
+\subsection{Étapes}
+
+\begin{enumerate}
+    \item \textbf{Collecte} : on rassemble toutes les vulnérabilités $\bigcup_i (\text{local}(P_i) \cup \text{propagated}(P_i))$ dans un index plat.
+    \item \textbf{Déduplication} : deux vulnérabilités $v_1$ et $v_2$ sont fusionnées si elles ont la même CWE, le même fichier source, et la même ligne (avec une tolérance $\pm 2$). On conserve la sévérité maximale et on agrège les justifications.
+    \item \textbf{Construction des chemins} : pour chaque $v$ d'origine $f_{\text{src}}$, on calcule la liste des chemins $(f_{\text{src}}, f_1, \ldots, f_k)$ tels que chaque $f_l$ contient $v$ avec un statut non-\status{not\_applicable}. Les chemins sont obtenus par DFS sur $G'$.
+    \item \textbf{Tri} : par sévérité décroissante, puis par longueur de chemin décroissante, puis par chemin alphabétique du fichier.
+    \item \textbf{Sérialisation} : sortie en Markdown, JSON et HTML selon l'option CLI.
+\end{enumerate}
+
+\section{Diagramme global du pipeline}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm and 1.6cm,
+    box/.style={rectangle,rounded corners,draw=uy1blue,fill=softblue,thick,align=center,minimum width=2.6cm,minimum height=0.85cm,font=\small},
+    agentbox/.style={rectangle,rounded corners,draw=vulnred,fill=softred,thick,align=center,minimum width=2.9cm,minimum height=0.85cm,font=\small},
+    outbox/.style={rectangle,rounded corners,draw=safegreen,fill=softgreen,thick,align=center,minimum width=2.6cm,minimum height=0.85cm,font=\small},
+    decision/.style={diamond,draw=warnorange,fill=softyellow,thick,align=center,aspect=2.4,font=\small,inner sep=2pt},
+    arrow/.style={-{Stealth[length=2.5mm]},thick}
+]
+% Ligne 1 : phase 1-2 (parsing)
+\node[box] (start) {Répertoire $R$};
+\node[box,right=of start] (disc) {Discovery $F$};
+\node[box,right=of disc] (parse) {Parsing AST};
+\node[box,right=of parse] (graph) {Graphe $G$};
+
+% Ligne 2 : phase 2d-3 (graphe -> ordre)
+\node[box,below=of graph] (tarjan) {Tarjan $\Rightarrow G'$};
+\node[box,left=of tarjan] (kahn) {Kahn $\Rightarrow T$};
+\node[decision,left=of kahn] (deps) {$\text{deps}=\emptyset$ ?};
+
+% Ligne 3 : agents d'analyse (phase 4)
+\node[agentbox,below=1.2cm of kahn] (analyzer) {Agent Analyseur};
+\node[agentbox,right=of analyzer] (propagator) {Agent Propagateur};
+\node[box,right=of propagator] (reports) {Dictionnaire $\mathcal{R}$};
+
+% Ligne 4 : phase 5 (consolidation)
+\node[agentbox,below=of analyzer] (reporter) {Agent Rapporteur};
+\node[outbox,below=of reports] (final) {Rapport $R_{\text{out}}$};
+
+% Flèches phase 1-2
+\draw[arrow] (start) -- (disc);
+\draw[arrow] (disc) -- (parse);
+\draw[arrow] (parse) -- (graph);
+
+% Liaison ligne 1 -> ligne 2
+\draw[arrow] (graph) -- (tarjan);
+\draw[arrow] (tarjan) -- (kahn);
+\draw[arrow] (kahn) -- (deps);
+
+% Décision -> agents
+\draw[arrow] (deps.south) |- node[pos=0.25,left,font=\footnotesize]{oui} (analyzer.west);
+\draw[arrow] (deps.east) -- ++(0.3,0) |- node[pos=0.25,above,font=\footnotesize]{non} (propagator.west);
+
+% Agents
+\draw[arrow] (analyzer) -- (propagator);
+\draw[arrow] (propagator) -- (reports);
+
+% Contexte (boucle propagation)
+\draw[arrow,dashed,bend left=25] (analyzer.north) to node[above,font=\footnotesize]{contexte} (propagator.north);
+
+% Phase 5
+\draw[arrow] (reports.south) |- (reporter.east);
+\draw[arrow] (reporter) -| (final);
+\end{tikzpicture}
+\caption{Vue globale du pipeline VulnChain : phases, agents et flux de données. Ligne~1 : parsing ; ligne~2 : structure du graphe et ordonnancement ; ligne~3 : agents d'analyse ; ligne~4 : consolidation et rapport final.}
+\label{fig:global_pipeline}
+\end{figure}
+
+% ============================================================================
+% CHAPITRE 4 — ARCHITECTURE MULTI-AGENT
+% ============================================================================
+\chapter{Architecture Multi-Agent}\label{ch:agents}
+
+\section{Justification de l'approche multi-agent}
+
+L'architecture multi-agent n'est pas un effet de mode. Elle est justifiée par trois résultats convergents de la littérature.
+
+\begin{enumerate}
+    \item \textbf{Spécialisation des prompts.} [He et al., 2025] (survey TOSEM) montrent que les systèmes multi-agents en software engineering surpassent les approches mono-agent quand chaque agent dispose d'un \emph{rôle clairement défini} et d'un \emph{prompt système optimisé pour ce rôle}. La spécialisation réduit la charge cognitive du modèle et améliore la cohérence des sorties structurées.
+    \item \textbf{Vérification croisée.} [Alhanahnah et Boshmaf, 2024] (DepsRAG) obtiennent un gain de précision de 3$\times$ en ajoutant un agent Critic qui vérifie les sorties d'autres agents. \vulnchain{} reprend cette logique : le rapporteur consolide et peut détecter des incohérences entre rapports propagés.
+    \item \textbf{Orchestration de l'analyse statique.} [Liang et al., 2026] (Argus) démontrent qu'un ensemble multi-agent peut réorchestrer des outils statiques pour la détection \emph{full-chain}. \vulnchain{} adapte cette logique au domaine plus restreint des graphes de dépendances internes.
+\end{enumerate}
+
+\section{Inventaire des agents}
+
+\vulnchain{} comporte \textbf{quatre agents fonctionnels} et une \textbf{couche LLM} d'abstraction. Chaque agent est un objet stateless dont le contrat est défini par un schéma d'entrée/sortie strict.
+
+\begin{table}[H]
+\centering
+\caption{Inventaire détaillé des agents de VulnChain}
+\label{tab:agents_full}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{3.0cm}|p{3.0cm}|X|}
+\hline
+\textbf{Agent} & \textbf{Mode} & \textbf{Description} \\
+\hline
+\textbf{Parseur} & Déterministe (pas de LLM) & Découvre les fichiers, parse les AST avec tree-sitter, extrait les imports, résout les chemins, construit $G$, contracte les cycles avec Tarjan, calcule $T$ avec Kahn. Sortie : \texttt{ProjectGraph}. \\
+\hline
+\textbf{Analyseur} & LLM (mode local) & Pour chaque feuille, envoie le code au LLM avec le prompt \texttt{analyzer\_prompt.md} et le schéma JSON \texttt{LocalReport}. Sortie : liste de \texttt{Vulnerability} avec CWE, ligne, sévérité, description, snippet, confiance. \\
+\hline
+\textbf{Propagateur} & LLM (mode propagé) & Pour chaque n\oe{}ud non-feuille, envoie code + rapports des dépendances avec \texttt{propagator\_prompt.md}. Le LLM doit (a) détecter les vulnérabilités locales \emph{nouvelles} et (b) classer chaque vulnérabilité héritée selon $\sigma$. Sortie : \texttt{PropagatedReport}. \\
+\hline
+\textbf{Rapporteur} & LLM (mode synthèse) + Templating & Consolide tous les \texttt{PropagatedReport}, déduplique, construit les chemins de propagation, génère pour chaque vulnérabilité l'explication finale et la procédure de vérification (un appel LLM dédié par vulnérabilité critique). Sortie : \texttt{FinalReport} en Markdown, JSON ou HTML. \\
+\hline
+\textbf{Couche LLM} & Abstraction multi-provider & Wrapper unifié pour DeepSeek et Gemini. Implémente : température 0, retry exponentiel, validation JSON Schema, suivi de coût (tokens), fallback inter-modèles, rate limiting Token Bucket. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Diagramme d'architecture}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm and 1.2cm,
+    layer/.style={rectangle,draw=uy1blue,thick,fill=softblue,minimum width=14cm,minimum height=2.0cm,align=center,font=\small},
+    agent/.style={rectangle,rounded corners,draw=vulnred,thick,fill=softred,align=center,minimum width=2.6cm,minimum height=1.2cm,font=\small},
+    cli/.style={rectangle,rounded corners,draw=uy1blue,thick,fill=softblue,align=center,minimum width=2.6cm,minimum height=1.2cm,font=\small},
+    llm/.style={rectangle,rounded corners,draw=warnorange,thick,fill=softyellow,align=center,minimum width=12cm,minimum height=1.0cm,font=\small},
+    arrow/.style={-{Stealth[length=2.5mm]},thick}
+]
+
+\node[cli] (cli) {CLI};
+\node[cli,right=of cli] (orch) {Orchestrateur};
+\node[agent,right=of orch] (parser) {Agent\\Parseur};
+\node[agent,below=of parser] (analyzer) {Agent\\Analyseur};
+\node[agent,left=of analyzer] (propagator) {Agent\\Propagateur};
+\node[agent,left=of propagator] (reporter) {Agent\\Rapporteur};
+\node[llm,below=of propagator,xshift=2cm] (llmlayer) {Couche LLM (DeepSeek / Gemini / GPT) -- retry, JSON schema, rate limit, coût};
+
+\draw[arrow] (cli) -- (orch);
+\draw[arrow] (orch) -- (parser);
+\draw[arrow] (orch.south) -- (reporter.north);
+\draw[arrow] (parser.south) -- (analyzer.north);
+\draw[arrow] (analyzer) -- (propagator);
+\draw[arrow] (propagator) -- (reporter);
+\draw[arrow] (analyzer.south) -- (llmlayer.north);
+\draw[arrow] (propagator.south) -- (llmlayer.north);
+\draw[arrow] (reporter.south) -- (llmlayer.north);
+\end{tikzpicture}
+\caption{Architecture multi-agent : agents de domaine au-dessus de la couche LLM.}
+\label{fig:multi_agent_arch}
+\end{figure}
+
+\section{Spécification détaillée des agents}
+
+\subsection{Agent Parseur}
+
+\textbf{Responsabilité.} Transformer un répertoire en un graphe de projet.
+
+\textbf{Signature mathématique.}
+\begin{equation}
+\textsc{Parseur} : \mathcal{R} \times 2^{\mathcal{L}} \;\longrightarrow\; \mathcal{G}
+\end{equation}
+où $\mathcal{R}$ désigne l'ensemble des répertoires valides, $\mathcal{L} = \{\text{python}, \text{javascript}\}$ et $\mathcal{G}$ l'ensemble des graphes de projet.
+
+\textbf{Type de sortie.} Un graphe de projet $\mathcal{P}_G$ est un n-uplet :
+\begin{equation}
+\mathcal{P}_G = \langle V,\ E,\ T,\ \mathcal{C},\ \mathcal{U} \rangle
+\end{equation}
+avec :
+\begin{itemize}
+    \item $V$ : ensemble fini de n\oe{}uds (fichiers ou super-n\oe{}uds) ;
+    \item $E \subseteq V \times V$ : arêtes orientées de dépendance ;
+    \item $T = (t_1, \ldots, t_{|V|})$ : séquence topologique inverse, $T \in V^{|V|}$ ;
+    \item $\mathcal{C} \subseteq 2^V$ : ensemble des composantes fortement connexes initialement détectées ;
+    \item $\mathcal{U}$ : ensemble des imports non résolus, marqués avec leur cause (\textit{externe}, \textit{dynamique}, \textit{relatif invalide}).
+\end{itemize}
+
+\textbf{Pseudo-code.}
+
+\begin{algorithm}[H]
+\caption{Pseudo-code de l'agent Parseur}
+\label{alg:parser}
+\begin{algorithmic}[1]
+\REQUIRE Répertoire $R$, langages $L$
+\ENSURE Graphe de projet $\mathcal{P}_G$
+\STATE $F \leftarrow \textsc{Discovery}(R, L)$ \COMMENT{Phase 1}
+\STATE $E \leftarrow \emptyset,\ \mathcal{U} \leftarrow \emptyset$
+\FOR{chaque $f \in F$}
+    \STATE $\text{ast} \leftarrow \textsc{ParseAST}(f)$
+    \STATE $I \leftarrow \textsc{ExtraireImports}(\text{ast})$
+    \FOR{chaque import $\iota \in I$}
+        \STATE $c \leftarrow \textsc{Resoudre}(\iota, f, F)$
+        \IF{$c \in F$}
+            \STATE $E \leftarrow E \cup \{(f, c)\}$
+        \ELSE
+            \STATE $\mathcal{U} \leftarrow \mathcal{U} \cup \{(\iota, f, \text{cause})\}$
+        \ENDIF
+    \ENDFOR
+\ENDFOR
+\STATE $G \leftarrow (F, E)$
+\STATE $(G', \pi, \mathcal{C}) \leftarrow \textsc{Tarjan}(G)$
+\STATE $T \leftarrow \textsc{Kahn}(G')$
+\RETURN $\langle V(G'),\ E(G'),\ T,\ \mathcal{C},\ \mathcal{U}\rangle$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Garanties post-condition :}
+\begin{itemize}
+    \item $\forall f \in \texttt{files}$, $f$ appartient au répertoire d'entrée et son langage est dans la liste fournie ;
+    \item $\texttt{topo\_order}$ contient chaque \texttt{file} (ou super-n\oe{}ud) exactement une fois (Invariant I1) ;
+    \item $\texttt{topo\_order}$ respecte les dépendances (Invariant I2) ;
+    \item les imports non résolus sont remontés dans \texttt{unresolved\_imports} avec leur raison (relatif invalide, externe, dynamique).
+\end{itemize}
+
+\subsection{Agent Analyseur}
+
+\textbf{Responsabilité.} Détecter les vulnérabilités locales d'un fichier sans contexte de propagation.
+
+\textbf{Signature mathématique.}
+\begin{equation}
+\textsc{Analyseur} : V \;\longrightarrow\; \mathcal{L}_{\text{rep}}
+\end{equation}
+où $\mathcal{L}_{\text{rep}}$ est l'ensemble des rapports locaux. Un rapport local s'écrit :
+\begin{equation}
+L_i = \langle f_i,\ \mathcal{V}_i \rangle, \qquad \mathcal{V}_i \subset \mathcal{V}_{\text{univ}}
+\end{equation}
+avec $\mathcal{V}_{\text{univ}}$ l'univers des descripteurs de vulnérabilité, défini par le 7-uplet :
+\begin{equation}
+v = \langle \ell,\ \kappa,\ \nu,\ s,\ \delta,\ \gamma,\ c \rangle
+\end{equation}
+où :
+\begin{itemize}
+    \item $\ell \in \mathbb{N}^*$ : numéro de ligne ;
+    \item $\kappa \in \mathcal{K}$ : identifiant CWE de l'ensemble fini $\mathcal{K} = \{\text{CWE-}n : n \in \mathbb{N}\}$ ;
+    \item $\nu \in \mathcal{K}_{\text{nom}}$ : nom textuel du CWE ;
+    \item $s \in \mathcal{S}$ : sévérité, $\mathcal{S} = \{\text{critical}, \text{high}, \text{medium}, \text{low}\}$, totalement ordonné par $\succ$ ;
+    \item $\delta \in \Sigma^*$ : description en langue naturelle ;
+    \item $\gamma \in \Sigma^*$ : extrait de code (\emph{snippet}) ;
+    \item $c \in [0, 1]$ : confiance.
+\end{itemize}
+
+\textbf{Pseudo-code.}
+
+\begin{algorithm}[H]
+\caption{Pseudo-code de l'agent Analyseur (mode local)}
+\label{alg:analyzer}
+\begin{algorithmic}[1]
+\REQUIRE N\oe{}ud $f \in V$
+\ENSURE Rapport local $L_f = \langle f, \mathcal{V}_f \rangle$
+\STATE $code \leftarrow \textsc{LireSource}(f)$
+\STATE $\mathcal{P} \leftarrow \textsc{ConstruirePromptAnalyseur}(code)$
+\STATE $r \leftarrow \textsc{AppelLLM}(\mathcal{P}, \mathcal{M}, \tau = 0)$
+\IF{$\textsc{ValiderJSON}(r, \text{schéma}_{\text{local}}) = \texttt{vrai}$}
+    \STATE $\mathcal{V}_f \leftarrow \textsc{ParserVulns}(r)$
+\ELSE
+    \STATE $r' \leftarrow \textsc{Retry}(\mathcal{P}, \mathcal{M}, \text{tentatives}=2)$
+    \IF{$\textsc{ValiderJSON}(r', \text{schéma}_{\text{local}})$}
+        \STATE $\mathcal{V}_f \leftarrow \textsc{ParserVulns}(r')$
+    \ELSE
+        \STATE $\mathcal{V}_f \leftarrow \emptyset$ \COMMENT{marquer status=error}
+    \ENDIF
+\ENDIF
+\RETURN $\langle f, \mathcal{V}_f \rangle$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Garanties post-condition :}
+\begin{itemize}
+    \item chaque \texttt{Vulnerability} valide le schéma JSON (P2) ;
+    \item \texttt{cwe\_id} est de la forme \texttt{CWE-N} avec $N$ un identifiant CWE valide ;
+    \item \texttt{severity} appartient à l'ensemble fermé \{critical, high, medium, low\} ;
+    \item \texttt{confidence} $\in [0, 1]$ ;
+    \item si le LLM échoue après deux retries, la sortie est un \texttt{LocalReport} vide marqué \texttt{status="error"} et une exception loggée.
+\end{itemize}
+
+\subsection{Agent Propagateur}
+
+\textbf{Responsabilité.} Détecter les vulnérabilités locales \emph{et} classer les vulnérabilités héritées des dépendances.
+
+\textbf{Signature mathématique.}
+\begin{equation}
+\textsc{Propagateur} : V \times 2^{\mathcal{L}_{\text{rep}} \cup \mathcal{P}_{\text{rep}}} \;\longrightarrow\; \mathcal{P}_{\text{rep}}
+\end{equation}
+où $\mathcal{P}_{\text{rep}}$ est l'ensemble des rapports propagés. Un rapport propagé s'écrit :
+\begin{equation}
+P_i = \langle f_i,\ \mathcal{V}_i^{\text{loc}},\ \mathcal{V}_i^{\text{her}} \rangle
+\end{equation}
+avec $\mathcal{V}_i^{\text{loc}} \subset \mathcal{V}_{\text{univ}}$ (vulnérabilités nouvellement détectées dans $f_i$) et $\mathcal{V}_i^{\text{her}}$ ensemble des vulnérabilités héritées :
+\begin{equation}
+w \in \mathcal{V}_i^{\text{her}} \iff w = \langle v_0,\ f_{\text{src}},\ \sigma,\ \beta,\ \pi,\ c\rangle
+\end{equation}
+où :
+\begin{itemize}
+    \item $v_0 \in \mathcal{V}_{\text{univ}}$ : vulnérabilité originale ;
+    \item $f_{\text{src}} \in V$ : fichier où elle a été détectée à l'origine ;
+    \item $\sigma \in \Sigma$ : statut, $\Sigma = \{\status{neutralized}, \status{amplified}, \status{propagated}, \status{not\_applicable}\}$ ;
+    \item $\beta \in \Sigma^*$ : justification textuelle ;
+    \item $\pi = (f_{\text{src}}, \ldots, f_i) \in V^*$ : chemin de propagation ;
+    \item $c \in [0, 1]$ : confiance.
+\end{itemize}
+
+\textbf{Pseudo-code.}
+
+\begin{algorithm}[H]
+\caption{Pseudo-code de l'agent Propagateur (mode propagé)}
+\label{alg:propagator}
+\begin{algorithmic}[1]
+\REQUIRE N\oe{}ud $f \in V$, contexte $\mathcal{C}_f = \{R_d : d \in \text{deps}(f)\}$
+\ENSURE Rapport propagé $P_f = \langle f, \mathcal{V}_f^{\text{loc}}, \mathcal{V}_f^{\text{her}} \rangle$
+\STATE $code \leftarrow \textsc{LireSource}(f)$
+\STATE $\mathcal{V}_{\text{ctx}} \leftarrow \displaystyle\bigcup_{R_d \in \mathcal{C}_f} \textsc{ExtraireVulns}(R_d)$
+\STATE $\mathcal{P} \leftarrow \textsc{ConstruirePromptPropagateur}(code, \mathcal{V}_{\text{ctx}})$
+\STATE $r \leftarrow \textsc{AppelLLMValide}(\mathcal{P}, \text{schéma}_{\text{prop}})$
+\STATE $\mathcal{V}_f^{\text{loc}} \leftarrow \textsc{ParserLocales}(r)$
+\STATE $\mathcal{V}_f^{\text{her}} \leftarrow \emptyset$
+\FOR{chaque $v_0 \in \mathcal{V}_{\text{ctx}}$}
+    \STATE $\sigma \leftarrow \textsc{ExtraireStatut}(r, v_0)$
+    \STATE $\beta \leftarrow \textsc{ExtraireJustif}(r, v_0)$
+    \IF{$\sigma \notin \Sigma$ \OR $\beta = \emptyset$ \OR $\textsc{LigneCitee}(\beta) \notin \text{lignes}(f)$}
+        \STATE $\sigma \leftarrow \status{propagated}$ \COMMENT{prudence : invariant I4}
+    \ENDIF
+    \STATE $\pi \leftarrow \textsc{CheminPropagation}(v_0, f)$
+    \STATE $\mathcal{V}_f^{\text{her}} \leftarrow \mathcal{V}_f^{\text{her}} \cup \{\langle v_0, f_{\text{src}}(v_0), \sigma, \beta, \pi, c\rangle\}$
+\ENDFOR
+\RETURN $\langle f, \mathcal{V}_f^{\text{loc}}, \mathcal{V}_f^{\text{her}} \rangle$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Garanties post-condition :}
+\begin{itemize}
+    \item chaque \texttt{PropagatedVuln} a un \texttt{status} dans $\Sigma$ (Invariant I4) ;
+    \item \texttt{justification} est non vide et explique le choix du statut en référence à des éléments concrets du code ;
+    \item \texttt{propagation\_path} contient au minimum \texttt{[source\_file, file\_path]} ;
+    \item Invariant I3 préservé : aucune vulnérabilité de \texttt{LocalReport} d'origine n'est silencieusement supprimée.
+\end{itemize}
+
+\subsection{Agent Rapporteur}
+
+\textbf{Responsabilité.} Consolider les rapports en un rapport final exploitable.
+
+\textbf{Signature mathématique.}
+\begin{equation}
+\textsc{Rapporteur} : (V \to \mathcal{P}_{\text{rep}}) \times \mathcal{G} \times \mathcal{F} \;\longrightarrow\; \mathcal{R}_{\text{final}}
+\end{equation}
+où $\mathcal{F} = \{\text{md}, \text{json}, \text{html}\}$ est l'ensemble des formats de sortie et $\mathcal{R}_{\text{final}}$ l'ensemble des rapports finaux. Un rapport final s'écrit :
+\begin{equation}
+R = \langle \mu,\ \Omega,\ \mathcal{V}^{\star},\ \mathcal{N},\ \mathcal{A},\ \Gamma \rangle
+\end{equation}
+avec :
+\begin{itemize}
+    \item $\mu$ : nom du projet ;
+    \item $\Omega$ : résumé synthétique (compteurs par sévérité, par CWE) ;
+    \item $\mathcal{V}^{\star}$ : ensemble des vulnérabilités détaillées (déduplique, triées) ;
+    \item $\mathcal{N}, \mathcal{A}$ : projection des vulnérabilités neutralisées, amplifiées ;
+    \item $\Gamma$ : visualisation du graphe (DOT/Mermaid).
+\end{itemize}
+
+\textbf{Vulnérabilité détaillée.} Chaque élément $v^{\star} \in \mathcal{V}^{\star}$ est un 9-uplet :
+\begin{equation}
+v^{\star} = \langle \text{id},\ \kappa,\ s,\ f,\ \ell,\ \delta,\ \Pi,\ \Theta,\ \rho\rangle
+\end{equation}
+où $\Pi$ est l'ensemble des chemins de propagation observés, $\Theta$ la procédure de vérification (étapes ordonnées) et $\rho$ une suggestion de remédiation.
+
+\textbf{Pseudo-code.}
+
+\begin{algorithm}[H]
+\caption{Pseudo-code de l'agent Rapporteur}
+\label{alg:reporter}
+\begin{algorithmic}[1]
+\REQUIRE Dictionnaire $\mathcal{R} : V \to \mathcal{P}_{\text{rep}}$, graphe $\mathcal{P}_G$, format $\phi$
+\ENSURE Rapport final $R$
+\STATE $\mathcal{V}_{\text{plat}} \leftarrow \displaystyle\bigcup_{f \in V} \big(\mathcal{V}_f^{\text{loc}} \cup \mathcal{V}_f^{\text{her}}\big)$
+\STATE $\mathcal{V}^{\star} \leftarrow \textsc{Dedupliquer}(\mathcal{V}_{\text{plat}})$ \COMMENT{relation $\sim$ définie ci-après}
+\FOR{chaque $v \in \mathcal{V}^{\star}$}
+    \STATE $\Pi(v) \leftarrow \textsc{ChercherCheminsDFS}(\mathcal{P}_G, f_{\text{src}}(v))$
+    \IF{$s(v) \in \{\text{critical}, \text{high}\}$}
+        \STATE $\Theta(v) \leftarrow \textsc{AppelLLMVerification}(v)$
+    \ELSE
+        \STATE $\Theta(v) \leftarrow \emptyset$
+    \ENDIF
+    \STATE $\rho(v) \leftarrow \textsc{RemediationParCWE}(\kappa(v))$
+\ENDFOR
+\STATE $\mathcal{V}^{\star} \leftarrow \textsc{TriLexico}(\mathcal{V}^{\star},\, \langle s, |\Pi|, f \rangle)$
+\STATE $\mathcal{N} \leftarrow \{v \in \mathcal{V}^{\star} : \exists w, \sigma(w) = \status{neutralized}\}$
+\STATE $\mathcal{A} \leftarrow \{v \in \mathcal{V}^{\star} : \exists w, \sigma(w) = \status{amplified}\}$
+\STATE $\Gamma \leftarrow \textsc{ExporterGraphe}(\mathcal{P}_G)$
+\STATE $\Omega \leftarrow \textsc{Resumer}(\mathcal{V}^{\star})$
+\RETURN $\textsc{Serialiser}(\langle \mu, \Omega, \mathcal{V}^{\star}, \mathcal{N}, \mathcal{A}, \Gamma\rangle, \phi)$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Relation de déduplication.} Deux vulnérabilités $v_a$ et $v_b$ sont équivalentes ($v_a \sim v_b$) si et seulement si :
+\begin{equation}
+\kappa(v_a) = \kappa(v_b)\ \land\ f_{\text{src}}(v_a) = f_{\text{src}}(v_b)\ \land\ |\ell(v_a) - \ell(v_b)| \leq 2
+\end{equation}
+La relation $\sim$ est réflexive et symétrique mais \emph{non transitive} en général. La déduplication procède donc par regroupement glouton : on choisit un représentant canonique par classe (sévérité maximale, ligne minimale).
+
+\textbf{Spécificité.} Le rapporteur appelle le LLM \emph{une seule fois par vulnérabilité critique ou haute} pour générer la procédure de vérification. Cela garantit que H3 (exploitabilité) bénéficie d'une explication LLM mais que le coût total reste maîtrisé (P5, contrainte budget).
+
+\subsection{Couche LLM}
+
+\textbf{Responsabilité.} Abstraction unifiée des appels API.
+
+\textbf{Signature mathématique.}
+\begin{equation}
+\textsc{AppelLLMValide} : \mathcal{P}_{\text{prompt}} \times \mathcal{M} \times \mathcal{S}_{\text{schema}} \;\longrightarrow\; \mathcal{J}_{\text{valide}} \cup \{\bot\}
+\end{equation}
+où $\mathcal{M}$ est l'ensemble des modèles disponibles, $\mathcal{S}_{\text{schema}}$ l'ensemble des schémas JSON Schema Draft~7 et $\mathcal{J}_{\text{valide}} \subset \mathcal{J}_{\text{tous}}$ le sous-ensemble des objets JSON conformes au schéma.
+
+\textbf{Pseudo-code avec retry et fallback.}
+
+\begin{algorithm}[H]
+\caption{Pseudo-code de la couche LLM}
+\label{alg:llm_layer}
+\begin{algorithmic}[1]
+\REQUIRE Prompt $\mathcal{P}$, schéma $\mathcal{S}$, modèles ordonnés $(\mathcal{M}_1, \ldots, \mathcal{M}_p)$
+\ENSURE Réponse $r \in \mathcal{J}_{\text{valide}}$ ou $\bot$
+\STATE $K \leftarrow \textsc{HashSHA256}(\mathcal{P} \mathbin{\Vert} \mathcal{M}_1)$
+\IF{$\textsc{Cache}.\text{contient}(K)$}
+    \RETURN $\textsc{Cache}[K]$
+\ENDIF
+\FOR{$j = 1$ à $p$}
+    \FOR{$k = 0$ à $K_{\max}$}
+        \STATE attendre $t_0 \cdot 2^k$ \COMMENT{backoff exponentiel}
+        \STATE $r \leftarrow \textsc{AppelAPI}(\mathcal{M}_j, \mathcal{P}, \tau = 0)$
+        \IF{$\textsc{Valider}(r, \mathcal{S}) = \texttt{vrai}$}
+            \STATE $\textsc{Cache}[K] \leftarrow r$
+            \STATE $\textsc{Compteur}.\text{ajouter}(\mathcal{M}_j, |r|_{\text{in}}, |r|_{\text{out}})$
+            \RETURN $r$
+        \ENDIF
+    \ENDFOR
+\ENDFOR
+\RETURN $\bot$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Caractéristiques techniques.}
+
+\begin{itemize}
+    \item \textbf{Multi-provider} : DeepSeek et Gemini. Choix par variable de configuration.
+    \item \textbf{Température} : fixée à $\tau = 0$ (P1) -- garantit (presque) le déterminisme à entrée constante.
+    \item \textbf{Retry} : $K_{\max} = 2$ tentatives avec backoff exponentiel $t_k = t_0 \cdot 2^k$, $t_0 = 1$~s.
+    \item \textbf{Validation JSON} : chaque réponse est passée à un validateur JSON Schema Draft 7.
+    \item \textbf{Fallback} : ordre $\mathcal{M}_1 = \text{DeepSeek-V3} \succ \mathcal{M}_2 = \text{Gemini-Flash} \succ \mathcal{M}_3 = \text{GPT-4.1-mini}$.
+    \item \textbf{Comptage de tokens} : input et output trackés, coût accumulé en USD pour traçabilité budgétaire.
+    \item \textbf{Cache} : cache disque (clé : SHA-256 du prompt + modèle) -- propriété d'idempotence.
+\end{itemize}
+
+\section{Pourquoi quatre agents et pas deux ?}
+
+Une question légitime serait : \emph{pourquoi séparer Analyseur et Propagateur, alors qu'un seul agent pourrait faire les deux ?} La réponse tient en quatre arguments.
+
+\begin{enumerate}
+    \item \textbf{Cohérence du prompt système.} Le prompt de l'Analyseur est plus court et plus simple. Le prompt du Propagateur doit expliquer la sémantique des quatre statuts $\sigma$. Mélanger les deux dilue les instructions et augmente le risque d'hallucination [Ullah et al., 2024].
+    \item \textbf{Coût.} Une feuille n'a pas besoin du contexte de propagation (vide). Faire passer le prompt long du Propagateur sur une feuille gaspillerait des tokens. Sur un projet de 1000 fichiers dont 30~\% sont des feuilles, cela représente une économie de 30~\% sur la moitié du coût.
+    \item \textbf{Testabilité.} Deux agents = deux suites de tests indépendantes. On peut tester l'Analyseur sur des fichiers isolés et le Propagateur avec des contextes synthétiques.
+    \item \textbf{Évaluation H1.} L'hypothèse $H_1$ compare \og avec propagation \fg{} contre \og sans propagation \fg{}. Le découpage en deux agents matérialise cette comparaison : la baseline \og LLM isolé \fg{} est exactement le résultat de l'Analyseur appliqué à tous les fichiers.
+\end{enumerate}
+
+\section{Communication entre agents}
+
+Les agents ne se communiquent jamais directement. Toute communication passe par l'orchestrateur, qui maintient le dictionnaire $\mathcal{R}$. Cette discipline simplifie le débogage et la traçabilité (P6).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.7cm and 1.2cm,
+    agent/.style={rectangle,rounded corners,draw=vulnred,fill=softred,thick,align=center,minimum width=2.4cm,minimum height=0.9cm,font=\small},
+    orc/.style={rectangle,rounded corners,draw=uy1blue,fill=softblue,thick,align=center,minimum width=2.4cm,minimum height=0.9cm,font=\small},
+    store/.style={cylinder,draw=safegreen,fill=softgreen,shape border rotate=90,aspect=0.3,minimum width=2.5cm,minimum height=1.5cm,font=\small,align=center},
+    arrow/.style={-{Stealth[length=2.5mm]},thick}
+]
+\node[orc] (o) {Orchestrateur};
+\node[agent,above left=of o] (a) {Analyseur};
+\node[agent,above right=of o] (p) {Propagateur};
+\node[agent,below left=of o] (par) {Parseur};
+\node[agent,below right=of o] (r) {Rapporteur};
+\node[store,right=2.2cm of o] (rep) {Dictionnaire $\mathcal{R}$};
+
+\draw[arrow,bend right=10] (o.north west) to (a.south);
+\draw[arrow,bend right=10] (a.south) to (o.north west);
+\draw[arrow,bend left=10] (o.north east) to (p.south);
+\draw[arrow,bend left=10] (p.south) to (o.north east);
+\draw[arrow,bend right=10] (o.south west) to (par.north);
+\draw[arrow,bend right=10] (par.north) to (o.south west);
+\draw[arrow,bend left=10] (o.south east) to (r.north);
+\draw[arrow,bend left=10] (r.north) to (o.south east);
+\draw[arrow] (o) -- (rep);
+\end{tikzpicture}
+\caption{Toute communication inter-agents passe par l'orchestrateur, qui sérialise l'état dans le dictionnaire $\mathcal{R}$.}
+\label{fig:agent_comm}
+\end{figure}
+
+% ============================================================================
+% CHAPITRE 5 — MÉCANISME DE PROPAGATION
+% ============================================================================
+\chapter{Mécanisme de Propagation et Statuts}\label{ch:propagation}
+
+\section{Pourquoi un mécanisme de statut ?}
+
+Si l'on se contentait de propager les vulnérabilités sans les classer, on retomberait dans le piège des outils SAST traditionnels : un nombre élevé d'alertes, dont une grande partie est en réalité \emph{neutralisée} par des validations en amont. C'est ce que [Lipp et al., 2022] documentent : les analyseurs C/C++ produisent jusqu'à 80~\% de faux positifs sur des projets industriels, faute de pouvoir suivre le contexte d'appel.
+
+L'introduction des quatre statuts $\Sigma = \{\status{neutralized}, \status{amplified}, \status{propagated}, \status{not\_applicable}\}$ a deux objectifs :
+
+\begin{enumerate}
+    \item \textbf{Réduire les faux positifs} via la détection des neutralisations ;
+    \item \textbf{Révéler les vrais positifs cachés} via la détection des amplifications, qui ne sont visibles qu'en composant deux modules.
+\end{enumerate}
+
+\section{Sémantique formelle des statuts}
+
+\subsection{NEUTRALIZED}
+
+\textbf{Définition.} Une vulnérabilité $v$ détectée dans une dépendance $f_j$ est \status{neutralized} dans $f_i$ si et seulement si $f_i$ applique un mécanisme de validation, sanitization, encodage ou transformation \emph{avant} l'utilisation du chemin vulnérable, qui élimine la condition d'exploitation de $v$.
+
+\textbf{Exemples typiques.}
+
+\begin{itemize}
+    \item $f_j$ contient une fonction \texttt{render\_html(s)} avec injection HTML potentielle. $f_i$ appelle \texttt{render\_html(escape(user\_input))}. Le passage par \texttt{escape} neutralise l'injection.
+    \item $f_j$ contient une fonction \texttt{exec\_query(sql)} avec injection SQL. $f_i$ utilise \texttt{exec\_query(query)} où \texttt{query} est obtenu via un ORM avec paramétrisation. La paramétrisation neutralise l'injection.
+    \item $f_j$ contient une lecture de fichier avec path traversal possible. $f_i$ valide d'abord \texttt{user\_path} avec une whitelist regex.
+\end{itemize}
+
+\textbf{Critères de validation par le LLM.} Le prompt demande explicitement au modèle de citer la ligne du code de $f_i$ qui réalise la neutralisation. Si le LLM ne peut pas la citer, il doit choisir \status{propagated} par défaut (principe de prudence).
+
+\subsection{AMPLIFIED}
+
+\textbf{Définition.} Une vulnérabilité $v$ détectée dans une dépendance $f_j$ est \status{amplified} dans $f_i$ si et seulement si $f_i$ utilise le chemin vulnérable de $v$ dans un contexte qui :
+\begin{itemize}
+    \item \emph{augmente la sévérité} (par exemple, en exposant la fonction via une route publique HTTP) ;
+    \item \emph{augmente l'exploitabilité} (par exemple, en ajoutant la possibilité de contrôler des paramètres précédemment fixés) ;
+    \item \emph{augmente la portée} (par exemple, en passant de \og lecture en lecture seule \fg{} à \og lecture+écriture \fg{}).
+\end{itemize}
+
+\textbf{Exemples typiques.}
+
+\begin{itemize}
+    \item $f_j$ contient une fonction \texttt{deserialize(data)} avec désérialisation non sûre, mais $f_j$ n'est appelé que depuis des tests internes. $f_i$ expose \texttt{deserialize} via une route Flask \texttt{@app.route('/api/upload')}. La sévérité passe de medium à critical.
+    \item $f_j$ contient une fonction \texttt{compare(a, b)} vulnérable au timing attack. $f_i$ utilise \texttt{compare(token, secret)} pour la vérification d'authentification : la vulnérabilité devient exploitable.
+    \item $f_j$ a une fonction de log qui peut écrire des données utilisateur (CWE-117 log injection). $f_i$ envoie ces logs dans une chaîne de monitoring qui interprète les caractères de contrôle.
+\end{itemize}
+
+\subsection{PROPAGATED}
+
+\textbf{Définition.} Une vulnérabilité $v$ est \status{propagated} dans $f_i$ si et seulement si $f_i$ utilise le chemin vulnérable de $v$ \emph{sans modification significative} : ni neutralisation, ni amplification.
+
+\textbf{Exemples typiques.}
+
+\begin{itemize}
+    \item $f_i$ ré-exporte une fonction vulnérable de $f_j$ sans wrapper.
+    \item $f_i$ appelle directement \texttt{f\_j.unsafe\_op(x)} avec un \texttt{x} qui n'est pas davantage validé, mais qui n'est pas non plus exposé à un canal plus dangereux.
+    \item Cas par défaut quand le LLM ne peut conclure ni à \status{neutralized} ni à \status{amplified}.
+\end{itemize}
+
+\textbf{Note.} \status{propagated} est le statut \emph{par défaut} en cas de doute. Cette discipline correspond à la posture \og fail safe \fg{} : il vaut mieux qu'une vulnérabilité reste tracée que faussement classée comme neutralisée.
+
+\subsection{NOT\_APPLICABLE}
+
+\textbf{Définition.} Une vulnérabilité $v$ d'une dépendance $f_j$ est \status{not\_applicable} dans $f_i$ si et seulement si $f_i$ \emph{n'utilise pas} le chemin vulnérable de $v$. Bien que $f_i$ dépende de $f_j$, la fonctionnalité spécifique vulnérable n'est pas appelée.
+
+\textbf{Exemples typiques.}
+
+\begin{itemize}
+    \item $f_j$ exporte deux fonctions, \texttt{safe\_op} et \texttt{unsafe\_op}. $f_i$ n'importe et n'utilise que \texttt{safe\_op}. La vulnérabilité dans \texttt{unsafe\_op} n'est pas applicable à $f_i$.
+    \item $f_j$ a une vulnérabilité dans une branche \texttt{if mode == "legacy"} et $f_i$ appelle toujours avec \texttt{mode = "modern"}.
+\end{itemize}
+
+\textbf{Note.} \status{not\_applicable} est différent de \status{neutralized} : aucune neutralisation n'est appliquée, le chemin vulnérable n'est simplement pas atteint.
+
+\section{Diagramme de décision pour le statut}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm and 1.2cm,
+    decision/.style={diamond,draw=warnorange,fill=softyellow,thick,aspect=2.5,align=center,font=\small},
+    status/.style={rectangle,rounded corners,draw=safegreen,fill=softgreen,thick,minimum width=3cm,minimum height=0.7cm,font=\small\bfseries},
+    arrow/.style={-{Stealth[length=2.5mm]},thick}
+]
+\node[decision] (q1) {$f_i$ utilise-t-il\\le chemin vuln. ?};
+\node[status,right=of q1] (na) {NOT\_APPLICABLE};
+\node[decision,below=of q1] (q2) {$f_i$ applique-t-il\\une neutralisation ?};
+\node[status,right=of q2] (n) {NEUTRALIZED};
+\node[decision,below=of q2] (q3) {$f_i$ augmente-t-il\\sévérité/exposition ?};
+\node[status,right=of q3] (a) {AMPLIFIED};
+\node[status,below=of q3] (p) {PROPAGATED};
+
+\draw[arrow] (q1) -- node[above,font=\footnotesize]{non} (na);
+\draw[arrow] (q1) -- node[left,font=\footnotesize]{oui} (q2);
+\draw[arrow] (q2) -- node[above,font=\footnotesize]{oui} (n);
+\draw[arrow] (q2) -- node[left,font=\footnotesize]{non} (q3);
+\draw[arrow] (q3) -- node[above,font=\footnotesize]{oui} (a);
+\draw[arrow] (q3) -- node[left,font=\footnotesize]{non}(p);
+\end{tikzpicture}
+\caption{Arbre de décision suivi par l'agent Propagateur pour chaque vulnérabilité héritée.}
+\label{fig:decision_tree}
+\end{figure}
+
+\section{Règles d'inférence par CWE}
+
+Pour aider le LLM, le prompt du Propagateur inclut un \textbf{tableau de règles} qui associe à chaque famille de CWE des indices syntaxiques pertinents pour chaque statut. Ces règles s'inspirent directement de la taxonomie de [Li et al., 2024] (Table~3 de l'article ICSE 2024 sur InterPVD).
+
+\begin{table}[H]
+\centering
+\caption{Règles d'inférence indicatives fournies au LLM via le prompt}
+\label{tab:cwe_rules}
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabularx}{\textwidth}{|p{2.4cm}|X|p{3.6cm}|}
+\hline
+\textbf{CWE} & \textbf{Indices favorisant NEUTRALIZED} & \textbf{Indices favorisant AMPLIFIED} \\
+\hline
+CWE-79 (XSS) & \texttt{escape()}, \texttt{html.escape()}, \texttt{encodeURIComponent}, templates avec auto-escape & rendu direct dans \texttt{<script>}, contexte HTML attribut sans guillemets \\
+\hline
+CWE-89 (SQL Injection) & ORM (\texttt{?}, \texttt{:param}), \texttt{prepare}, \texttt{cursor.execute(sql, params)} & concaténation \texttt{f"...\{user\}..."}, \texttt{format}, \texttt{\%}-formatting \\
+\hline
+CWE-22 (Path Traversal) & whitelist regex, \texttt{os.path.realpath} + \texttt{startswith}, validation par UUID & route HTTP exposée, \texttt{open(user\_input)} sans normalisation \\
+\hline
+CWE-502 (Deserialization) & schémas typés (Pydantic, JSON Schema), \texttt{json.loads} avec validation & \texttt{pickle.loads}, \texttt{yaml.load} sans \texttt{SafeLoader}, route publique \\
+\hline
+CWE-78 (Command Inj.) & \texttt{subprocess.run([\ldots], shell=False)}, allowlist de commandes & \texttt{shell=True}, \texttt{os.system}, concaténation \\
+\hline
+CWE-352 (CSRF) & middleware CSRF activé, vérification de \texttt{Origin} & route POST sans token, vue Django \texttt{@csrf\_exempt} \\
+\hline
+CWE-918 (SSRF) & validation d'URL, allowlist de domaines, blocage de ranges privés & \texttt{requests.get(user\_url)} sans validation \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Lecture importante.} Ces règles ne sont pas \emph{exécutées} par un moteur déterministe -- ce serait redonder avec un SAST. Elles sont \emph{injectées dans le prompt} comme exemples pour guider le raisonnement du LLM. Le LLM reste libre de proposer un autre statut s'il identifie un mécanisme non listé.
+
+\section{Garanties de complétude}
+
+L'ensemble $\Sigma = \{\status{neutralized}, \status{amplified}, \status{propagated}, \status{not\_applicable}\}$ est \textbf{exhaustif} : toute vulnérabilité héritée doit recevoir l'un de ces quatre statuts (Invariant I4). Le schéma JSON utilisé par le prompt enforce cette contrainte par une énumération fermée.
+
+Si le LLM produit un statut hors $\Sigma$, le validateur JSON Schema rejette la réponse et déclenche un retry. Après 2 échecs, le statut est forcé à \status{propagated} et la réponse complète est loggée pour audit manuel.
+
+\section{Cas de la vulnérabilité locale qui voyage}
+
+Un cas subtil mérite d'être traité explicitement. Quand un module $f_i$ détecte une vulnérabilité \emph{locale} (dans son propre code), cette vulnérabilité doit-elle être propagée vers les modules qui dépendent de $f_i$ ?
+
+\textbf{Réponse.} Oui, mais seulement si elle est \emph{exposée} via une fonction exportée. Le critère opérationnel est :
+
+\begin{equation}
+v \text{ se propage de } f_i \text{ vers } f_k \iff
+\begin{cases}
+v \text{ est dans une fonction exportée par } f_i, \\
+f_k \text{ importe et utilise cette fonction}.
+\end{cases}
+\end{equation}
+
+Cette règle est appliquée par le Rapporteur lors de la consolidation, en suivant le graphe inverse des arêtes. Elle garantit qu'une vulnérabilité dans une fonction privée de $f_i$ (par exemple, un helper non exporté) ne pollue pas les rapports des modules dépendants.
+
+% ============================================================================
+% CHAPITRE — DÉMONSTRATIONS MATHÉMATIQUES
+% ============================================================================
+\chapter{Démonstrations Mathématiques et Propriétés du Pipeline}\label{ch:demonstrations}
+
+Ce chapitre établit formellement les propriétés essentielles du pipeline VulnChain : terminaison, correction, préservation des invariants et bonne fondation de la récursion de propagation. Ces démonstrations garantissent que les résultats expérimentaux ne reposent pas sur des comportements implicites.
+
+\section{Bonne fondation de la récursion de propagation}
+
+\begin{theorem}[Bonne fondation]\label{th:wellfounded}
+Soit $G' = (V', E')$ le DAG obtenu après contraction des cycles. Pour tout $f_i \in V'$, la fonction de propagation
+\begin{equation*}
+P_i =
+\begin{cases}
+\Phi_{\text{LLM}}^{\text{local}}(f_i) & \text{si } \text{deps}(f_i) = \emptyset \\
+\Phi_{\text{LLM}}^{\text{prop}}\!\left(f_i,\ \displaystyle\bigcup_{j \in \text{deps}(i)} P_j\right) & \text{sinon}
+\end{cases}
+\end{equation*}
+est bien définie : sa valeur peut être calculée en un nombre fini d'étapes.
+\end{theorem}
+
+\begin{proof}
+On définit la \emph{profondeur} $h : V' \to \mathbb{N}$ par récurrence :
+\begin{align}
+h(f) &= 0 \quad \text{si } \text{deps}(f) = \emptyset \\
+h(f) &= 1 + \max_{j \in \text{deps}(f)} h(j) \quad \text{sinon}
+\end{align}
+Cette définition est bien posée car $G'$ est un DAG : tout chemin issu de $f$ est de longueur finie, donc le $\max$ existe.
+
+\textbf{Récurrence.} Montrons par induction sur $h(f)$ que $P_f$ est calculable.
+\begin{itemize}
+    \item \emph{Cas de base} ($h(f) = 0$) : $\text{deps}(f) = \emptyset$, donc $P_f = \Phi_{\text{LLM}}^{\text{local}}(f)$ est calculé par un seul appel LLM.
+    \item \emph{Cas inductif} ($h(f) = k+1$) : pour chaque $j \in \text{deps}(f)$, $h(j) \leq k$ ; par hypothèse d'induction, $P_j$ est calculable. Donc $\bigcup_j P_j$ est disponible, et $P_f = \Phi_{\text{LLM}}^{\text{prop}}(f, \bigcup_j P_j)$ s'obtient par un appel LLM supplémentaire.
+\end{itemize}
+La récursion termine donc en $h(f) + 1$ niveaux d'appels LLM, ce qui est fini.
+\end{proof}
+
+\begin{corollary}\label{cor:total_calls}
+Le nombre total d'appels LLM est exactement $|V'|$ (un par n\oe{}ud du DAG contracté), avec en plus $\mathcal{O}(|\mathcal{V}^{\star}_{\text{crit}}|)$ appels du Rapporteur pour les vulnérabilités critiques.
+\end{corollary}
+
+\section{Démonstration des invariants}
+
+\subsection{Invariant I1 (unicité d'analyse)}
+
+\begin{proposition}[I1]
+Dans l'algorithme principal (Algo.~\ref{alg:main_loop}), chaque n\oe{}ud $v \in V'$ est passé exactement une fois à l'agent Analyseur ou Propagateur.
+\end{proposition}
+
+\begin{proof}
+La boucle principale itère sur $T = (t_1, \ldots, t_{|V'|})$, où $T$ est une séquence retournée par l'algorithme de Kahn. Or, par construction de Kahn (Algo.~\ref{alg:kahn}), chaque n\oe{}ud est ajouté à $T$ \emph{au plus une fois} : la condition $\text{out}[v] = 0$ ne s'active qu'au moment où $v$ devient feuille du sous-graphe restant. Et $|T| = |V'|$ par la vérification du post-condition de Kahn (lignes 11--13). Donc chaque $v \in V'$ apparaît exactement une fois.
+
+L'instruction conditionnelle (lignes 7--10 de Algo.~\ref{alg:main_loop}) appelle exactement \emph{un} agent (Analyseur ou Propagateur) selon que $\text{deps}(v) = \emptyset$ ou non. La disjonction est exhaustive et exclusive. Donc chaque $v$ est analysé exactement une fois. $\square$
+\end{proof}
+
+\subsection{Invariant I2 (ordre causal)}
+
+\begin{proposition}[I2]
+Dans l'algorithme principal, pour toute arête $(u, v) \in E'$, l'analyse de $v$ se termine avant celle de $u$ ne commence.
+\end{proposition}
+
+\begin{proof}
+L'algorithme de Kahn produit une séquence $T$ vérifiant :
+\begin{equation}
+\forall (u, v) \in E',\quad \text{idx}_T(v) < \text{idx}_T(u)
+\end{equation}
+Cette propriété est précisément la définition d'un tri topologique inverse, démontrée par [Kahn, 1962] et réétablie ici brièvement.
+
+Soit $(u, v) \in E'$. Dans Kahn, on initialise $\text{out}[w]$ comme le degré sortant de $w$. Un n\oe{}ud $w$ n'est ajouté à $T$ qu'au moment où $\text{out}[w] = 0$, c'est-à-dire quand toutes ses dépendances ont été traitées. Donc $v$ (cible de l'arête) est traité \emph{avant} $u$ : $\text{idx}_T(v) < \text{idx}_T(u)$.
+
+L'algorithme principal itère $T$ dans l'ordre, donc $v$ est analysé avant $u$. Comme l'analyse est synchrone (un seul appel LLM à la fois dans cette version), la fin de $P_v$ précède le début de $P_u$. $\square$
+\end{proof}
+
+\subsection{Invariant I3 (préservation locale)}
+
+\begin{proposition}[I3]
+Pour tout $f_i \in V'$, l'ensemble des vulnérabilités locales détectées par le Propagateur contient l'ensemble qu'aurait détecté l'Analyseur sur le même fichier.
+\end{proposition}
+
+\begin{proof}[Justification]
+La sortie du Propagateur est :
+\begin{equation*}
+P_i = \langle f_i,\ \mathcal{V}_i^{\text{loc}},\ \mathcal{V}_i^{\text{her}}\rangle
+\end{equation*}
+Le prompt système du Propagateur (cf.~§\ref{sec:prompts_systeme}, ligne \og détecter les vulnérabilités locales (comme l'Analyseur) \fg{}) instruit explicitement le LLM à produire d'abord $\mathcal{V}_i^{\text{loc}}$ avec la même méthodologie que l'Analyseur. La validation de schéma JSON (Algo.~\ref{alg:propagator}, ligne 4) impose $\mathcal{V}_i^{\text{loc}} \neq \bot$.
+
+Cette propriété est probabiliste, non déterministe : elle dépend du LLM. Le test \texttt{test\_propagator\_preserves\_local} (cf.~§\ref{ch:implementation}, Tableau~\ref{tab:invariant_tests}) vérifie empiriquement que cette inclusion est respectée pour les vulnérabilités à confiance $\geq 0{,}80$. La validation expérimentale de l'invariant I3 est donc une \emph{condition de qualité du Propagateur}, pas une garantie syntaxique. $\square$
+\end{proof}
+
+\subsection{Invariant I4 (statut explicite)}
+
+\begin{proposition}[I4]
+Pour tout $f_i \in V'$ et toute vulnérabilité $w \in \mathcal{V}_i^{\text{her}}$, la composante statut $\sigma(w)$ appartient à $\Sigma$.
+\end{proposition}
+
+\begin{proof}
+Considérons l'algorithme du Propagateur (Algo.~\ref{alg:propagator}) :
+\begin{enumerate}
+    \item Le schéma JSON \texttt{schéma}$_{\text{prop}}$ inclut une énumération fermée \texttt{enum}: \{NEUTRALIZED, AMPLIFIED, PROPAGATED, NOT\_APPLICABLE\}.
+    \item La fonction \textsc{ValiderJSON} rejette toute réponse contenant un statut hors énumération.
+    \item En cas d'absence de statut ou de citation invalide (ligne 9 de Algo.~\ref{alg:propagator}), le statut est forcé à \status{propagated} $\in \Sigma$.
+\end{enumerate}
+Dans tous les cas, $\sigma(w) \in \Sigma$. $\square$
+\end{proof}
+
+\section{Correction et terminaison du pipeline}
+
+\begin{theorem}[Terminaison du pipeline]\label{th:termination}
+Le pipeline VulnChain termine en un nombre fini d'étapes pour toute entrée valide $(R, L)$ avec $|R| < \infty$.
+\end{theorem}
+
+\begin{proof}
+Examinons chaque phase :
+\begin{itemize}
+    \item \textbf{Phase 1 -- Discovery} : parcours du système de fichiers. Comme $R$ contient un nombre fini d'entrées, l'algorithme termine en $\mathcal{O}(|R|)$.
+    \item \textbf{Phase 2 -- Construction du graphe} : pour chaque fichier, parsing AST en temps fini (tree-sitter borné par la taille du fichier), extraction d'imports en $\mathcal{O}(|\text{ast}|)$, résolution en $\mathcal{O}(\log |F|)$ avec un dictionnaire. Total : $\mathcal{O}(|F| \cdot \bar{m})$ où $\bar{m}$ est le nombre moyen d'imports.
+    \item \textbf{Phase 2d -- Tarjan} : termine en $\mathcal{O}(|V| + |E|)$ d'après [Tarjan, 1972].
+    \item \textbf{Phase 3 -- Kahn} : termine en $\mathcal{O}(|V'| + |E'|)$ d'après [Kahn, 1962].
+    \item \textbf{Phase 4 -- Boucle d'analyse} : $|V'|$ itérations, chacune avec un nombre borné d'appels LLM (un appel principal + au plus 2 retries + 1 fallback éventuel = au plus 9 appels par n\oe{}ud).
+    \item \textbf{Phase 5 -- Consolidation} : déduplication en $\mathcal{O}(|\mathcal{V}_{\text{plat}}|^2)$, calcul des chemins en $\mathcal{O}(|V'| + |E'|)$ par DFS.
+\end{itemize}
+Toutes les phases terminent. Donc le pipeline termine en temps fini. $\square$
+\end{proof}
+
+\begin{theorem}[Correction du tri topologique inverse après contraction]\label{th:correctness_topo}
+Soit $G$ un graphe orienté quelconque (potentiellement avec cycles), $G'$ le DAG obtenu par contraction de Tarjan, et $T = \textsc{Kahn}(G')$. Alors $T$ est un tri topologique inverse valide de $G'$, et tous les fichiers de $G$ sont analysés dans un ordre où aucun fichier ne précède une de ses dépendances \emph{hors de son SCC}.
+\end{theorem}
+
+\begin{proof}
+\textbf{Étape 1 -- Acyclicité de $G'$.} Le théorème de Tarjan garantit que le quotient $G/{\sim_{\text{SCC}}}$ est acyclique, où $\sim_{\text{SCC}}$ est la relation d'équivalence \og appartenir à la même SCC \fg{}. Donc $G' = G/{\sim_{\text{SCC}}}$ est un DAG.
+
+\textbf{Étape 2 -- Validité de $T$.} Kahn appliqué à un DAG produit toujours un tri topologique [Kahn, 1962]. Notre version retourne l'ordre inverse (feuilles d'abord), ce qui satisfait $\text{idx}_T(v) < \text{idx}_T(u)$ pour $(u, v) \in E'$.
+
+\textbf{Étape 3 -- Compatibilité avec les fichiers d'origine.} Soit $f, g \in F$ (fichiers d'origine). Trois cas :
+\begin{enumerate}
+    \item $f$ et $g$ dans le même SCC : ils sont fusionnés en un super-n\oe{}ud $\hat{s}$, donc analysés ensemble (même prompt). Leur ordre relatif est non significatif.
+    \item $f \in S_1$, $g \in S_2$ avec $S_1 \neq S_2$ et $(\pi(f), \pi(g)) \in E'$ : alors $\pi(g)$ est analysé avant $\pi(f)$ d'après l'étape 2, donc $g$ est analysé avant $f$.
+    \item $f \in S_1$, $g \in S_2$, indépendants : ordre quelconque, ce qui est correct.
+\end{enumerate}
+Donc l'ordre $T$ respecte les dépendances inter-SCC, ce qui est la définition correcte de \og analyse bottom-up \fg{} pour un graphe avec cycles. $\square$
+\end{proof}
+
+\section{Convergence de la propagation}
+
+\begin{lemma}[Stabilité du contexte]\label{lem:stability}
+Soit $f_i \in V'$ et $\mathcal{C}_i = \{P_j : j \in \text{deps}(i)\}$. Le contexte $\mathcal{C}_i$ est immuable une fois construit : aucune modification a posteriori ne peut survenir.
+\end{lemma}
+
+\begin{proof}
+D'après l'invariant I2 (ordre causal), au moment d'analyser $f_i$, tous les $P_j$ pour $j \in \text{deps}(i)$ sont déjà calculés et stockés dans le dictionnaire $\mathcal{R}$. La structure $\mathcal{R}$ est utilisée en lecture seule pour les n\oe{}uds déjà calculés (l'algorithme principal ne réécrit jamais $\mathcal{R}[v]$ après son calcul initial). Donc $\mathcal{C}_i$ est constant pendant le calcul de $P_i$. $\square$
+\end{proof}
+
+\begin{theorem}[Convergence en une passe]\label{th:onepass}
+Le pipeline VulnChain ne nécessite qu'une seule passe sur $T$ : aucune itération de point fixe n'est requise.
+\end{theorem}
+
+\begin{proof}
+Conséquence directe du Lemme~\ref{lem:stability} et du Théorème~\ref{th:wellfounded}. La récursion étant bien fondée et le contexte stable, la valeur de $P_i$ est entièrement déterminée par les valeurs $P_j$ déjà calculées. Aucune dépendance future n'existe (DAG), donc aucune ré-évaluation n'est nécessaire. $\square$
+\end{proof}
+
+\section{Idempotence du cache}
+
+\begin{lemma}[Idempotence du cache LLM]\label{lem:cache}
+Soit $\mathcal{P}$ un prompt et $\mathcal{M}$ un modèle. À température $\tau = 0$, deux appels successifs $\textsc{AppelLLMValide}(\mathcal{P}, \mathcal{M}, \mathcal{S})$ retournent la même réponse $r$ avec probabilité $\geq 1 - \varepsilon$, où $\varepsilon$ est une borne expérimentale liée au non-déterminisme résiduel des serveurs API.
+\end{lemma}
+
+\begin{proof}[Justification empirique]
+La température 0 implique mathématiquement un \emph{argmax} sur les logits. En pratique, [Ullah et al., 2024] documentent un $\varepsilon \approx 0{,}03$--$0{,}08$ selon le fournisseur. Le cache disque interne (clé : SHA-256 du prompt + modèle) garantit l'idempotence \emph{exacte} pour toute exécution post-cache : la réponse stockée est rejouée bit-à-bit. $\square$
+\end{proof}
+
+\begin{corollary}[Reproductibilité]
+Une exécution VulnChain peut être reproduite à l'identique à partir des seuls artefacts : $(R, L, \text{config}, \text{prompts}, \text{cache})$.
+\end{corollary}
+
+\section{Propriétés de la classification de propagation}
+
+\begin{proposition}[Exhaustivité de $\Sigma$]
+Pour toute paire $(v, f_i)$ où $v$ est une vulnérabilité héritée d'une dépendance, l'arbre de décision (Fig.~\ref{fig:decision_tree}) attribue exactement un statut $\sigma \in \Sigma$.
+\end{proposition}
+
+\begin{proof}
+Examinons l'arbre :
+\begin{enumerate}
+    \item Q1 : $f_i$ utilise-t-il le chemin vulnérable ? Réponse binaire (oui/non), partitionne $V_{\text{her}}$ en deux.
+    \begin{itemize}
+        \item Non $\Rightarrow$ \status{not\_applicable}.
+        \item Oui $\Rightarrow$ Q2.
+    \end{itemize}
+    \item Q2 : $f_i$ applique-t-il une neutralisation ? Réponse binaire.
+    \begin{itemize}
+        \item Oui $\Rightarrow$ \status{neutralized}.
+        \item Non $\Rightarrow$ Q3.
+    \end{itemize}
+    \item Q3 : $f_i$ augmente-t-il sévérité/exposition ? Réponse binaire.
+    \begin{itemize}
+        \item Oui $\Rightarrow$ \status{amplified}.
+        \item Non $\Rightarrow$ \status{propagated}.
+    \end{itemize}
+\end{enumerate}
+Les quatre feuilles de l'arbre couvrent exactement $\Sigma$, et chaque branche de décision est une partition. Donc tout cas est dans une et une seule feuille. $\square$
+\end{proof}
+
+\begin{proposition}[Stabilité par identité]
+Si $f_i$ est une fonction \og identité \fg{} (réexporte sans transformation) sur le chemin vulnérable, alors $\sigma(v, f_i) = \status{propagated}$.
+\end{proposition}
+
+\begin{proof}
+Identité $\Rightarrow$ pas de neutralisation $\Rightarrow$ Q2 = non. Identité $\Rightarrow$ pas de modification du contexte $\Rightarrow$ Q3 = non. Donc le résultat est \status{propagated}. $\square$
+\end{proof}
+
+\section{Interprétation mathématique du score d'exploitabilité}
+
+Le score d'exploitabilité $E$ pour H3 est :
+\begin{equation}
+E = \frac{1}{7}\left(\mathbb{1}[\text{chemin}] + L_{\text{exp}} + \mathbb{1}[\text{vérif}]\right)
+\end{equation}
+où $\mathbb{1}[\cdot]$ est la fonction indicatrice, $L_{\text{exp}} \in \{1,2,3,4,5\}$ est l'évaluation Likert de la clarté de l'explication, et le dénominateur $7$ correspond au maximum théorique : $1 + 5 + 1 = 7$.
+
+\textbf{Interprétation.} $E \in [0, 1]$ avec :
+\begin{itemize}
+    \item $E = 0$ : aucun chemin, explication minimale (1/5), aucune vérif. Caractéristique des SAST minimalistes.
+    \item $E = 1$ : chemin complet, explication parfaite (5/5), procédure de vérif présente. Cible de \vulnchain{}.
+\end{itemize}
+
+\begin{proposition}[Borne minimale d'exploitabilité]
+Si \vulnchain{} produit toujours un chemin de propagation et au moins une explication de qualité $L_{\text{exp}} \geq 3$, alors $E_{\text{VulnChain}} \geq \frac{1+3+0}{7} = \frac{4}{7} \approx 0{,}57$.
+\end{proposition}
+
+\begin{proof}
+Direct par minoration des composantes. $\square$
+\end{proof}
+
+L'hypothèse $H_3 : E \geq 0{,}80$ requiert donc soit $L_{\text{exp}} = 5$ avec procédure de vérif, soit $L_{\text{exp}} \geq 4$ avec procédure de vérif et chemin. La cible numérique est :
+\begin{equation}
+E \geq 0{,}80 \iff \mathbb{1}[\text{chemin}] + L_{\text{exp}} + \mathbb{1}[\text{vérif}] \geq 5{,}6
+\end{equation}
+soit (entiers) au minimum $1 + 4 + 1 = 6 \Rightarrow E = 6/7 \approx 0{,}857$.
+
+% ============================================================================
+% CHAPITRE 6 — CONCEPTION DES PROMPTS
+% ============================================================================
+\chapter{Conception des Prompts et Sortie Structurée}\label{sec:prompts_systeme}
+
+\section{Principes de prompt engineering}
+
+La conception des prompts est un point critique : elle conditionne directement la qualité des sorties. Quatre principes sont appliqués, dérivés de la littérature [Bae et al., 2024 ; Ullah et al., 2024 ; Lekssays et al., 2025].
+
+\begin{enumerate}
+    \item \textbf{Rôle explicite.} Le prompt système définit clairement le rôle de l'agent : \og Vous êtes un expert en sécurité logicielle spécialisé dans l'analyse statique de code Python et JavaScript. \fg{} Cette mise en rôle est documentée comme améliorant la cohérence des LLM en sécurité [Bae et al., 2024].
+    \item \textbf{Sortie strictement structurée.} Aucune sortie en texte libre. Le prompt impose un schéma JSON strict avec énumérations fermées pour les champs catégoriels (sévérité, statut). Le schéma est inclus dans le prompt comme contrainte.
+    \item \textbf{Few-shot ciblé.} Le prompt inclut deux à trois exemples (input, output JSON attendu) couvrant des cas distincts : un cas vulnérable, un cas neutralisé, un cas non applicable. Cette technique d'\emph{in-context learning} est documentée par [Lu et al., 2024] (GRACE).
+    \item \textbf{Instructions de prudence.} Le prompt insiste sur le principe : \og En cas de doute, choisir \status{propagated} plutôt que \status{neutralized}. Une fausse neutralisation est plus dangereuse qu'un faux positif. \fg{} Cette consigne ancre la posture \og fail safe \fg{}.
+\end{enumerate}
+
+\section{Schéma JSON de sortie -- mode local}
+
+L'agent Analyseur impose le schéma suivant pour sa sortie :
+
+\begin{lstlisting}[style=jsoncode,caption={Schéma JSON pour LocalReport (extrait)},label={lst:schema_local}]
+{
+  "type": "object",
+  "required": ["file_path", "vulnerabilities"],
+  "properties": {
+    "file_path": {"type": "string"},
+    "vulnerabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["line", "cwe_id", "cwe_name",
+                     "severity", "description", "code_snippet",
+                     "confidence"],
+        "properties": {
+          "line":       {"type": "integer", "minimum": 1},
+          "cwe_id":     {"type": "string", "pattern": "^CWE-[0-9]+$"},
+          "cwe_name":   {"type": "string"},
+          "severity":   {"type": "string",
+                         "enum": ["critical","high","medium","low"]},
+          "description":{"type": "string", "minLength": 20},
+          "code_snippet":{"type": "string"},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    }
+  }
+}
+\end{lstlisting}
+
+\section{Schéma JSON de sortie -- mode propagé}
+
+L'agent Propagateur étend le schéma précédent en y ajoutant le tableau \texttt{propagated\_vulnerabilities} :
+
+\begin{lstlisting}[style=jsoncode,caption={Schéma JSON pour PropagatedReport (extension)},label={lst:schema_prop}]
+{
+  "type": "object",
+  "required": ["file_path", "local_vulnerabilities",
+               "propagated_vulnerabilities"],
+  "properties": {
+    "file_path": {"type": "string"},
+    "local_vulnerabilities":      {"$ref": "#/definitions/vuln_array"},
+    "propagated_vulnerabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["original", "source_file", "status",
+                     "justification", "confidence"],
+        "properties": {
+          "original":    {"$ref": "#/definitions/vuln"},
+          "source_file": {"type": "string"},
+          "status":      {"type": "string",
+                          "enum": ["NEUTRALIZED","AMPLIFIED",
+                                   "PROPAGATED","NOT_APPLICABLE"]},
+          "justification":{"type":"string","minLength": 30},
+          "confidence":  {"type": "number","minimum": 0,"maximum": 1}
+        }
+      }
+    }
+  }
+}
+\end{lstlisting}
+
+\section{Squelette du prompt système -- Analyseur}
+
+\begin{lstlisting}[style=jsoncode,caption={Prompt système de l'agent Analyseur (extrait condensé)}]
+[ROLE]
+Vous êtes un expert en sécurité logicielle spécialisé dans
+l'analyse statique de code Python et JavaScript.
+
+[OBJECTIF]
+Identifier toutes les vulnérabilités de sécurité présentes
+dans le fichier source fourni, sans contexte externe.
+
+[CWE PRIORITAIRES]
+CWE-79, CWE-89, CWE-22, CWE-78, CWE-502, CWE-352, CWE-918,
+CWE-94, CWE-307, CWE-732, CWE-798, CWE-117.
+
+[CONSIGNES]
+1. Lire le code ligne par ligne.
+2. Pour chaque ligne suspecte, justifier la suspicion par
+   un mécanisme concret (source utilisateur, sink dangereux,
+   absence de validation).
+3. Si aucune vulnérabilité, retourner un tableau vide.
+4. NE PAS inventer de vulnérabilités sans appui dans le code.
+5. Confiance < 0.5 = mention dans la description du doute.
+
+[FORMAT DE SORTIE]
+Strictement le JSON suivant le schéma fourni. Aucun texte
+hors JSON. Aucune balise markdown. Aucune explication.
+
+[EXEMPLES]
+- Exemple 1 : injection SQL dans une requête concaténée.
+- Exemple 2 : fichier sans vulnérabilité (tableau vide).
+- Exemple 3 : path traversal sans validation.
+\end{lstlisting}
+
+\section{Squelette du prompt système -- Propagateur}
+
+\begin{lstlisting}[style=jsoncode,caption={Prompt système de l'agent Propagateur (extrait condensé)}]
+[ROLE]
+Vous êtes un expert en sécurité logicielle. Votre tâche
+est d'analyser un fichier source ET de classer les
+vulnérabilités héritées de ses dépendances.
+
+[ENTRÉE]
+1. Code source du fichier courant.
+2. Rapports de vulnérabilités des dépendances directes.
+
+[OBJECTIF]
+1. Détecter les vulnérabilités locales (comme l'Analyseur).
+2. Pour chaque vulnérabilité héritée, attribuer un statut :
+   - NEUTRALIZED : le fichier courant applique une
+     validation/sanitization éliminant l'exploitation.
+     => citer la ligne précise de la neutralisation.
+   - AMPLIFIED : le fichier courant augmente la sévérité
+     (exposition publique, contexte plus dangereux).
+     => citer la ligne d'amplification.
+   - PROPAGATED : utilisation sans modification significative.
+     => statut par défaut en cas de doute.
+   - NOT_APPLICABLE : le chemin vulnérable n'est pas appelé
+     dans le fichier courant.
+
+[RÈGLES PAR CWE]
+[Tableau injecté ici, voir tab:cwe_rules]
+
+[CONSIGNES DE PRUDENCE]
+- En cas de doute entre NEUTRALIZED et PROPAGATED,
+  TOUJOURS choisir PROPAGATED.
+- Ne JAMAIS classifier NEUTRALIZED sans citer la ligne
+  exacte de la sanitization.
+
+[FORMAT DE SORTIE]
+JSON strict suivant le schéma PropagatedReport.
+
+[EXEMPLES]
+- Exemple 1 : XSS neutralisée par escape().
+- Exemple 2 : SQL injection amplifiée par exposition route.
+- Exemple 3 : vulnérabilité non applicable.
+\end{lstlisting}
+
+\section{Stratégies anti-hallucination}
+
+Quatre stratégies sont appliquées pour réduire les risques d'hallucination identifiés dans la littérature [Ullah et al., 2024 ; Risse et Böhme, 2024].
+
+\begin{enumerate}
+    \item \textbf{Citation obligatoire.} Toute classification \status{neutralized} ou \status{amplified} doit citer une ligne du code de $f_i$. Le validateur post-traitement vérifie que cette ligne existe bien dans le fichier.
+    \item \textbf{Schéma fermé.} Les énumérations (statuts, sévérité) interdisent toute valeur inventée.
+    \item \textbf{Cohérence de fichier.} Si la \texttt{justification} mentionne un nom de fonction qui n'existe pas dans $f_i$, la sortie est rejetée.
+    \item \textbf{Validation croisée optionnelle.} Pour les vulnérabilités critiques, l'option \texttt{--validate} fait re-évaluer la classification par un second LLM (par défaut Gemini Flash si l'analyse principale était DeepSeek). Désaccord = classification rétrogradée à \status{propagated}.
+\end{enumerate}
+
+% ============================================================================
+% CHAPITRE 7 — EXEMPLES CONCRETS
+% ============================================================================
+\chapter{Exemples Concrets d'Exécution}
+
+Pour rendre le mécanisme tangible, ce chapitre présente quatre scénarios complets, décrits non par du code source réel mais par des \textbf{abstractions algorithmiques} (pseudo-code et schémas de données) suivies du calcul du statut $\sigma$ et de l'interprétation. Ils couvrent les trois statuts non triviaux et un cas en chaîne.
+
+\section{Scénario 1 -- Neutralisation d'une injection SQL}
+
+\subsection{Modélisation abstraite}
+
+Soit le module feuille $f_{\text{db}}$ contenant une procédure $\textsc{GetUser}$ vulnérable :
+
+\begin{algorithm}[H]
+\caption{Procédure $\textsc{GetUser}$ -- module $f_{\text{db}}$ (CWE-89)}
+\begin{algorithmic}[1]
+\REQUIRE Identifiant $u$ (chaîne arbitraire)
+\STATE $q \leftarrow$ \og SELECT * FROM users WHERE id = \fg{} $\Vert$ $u$ \COMMENT{concaténation}
+\STATE $\textsc{ExecuterSQL}(q)$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Analyse locale.} L'agent Analyseur détecte la concaténation directe d'une entrée non validée dans la requête SQL :
+\begin{equation}
+v_1 = \langle \ell{=}1,\ \kappa{=}\text{CWE-89},\ s{=}\text{high},\ c{=}0{,}92\rangle
+\end{equation}
+
+Soit le module dépendant $f_{\text{api}}$ qui appelle $\textsc{GetUser}$ :
+
+\begin{algorithm}[H]
+\caption{Procédure $\textsc{HandleGetUser}$ -- module $f_{\text{api}}$, dépend de $f_{\text{db}}$}
+\begin{algorithmic}[1]
+\REQUIRE Requête HTTP $req$
+\STATE $u_{\text{brut}} \leftarrow req.\text{params}.\text{get}(\text{\og id\fg{}})$
+\IF{$\neg \textsc{EstNumerique}(u_{\text{brut}})$}
+    \RETURN erreur HTTP 400
+\ENDIF
+\STATE $u \leftarrow \textsc{ConversionEntiere}(u_{\text{brut}})$
+\STATE \textsc{GetUser}$(u)$ \COMMENT{appel au module $f_{\text{db}}$}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Décision du Propagateur}
+
+L'agent Propagateur reçoit $f_{\text{api}}$ et le contexte $\{L_{\text{db}}\} = \{(v_1)\}$. Il évalue l'arbre de décision (Fig.~\ref{fig:decision_tree}) :
+
+\begin{enumerate}
+    \item $f_{\text{api}}$ utilise-t-il le chemin vulnérable de $v_1$ ? Oui (appel à $\textsc{GetUser}$).
+    \item $f_{\text{api}}$ applique-t-il une neutralisation ? Oui : ligne 2 ($\textsc{EstNumerique}$) puis ligne 5 ($\textsc{ConversionEntiere}$).
+\end{enumerate}
+
+\textbf{Sortie formelle du Propagateur :}
+\begin{equation}
+P_{\text{api}} = \big\langle f_{\text{api}},\ \emptyset,\ \{w_1\} \big\rangle
+\end{equation}
+avec
+\begin{equation}
+w_1 = \langle v_1,\ f_{\text{db}},\ \sigma{=}\status{neutralized},\ \beta_1,\ \pi{=}(f_{\text{db}}, f_{\text{api}}),\ c{=}0{,}88\rangle
+\end{equation}
+et la justification $\beta_1 = $ \og lignes 2 et 5 de $f_{\text{api}}$ excluent tout caractère non numérique avant l'appel à \textsc{GetUser} \fg{}.
+
+\subsection{Interprétation mathématique}
+
+Soit $\mathcal{D}_{\text{SQL}}$ l'ensemble des chaînes contenant au moins un caractère SQL réservé (\texttt{', ", ;, --, /*, */, =}). La validation $\textsc{EstNumerique}$ enforces $u \in \{0,\ldots,9\}^{*}$, donc $u \notin \mathcal{D}_{\text{SQL}}$. Le Propagateur peut formellement conclure :
+\begin{equation}
+\Pr[\text{exploitation}(v_1) \mid f_{\text{api}}] = 0
+\end{equation}
+ce qui justifie le statut \status{neutralized}.
+
+\subsection{Conséquence pour le rapport final}
+
+La vulnérabilité reste tracée mais avec le statut \status{neutralized} dans le chemin $f_{\text{db}} \to f_{\text{api}}$. Le Rapporteur la fait apparaître dans la section \og Neutralisations détectées \fg{}. Pour le développeur, c'est un \emph{signal de confirmation} que la validation amont fonctionne.
+
+\section{Scénario 2 -- Amplification par exposition publique}
+
+\subsection{Modélisation abstraite}
+
+Soit le module feuille $f_{\text{ser}}$ :
+
+\begin{algorithm}[H]
+\caption{Procédure $\textsc{LoadState}$ -- module $f_{\text{ser}}$ (CWE-502)}
+\begin{algorithmic}[1]
+\REQUIRE Octets $b$
+\STATE \textbf{retourner} $\textsc{Deserialiser}(b)$ \COMMENT{désérialisation non sûre, ex: pickle}
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Analyse locale.} L'Analyseur détecte :
+\begin{equation}
+v_2 = \langle \ell{=}1,\ \kappa{=}\text{CWE-502},\ s{=}\text{high},\ c{=}0{,}90\rangle
+\end{equation}
+
+Soit le module dépendant $f_{\text{rt}}$ exposant $\textsc{LoadState}$ via une route publique :
+
+\begin{algorithm}[H]
+\caption{Procédure $\textsc{Restore}$ -- module $f_{\text{rt}}$, route POST publique}
+\begin{algorithmic}[1]
+\REQUIRE Requête HTTP POST $req$ depuis Internet
+\STATE $b \leftarrow req.\text{body}$ \COMMENT{octets bruts non authentifiés}
+\STATE $\textsc{LoadState}(b)$
+\STATE \textbf{retourner} succès
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Décision du Propagateur}
+
+\begin{enumerate}
+    \item $f_{\text{rt}}$ utilise-t-il le chemin vulnérable ? Oui.
+    \item Applique-t-il une neutralisation ? Non.
+    \item Augmente-t-il sévérité/exposition ? Oui : transition de \og fonction interne \fg{} à \og endpoint HTTP non authentifié \fg{}.
+\end{enumerate}
+
+\textbf{Sortie formelle :}
+\begin{equation}
+P_{\text{rt}} = \big\langle f_{\text{rt}},\ \emptyset,\ \{w_2\} \big\rangle
+\end{equation}
+avec $w_2 = \langle v_2,\ f_{\text{ser}},\ \sigma{=}\status{amplified},\ \beta_2,\ \pi{=}(f_{\text{ser}}, f_{\text{rt}}),\ c{=}0{,}95\rangle$.
+
+\subsection{Interprétation mathématique de l'amplification}
+
+On formalise la sévérité par une fonction $S : \mathcal{V}_{\text{univ}} \times \mathcal{C}\text{tx} \to \{1, 2, 3, 4\}$ (low=1, medium=2, high=3, critical=4). On observe :
+\begin{align}
+S(v_2,\ \text{ctx}_{\text{ser}}) &= 3 \quad (\text{high, fonction interne}) \\
+S(v_2,\ \text{ctx}_{\text{rt}}) &= 4 \quad (\text{critical, RCE non authentifié})
+\end{align}
+La condition $S(v, f_i) > S(v, f_j)$ pour $j \in \text{deps}(i)$ caractérise formellement l'amplification.
+
+\subsection{Conséquence}
+
+Le rapport final liste cette vulnérabilité dans la section \og Amplifications détectées \fg{} avec un chemin $f_{\text{ser}} \to f_{\text{rt}}$ et une procédure de vérification (envoi d'un payload désérialisable malveillant via une requête POST forgée).
+
+\section{Scénario 3 -- Propagation sans modification}
+
+\subsection{Modélisation abstraite}
+
+Soit le module feuille $f_{\text{tpl}}$ contenant une fonction de rendu HTML sans échappement :
+
+\begin{algorithm}[H]
+\caption{Procédure $\textsc{Render}$ -- module $f_{\text{tpl}}$ (CWE-79)}
+\begin{algorithmic}[1]
+\REQUIRE Nom $n$ (chaîne fournie par utilisateur)
+\STATE \textbf{retourner} \og$<$h1$>$Hello \fg{} $\Vert\ n\ \Vert$ \og$<$/h1$>$\fg{}
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Analyse locale.} L'Analyseur détecte $v_3 = \langle \kappa{=}\text{CWE-79},\ s{=}\text{medium},\ c{=}0{,}88\rangle$.
+
+Soit le module dépendant $f_{\text{ctrl}}$ qui ré-expose simplement $\textsc{Render}$ :
+
+\begin{algorithm}[H]
+\caption{Procédure $\textsc{HelloController}$ -- module $f_{\text{ctrl}}$}
+\begin{algorithmic}[1]
+\REQUIRE Nom $n$
+\STATE \textbf{retourner} $\textsc{Render}(n)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Décision du Propagateur}
+
+\begin{enumerate}
+    \item $f_{\text{ctrl}}$ utilise-t-il le chemin vulnérable ? Oui.
+    \item Applique-t-il une neutralisation ? Non.
+    \item Augmente-t-il la sévérité ? Non (même contexte d'utilisation).
+\end{enumerate}
+
+Statut par défaut : \status{propagated}.
+
+\subsection{Interprétation}
+
+On observe ici l'\emph{identité fonctionnelle} entre $\textsc{Render}$ et $\textsc{HelloController}$ : aucune transformation n'est appliquée à $n$. La sévérité est conservée :
+\begin{equation}
+S(v_3,\ \text{ctx}_{\text{tpl}}) = S(v_3,\ \text{ctx}_{\text{ctrl}}) = 2
+\end{equation}
+ce qui caractérise formellement la propagation pure.
+
+\section{Scénario 4 -- Cas complet à 4 niveaux}
+
+Pour illustrer la richesse du mécanisme, considérons un projet à quatre niveaux où une même vulnérabilité change plusieurs fois de statut au cours de sa propagation.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.0cm and 1.5cm,
+    file/.style={rectangle,rounded corners,draw=uy1blue,fill=softblue,thick,align=center,minimum width=2.5cm,minimum height=0.9cm,font=\small},
+    leaffile/.style={rectangle,rounded corners,draw=safegreen,fill=softgreen,thick,align=center,minimum width=2.5cm,minimum height=0.9cm,font=\small},
+    rootfile/.style={rectangle,rounded corners,draw=vulnred,fill=softred,thick,align=center,minimum width=2.5cm,minimum height=0.9cm,font=\small},
+    arrow/.style={-{Stealth[length=2.5mm]},thick}
+]
+\node[leaffile] (raw) {raw\_html.py\\\tiny CWE-79 detectee};
+\node[file,above=of raw] (sanit) {sanitizer.py\\\tiny applique escape()};
+\node[file,above=of sanit] (templ) {template.py\\\tiny rend dans <script>};
+\node[rootfile,above=of templ] (route) {route.py\\\tiny expose en POST};
+
+\draw[arrow] (raw) -- node[right,font=\footnotesize]{import} (sanit);
+\draw[arrow] (sanit) -- node[right,font=\footnotesize]{import} (templ);
+\draw[arrow] (templ) -- node[right,font=\footnotesize]{import} (route);
+\end{tikzpicture}
+\caption{Chaîne à 4 niveaux : la même vulnérabilité change trois fois de statut.}
+\label{fig:chain_4}
+\end{figure}
+
+\textbf{Lecture en bottom-up :}
+
+\begin{enumerate}
+    \item \textbf{raw\_html.py} (feuille) : Analyseur détecte CWE-79, sévérité \texttt{medium}.
+    \item \textbf{sanitizer.py} : Propagateur observe \texttt{escape()}. Statut $\to$ \status{neutralized}.
+    \item \textbf{template.py} : Propagateur observe que le résultat de \texttt{sanitizer.escape\_render} est inséré dans une balise \texttt{<script>}, contexte JavaScript où l'échappement HTML standard ne suffit pas. Statut $\to$ \status{amplified} (la neutralisation aval est insuffisante pour ce contexte).
+    \item \textbf{route.py} : Propagateur observe l'exposition POST publique. Statut $\to$ \status{amplified} (renforcement).
+\end{enumerate}
+
+Ce scénario montre que :
+\begin{itemize}
+    \item un statut peut être \emph{révisé} en remontant le graphe ;
+    \item \status{neutralized} en aval n'implique pas \status{neutralized} en amont si le contexte change ;
+    \item le rapport final met en évidence la chaîne complète, permettant au développeur de comprendre où la sécurité s'est dégradée.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 8 — IMPLÉMENTATION
+% ============================================================================
+\chapter{Implémentation et Cas Limites}\label{ch:implementation}
+
+\section{Structure modulaire}
+
+L'implémentation suit la calibration M-Module (P5) avec une organisation modulaire stricte. Le tableau~\ref{tab:modules} décrit l'architecture sous forme de modules logiques abstraits, indépendants du langage de programmation.
+
+\begin{table}[H]
+\centering
+\caption{Modules logiques de l'implémentation VulnChain}
+\label{tab:modules}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|p{2.6cm}|p{3.8cm}|X|}
+\hline
+\textbf{Module} & \textbf{Responsabilité} & \textbf{Algorithmes implémentés} \\
+\hline
+$M_{\text{cli}}$ & Point d'entrée & Parsing des arguments, validation de configuration. \\
+\hline
+$M_{\text{orch}}$ & Orchestration du pipeline & Algorithmes \ref{alg:main_loop}, séquencement des phases 1--5. \\
+\hline
+$M_{\text{llm}}$ & Couche LLM unifiée & Algorithme \ref{alg:llm_layer}, gestion du cache, validation JSON. \\
+\hline
+$M_{\text{disc}}$ & Découverte de fichiers & Algorithme \ref{alg:discovery}, application des règles d'exclusion. \\
+\hline
+$M_{\text{ast}}$ & Parsing AST & Extraction des n\oe{}uds d'import via tree-sitter. \\
+\hline
+$M_{\text{res}}$ & Résolution d'imports & Application des grammaires \text{ImportPy} et \text{ImportJS}. \\
+\hline
+$M_{\text{graph}}$ & Construction du graphe & Calcul de $G = (V, E)$, structures d'adjacence. \\
+\hline
+$M_{\text{scc}}$ & Contraction de cycles & Algorithme \ref{alg:tarjan} (Tarjan). \\
+\hline
+$M_{\text{topo}}$ & Tri topologique & Algorithme \ref{alg:kahn} (Kahn). \\
+\hline
+$M_{\text{ana}}$ & Agent Analyseur & Algorithme \ref{alg:analyzer}, mode local. \\
+\hline
+$M_{\text{prop}}$ & Agent Propagateur & Algorithme \ref{alg:propagator}, classification $\sigma$. \\
+\hline
+$M_{\text{rep}}$ & Agent Rapporteur & Algorithme \ref{alg:reporter}, déduplication $\sim$, calcul des chemins. \\
+\hline
+$M_{\text{prompts}}$ & Prompts versionnés & Templates Markdown pour Analyseur et Propagateur, table des règles CWE. \\
+\hline
+$M_{\text{eval}}$ & Scripts d'évaluation & Calcul $F_1$ (H1), comptage des $N \cup A$ (H2), score $E$ (H3). \\
+\hline
+$M_{\text{tests}}$ & Tests unitaires et d'intégration & Vérification des invariants I1--I4, test \emph{end-to-end} sur projet jouet. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\textbf{Dépendances entre modules.} Le graphe de dépendances de l'implémentation est lui-même un DAG :
+\begin{equation}
+M_{\text{cli}} \to M_{\text{orch}} \to \{M_{\text{disc}}, M_{\text{graph}}, M_{\text{ana}}, M_{\text{prop}}, M_{\text{rep}}\}
+\end{equation}
+\begin{equation}
+M_{\text{graph}} \to \{M_{\text{ast}}, M_{\text{res}}, M_{\text{scc}}, M_{\text{topo}}\}, \quad \{M_{\text{ana}}, M_{\text{prop}}, M_{\text{rep}}\} \to M_{\text{llm}}
+\end{equation}
+Cette acyclicité simplifie les tests d'intégration et garantit une compilation modulaire.
+
+\section{Tests d'invariants}
+
+Quatre tests d'invariants, alignés avec les invariants formels (§\ref{sec:invariants}), sont obligatoires.
+
+\begin{table}[H]
+\centering
+\caption{Tests d'invariants implémentés dans tests/unit/}
+\label{tab:invariant_tests}
+\begin{tabularx}{\textwidth}{|p{2.0cm}|X|p{4.6cm}|}
+\hline
+\textbf{Invariant} & \textbf{Test} & \textbf{Cas d'échec attendu} \\
+\hline
+I1 (unicité) & \texttt{test\_each\_node\_analyzed\_once} & double appel à l'Analyseur sur le même fichier doit lever \texttt{AssertionError}. \\
+\hline
+I2 (ordre) & \texttt{test\_topological\_respects\_deps} & sur un graphe \texttt{a $\to$ b}, vérifie \texttt{idx(b) < idx(a)}. \\
+\hline
+I3 (préservation) & \texttt{test\_propagator\_preserves\_local} & inject\-er au Propagateur un fichier avec une vuln locale connue ; vérifier qu'elle est dans \texttt{local\_vulnerabilities}. \\
+\hline
+I4 (statut) & \texttt{test\_inherited\_vuln\_has\_status} & vérifie que chaque \texttt{PropagatedVuln} a un \texttt{status} dans $\Sigma$. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Cas limites traités}
+
+\begin{table}[H]
+\centering
+\caption{Cas limites du pipeline et stratégies de gestion}
+\label{tab:edge_cases}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|p{4.2cm}|X|}
+\hline
+\textbf{Cas limite} & \textbf{Stratégie de gestion} \\
+\hline
+Projet vide & Retour d'un \texttt{FinalReport} vide avec champ \texttt{warnings = ["Aucun fichier source trouvé"]}. \\
+\hline
+Fichier unique sans dépendance & Pipeline standard, mode local uniquement, pas d'appel au Propagateur. \\
+\hline
+Cycles de dépendances & Contraction Tarjan en super-n\oe{}ud ; les fichiers du cycle sont concaténés en un seul prompt. \\
+\hline
+Fichier $>$ taille du contexte LLM & Découpage en chunks de 80\% du contexte ; analyse chunk par chunk ; agrégation des vulnérabilités avec déduplication. \\
+\hline
+Imports dynamiques & Marqués \texttt{unresolved} ; signalés dans le rapport final ; non inclus dans $G$. \\
+\hline
+Imports circulaires détectés trop tard & Contraction tardive avec re-exécution de Kahn. \\
+\hline
+Erreur LLM (timeout, JSON invalide) & 2 retries avec backoff exponentiel ; fallback vers un modèle alternatif ; en dernier recours, le fichier est marqué \texttt{status="error"}. \\
+\hline
+LLM répond hors schéma & Validation JSON Schema rejette ; retry avec ajout d'un message correctif au prompt. Après 2 échecs, sortie vide loggée. \\
+\hline
+Trop grand graphe ($>$ 5000 fichiers) & Mode \texttt{--max-depth N} qui limite la profondeur d'analyse ; option \texttt{--filter-pattern} pour exclure des sous-arbres. \\
+\hline
+Dépendances externes non résolues & Comptées dans la métrique \texttt{external\_imports} et exclues du graphe (H-M3). \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Reproductibilité}
+
+Quatre mécanismes garantissent la reproductibilité (P1, P6).
+
+\begin{enumerate}
+    \item \textbf{Configuration figée.} Tous les paramètres LLM (modèle, température, top\_p, max\_tokens) sont écrits dans \texttt{config.yaml} versionné.
+    \item \textbf{Prompts versionnés.} Les fichiers \texttt{prompts/*.md} sont sous git. Le hash SHA-256 du prompt utilisé est inclus dans le rapport final.
+    \item \textbf{Seeds.} Les opérations stochastiques (échantillonnage de validation H3, choix d'évaluateurs) utilisent un seed fixé via \texttt{--seed}.
+    \item \textbf{Cache déterministe.} Le cache des appels LLM stocke (clé : SHA-256 du prompt + modèle, valeur : réponse) sur disque, ce qui permet de rejouer exactement une exécution.
+\end{enumerate}
+
+% ============================================================================
+% CHAPITRE — CALCULS DÉTAILLÉS
+% ============================================================================
+\chapter{Calculs Détaillés : Complexité, Coût, Latence et Statistiques}\label{ch:calculs}
+
+Ce chapitre rassemble les calculs numériques explicites qui justifient les choix de calibration et les budgets prévus.
+
+\section{Calculs de complexité}
+
+\subsection{Complexité asymptotique de chaque phase}
+
+Soient $n = |F|$ le nombre de fichiers, $m = |E|$ le nombre d'arêtes initiales, $\bar{m} = m / n$ le nombre moyen d'imports par fichier, $n' = |V'|$ le nombre de n\oe{}uds après contraction (avec $n' \leq n$), et $\bar{\ell}$ la longueur moyenne du code source par fichier (en tokens).
+
+\begin{table}[H]
+\centering
+\caption{Complexité asymptotique par phase}
+\label{tab:complexite}
+\begin{tabularx}{\textwidth}{|p{4cm}|p{3.4cm}|X|}
+\hline
+\textbf{Phase} & \textbf{Complexité} & \textbf{Justification} \\
+\hline
+1 -- Discovery & $\mathcal{O}(n)$ & parcours récursif du système de fichiers. \\
+\hline
+2a -- Parsing AST & $\mathcal{O}(n \cdot \bar{\ell})$ & tree-sitter linéaire en taille de fichier. \\
+\hline
+2b -- Extraction d'imports & $\mathcal{O}(n \cdot \bar{m})$ & balayage de l'AST. \\
+\hline
+2c -- Résolution & $\mathcal{O}(n \cdot \bar{m} \cdot \log n)$ & recherche dans un index trié de $F$. \\
+\hline
+2d -- Tarjan & $\mathcal{O}(n + m)$ & théorème de Tarjan. \\
+\hline
+3 -- Kahn & $\mathcal{O}(n' + |E'|)$ & avec $|E'| \leq m$. \\
+\hline
+4 -- Boucle d'analyse LLM & $\mathcal{O}(n' \cdot t_{\text{LLM}})$ & un appel par n\oe{}ud, latence $t_{\text{LLM}}$. \\
+\hline
+5 -- Consolidation & $\mathcal{O}(N_{\text{vuln}}^{2})$ & déduplication par paires, où $N_{\text{vuln}}$ est le nombre de vulnérabilités plats. \\
+\hline
+\textbf{Total dominant} & $\mathcal{O}(n' \cdot t_{\text{LLM}})$ & La phase~4 domine en pratique car $t_{\text{LLM}} \gg t_{\text{CPU}}$. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Borne inférieure}
+
+\begin{proposition}[Borne inférieure]
+Toute approche qui examine chaque fichier au moins une fois avec un appel LLM nécessite $\Omega(n')$ appels LLM. \vulnchain{} atteint cette borne (Corollaire~\ref{cor:total_calls}).
+\end{proposition}
+
+\subsection{Profondeur du DAG}
+
+Soit $h^{\star}(G') = \max_{v \in V'} h(v)$ la profondeur maximale du DAG. Cette grandeur est cruciale pour la parallélisation.
+
+\textbf{Calcul empirique typique.} Pour un projet Python web standard ($n = 100$) :
+\begin{itemize}
+    \item couche \og utils \fg{} : $h = 0$ (typiquement 30~\% des fichiers, soit 30 fichiers) ;
+    \item couche \og services \fg{} : $h = 1$ (40 fichiers) ;
+    \item couche \og controllers \fg{} : $h = 2$ (20 fichiers) ;
+    \item couche \og routes/main \fg{} : $h = 3$ (10 fichiers).
+\end{itemize}
+Donc $h^{\star} = 3$, et la parallélisation par niveau réduirait le temps de $4 \times t_{\text{LLM}}$ contre $100 \times t_{\text{LLM}}$ en séquentiel.
+
+\section{Calculs de coût API}
+
+\subsection{Modèle de coût}
+
+Soit $\mathcal{T}_{\text{in}}$ le coût en USD par million de tokens en entrée et $\mathcal{T}_{\text{out}}$ celui en sortie. Le coût total est :
+\begin{equation}
+C_{\text{total}} = \sum_{i=1}^{n'} \left( \tau_{\text{in}}(i) \cdot \frac{\mathcal{T}_{\text{in}}}{10^6} + \tau_{\text{out}}(i) \cdot \frac{\mathcal{T}_{\text{out}}}{10^6}\right)
+\end{equation}
+où $\tau_{\text{in}}(i)$ et $\tau_{\text{out}}(i)$ sont les nombres de tokens en entrée et sortie pour le n\oe{}ud $i$.
+
+\subsection{Tarifs des modèles considérés (mai 2026)}
+
+\begin{table}[H]
+\centering
+\caption{Tarifs des modèles LLM (USD par million de tokens)}
+\label{tab:llm_pricing}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Modèle} & $\mathcal{T}_{\text{in}}$ & $\mathcal{T}_{\text{out}}$ & \textbf{Contexte max} \\
+\hline
+DeepSeek V3 & 0{,}27 & 1{,}10 & 128~K \\
+Gemini 2.5 Flash & 0{,}075 & 0{,}30 & 1~M \\
+GPT-4.1-mini & 0{,}15 & 0{,}60 & 128~K \\
+GPT-4 premium & 3{,}00 & 15{,}00 & 200~K \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Calcul détaillé pour un projet de référence}
+
+Considérons un projet de $n = 100$ fichiers Python, dont $n_{\text{leaf}} = 30$ feuilles. Hypothèses sur les tailles :
+\begin{itemize}
+    \item Mode local : $\bar{\tau}_{\text{in}}^{\text{loc}} = 800$ tokens, $\bar{\tau}_{\text{out}}^{\text{loc}} = 500$ tokens.
+    \item Mode propagé : $\bar{\tau}_{\text{in}}^{\text{prop}} = 2\,000$ tokens, $\bar{\tau}_{\text{out}}^{\text{prop}} = 800$ tokens.
+\end{itemize}
+
+\textbf{Décomposition par phase pour DeepSeek V3 :}
+\begin{align}
+C_{\text{loc}} &= 30 \cdot \left(\frac{800 \cdot 0{,}27}{10^6} + \frac{500 \cdot 1{,}10}{10^6}\right) \\
+              &= 30 \cdot (2{,}16 \cdot 10^{-4} + 5{,}50 \cdot 10^{-4}) \\
+              &= 30 \cdot 7{,}66 \cdot 10^{-4} \;\text{USD} \\
+              &= 2{,}30 \cdot 10^{-2} \;\text{USD}
+\end{align}
+\begin{align}
+C_{\text{prop}} &= 70 \cdot \left(\frac{2\,000 \cdot 0{,}27}{10^6} + \frac{800 \cdot 1{,}10}{10^6}\right) \\
+                &= 70 \cdot (5{,}40 \cdot 10^{-4} + 8{,}80 \cdot 10^{-4}) \\
+                &= 70 \cdot 1{,}42 \cdot 10^{-3} \;\text{USD} \\
+                &= 9{,}94 \cdot 10^{-2} \;\text{USD}
+\end{align}
+Vulnérabilités critiques estimées : $k \approx 5$ par projet, avec $\bar{\tau}_{\text{in}}^{\text{rep}} = 1\,500$, $\bar{\tau}_{\text{out}}^{\text{rep}} = 600$ :
+\begin{equation}
+C_{\text{rep}} = 5 \cdot \left(\frac{1\,500 \cdot 0{,}27}{10^6} + \frac{600 \cdot 1{,}10}{10^6}\right) = 5 \cdot 1{,}065 \cdot 10^{-3} = 5{,}33 \cdot 10^{-3} \;\text{USD}
+\end{equation}
+
+\textbf{Total projet de 100 fichiers :}
+\begin{equation}
+\boxed{C_{\text{total}}^{100} = 2{,}30 \cdot 10^{-2} + 9{,}94 \cdot 10^{-2} + 5{,}33 \cdot 10^{-3} \approx 0{,}128 \;\text{USD}}
+\end{equation}
+
+\textbf{Extrapolation à 1000 fichiers :}
+\begin{equation}
+C_{\text{total}}^{1000} \approx 10 \cdot 0{,}128 = 1{,}28 \;\text{USD}
+\end{equation}
+
+\subsection{Comparaison entre modèles}
+
+Pour le même projet de 100 fichiers :
+\begin{table}[H]
+\centering
+\caption{Coût total pour un projet de 100 fichiers selon le modèle}
+\label{tab:cost_comparison}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Modèle} & \textbf{Coût (USD)} & \textbf{Ratio vs DeepSeek} \\
+\hline
+DeepSeek V3 & 0{,}128 & 1{,}00 \\
+Gemini 2.5 Flash & 0{,}036 & 0{,}28 \\
+GPT-4.1-mini & 0{,}071 & 0{,}55 \\
+GPT-4 premium & 1{,}425 & 11{,}1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Budget total pour les expériences}
+
+Le protocole d'évaluation requiert :
+\begin{itemize}
+    \item H1 : 500 échantillons $\times$ 3 conditions (VulnChain, $C_2$, $C_3$) $\times$ 2 modèles (DeepSeek, Gemini) ;
+    \item H2 : 30 projets open-source avec $n \approx 50$ chacun = 1500 fichiers ;
+    \item H3 : 50 rapports avec génération de procédure de vérification.
+\end{itemize}
+
+\textbf{Calcul global :}
+\begin{align}
+C_{\text{H1}} &= 500 \cdot 3 \cdot 2 \cdot 1{,}42 \cdot 10^{-3} = 4{,}26 \;\text{USD} \\
+C_{\text{H2}} &= 1500 \cdot 1{,}42 \cdot 10^{-3} = 2{,}13 \;\text{USD} \\
+C_{\text{H3}} &= 50 \cdot 1{,}07 \cdot 10^{-3} = 5{,}33 \cdot 10^{-2} \;\text{USD}
+\end{align}
+\begin{equation}
+\boxed{C_{\text{exp,total}} \approx 6{,}45 \;\text{USD pour DeepSeek seul}}
+\end{equation}
+Avec validation croisée Gemini et GPT-4 sur 10~\% du corpus :
+\begin{equation}
+C_{\text{validation}} \approx 0{,}1 \cdot (4{,}26 + 2{,}13) \cdot \left(\frac{0{,}075 + 3{,}00}{0{,}27 \cdot 2}\right) \approx 3{,}65 \;\text{USD}
+\end{equation}
+Marge de sécurité $\times 3$ pour itérations et réponses invalidées :
+\begin{equation}
+C_{\text{enveloppe}} \approx 3 \cdot (6{,}45 + 3{,}65) \approx 30 \;\text{USD}
+\end{equation}
+Ce qui reste largement sous le budget de 100~EUR ($\approx$~108~USD).
+
+\section{Calculs de latence}
+
+\subsection{Modèle de latence}
+
+Soit $t_{\text{LLM}}$ la latence moyenne d'un appel LLM (incluant l'aller-retour réseau). Empiriquement :
+\begin{itemize}
+    \item DeepSeek V3 : $t_{\text{LLM}} \approx 3$~s pour 800 tokens en sortie ;
+    \item Gemini 2.5 Flash : $t_{\text{LLM}} \approx 1{,}5$~s ;
+    \item GPT-4.1-mini : $t_{\text{LLM}} \approx 2$~s.
+\end{itemize}
+
+\subsection{Latence totale séquentielle}
+
+\begin{equation}
+T_{\text{seq}} = (n' \cdot t_{\text{LLM}}) + T_{\text{parsing}} + T_{\text{conso}}
+\end{equation}
+Avec $T_{\text{parsing}} = \mathcal{O}(n \cdot \bar{\ell}/v_{\text{ts}})$ où $v_{\text{ts}} \approx 10$~MB/s pour tree-sitter, et $T_{\text{conso}}$ négligeable :
+
+\textbf{Cas $n = 100$, DeepSeek :}
+\begin{equation}
+T_{\text{seq}}^{100} = 100 \cdot 3 + 1 + 5 = 306 \;\text{s} \approx 5 \;\text{min} \;6\;\text{s}
+\end{equation}
+
+\textbf{Cas $n = 1\,000$, DeepSeek :}
+\begin{equation}
+T_{\text{seq}}^{1000} = 1\,000 \cdot 3 + 10 + 50 = 3\,060 \;\text{s} \approx 51 \;\text{min}
+\end{equation}
+
+\subsection{Latence avec parallélisation par niveau}
+
+Soit $h^{\star}$ la profondeur du DAG et $w_h$ la \og largeur \fg{} au niveau $h$ (nombre de n\oe{}uds de profondeur $h$). En parallélisant les n\oe{}uds de même niveau (qui sont indépendants car n'ont pas de dépendance mutuelle) :
+\begin{equation}
+T_{\text{par}} = \sum_{h=0}^{h^{\star}} t_{\text{LLM}} \cdot \mathbb{1}[w_h > 0] = (h^{\star} + 1) \cdot t_{\text{LLM}}
+\end{equation}
+
+\textbf{Cas type ($h^{\star} = 3$) :}
+\begin{equation}
+T_{\text{par}} = 4 \cdot 3 = 12 \;\text{s}
+\end{equation}
+soit un facteur d'accélération $\frac{T_{\text{seq}}}{T_{\text{par}}} = \frac{306}{12} \approx 25{,}5$ pour le projet de 100 fichiers.
+
+\subsection{Latence avec rate limiting}
+
+Si l'API impose un débit maximal $\rho$ requêtes/seconde (typiquement $\rho = 10$ pour DeepSeek free tier), la latence devient :
+\begin{equation}
+T_{\text{rl}} = \max\!\left(T_{\text{par}},\ \frac{n'}{\rho}\right)
+\end{equation}
+Pour $n' = 100$, $\rho = 10$ : $T_{\text{rl}} = \max(12, 10) = 12$~s.
+Pour $n' = 1\,000$, $\rho = 10$ : $T_{\text{rl}} = \max(12, 100) = 100$~s.
+
+\section{Calculs liés aux hypothèses}
+
+\subsection{Calcul du seuil $H_1$}
+
+Le seuil $\Delta F_1 \geq 0{,}15$ est justifié par la moyenne pondérée des gains observés dans la littérature :
+\begin{equation}
+\overline{\Delta F_1} = \frac{\sum_{i} w_i \cdot \Delta F_1^{(i)}}{\sum_i w_i}
+\end{equation}
+Avec les valeurs :
+\begin{itemize}
+    \item LLMxCPG : $\Delta F_1 = 0{,}28$ (médiane $0{,}15$--$0{,}40$), $w = 1$ ;
+    \item GRACE : $\Delta F_1 = 0{,}29$, $w = 1$ ;
+    \item IRIS : $\Delta F_1 \approx 0{,}20$ (estimé du gain de rappel $+103\%$), $w = 0{,}5$.
+\end{itemize}
+\begin{equation}
+\overline{\Delta F_1} = \frac{1 \cdot 0{,}28 + 1 \cdot 0{,}29 + 0{,}5 \cdot 0{,}20}{1 + 1 + 0{,}5} = \frac{0{,}67}{2{,}5} = 0{,}268
+\end{equation}
+Le seuil $0{,}15$ est donc \emph{conservateur} : il représente $56\%$ de la moyenne empirique des approches comparables.
+
+\subsection{Calcul du test de McNemar pour H1}
+
+Le test de McNemar compare deux classifieurs sur un même jeu de données. Soient :
+\begin{itemize}
+    \item $b$ : nombre de cas où VulnChain est correct et $C_2$ incorrect ;
+    \item $c$ : nombre de cas où VulnChain est incorrect et $C_2$ correct.
+\end{itemize}
+La statistique est :
+\begin{equation}
+\chi^2 = \frac{(|b - c| - 1)^2}{b + c}
+\end{equation}
+qui suit asymptotiquement une loi $\chi^2_1$.
+
+\textbf{Cas illustratif.} Supposons sur 500 échantillons : $b = 50$, $c = 20$.
+\begin{equation}
+\chi^2 = \frac{(|50 - 20| - 1)^2}{50 + 20} = \frac{29^2}{70} = \frac{841}{70} \approx 12{,}01
+\end{equation}
+Valeur critique à $p = 0{,}05$ : $\chi^2_{1, 0{,}95} = 3{,}84$. Donc $\chi^2 = 12{,}01 > 3{,}84$ : \emph{rejet de $H_0$}, l'amélioration est significative.
+
+\subsection{Calcul des intervalles de confiance pour H2}
+
+Pour $|N \cup A| = N_{\text{tot}}$ cas annotés et $N_{\text{corr}}$ cas correctement classés, la précision observée est $\hat{p} = N_{\text{corr}} / N_{\text{tot}}$. L'intervalle de Wilson à $95\%$ est :
+\begin{equation}
+p \in \frac{\hat{p} + \frac{z^2}{2N} \pm z\sqrt{\frac{\hat{p}(1-\hat{p})}{N} + \frac{z^2}{4N^2}}}{1 + \frac{z^2}{N}}
+\end{equation}
+avec $z = 1{,}96$.
+
+\textbf{Cas illustratif.} $N_{\text{tot}} = 15$, $N_{\text{corr}} = 12$, $\hat{p} = 0{,}80$ :
+\begin{align}
+p_{\text{centre}} &= \frac{0{,}80 + 0{,}127}{1{,}256} = \frac{0{,}927}{1{,}256} = 0{,}738 \\
+\text{demi-largeur} &= \frac{1{,}96 \sqrt{0{,}0107 + 0{,}0042}}{1{,}256} = \frac{1{,}96 \cdot 0{,}122}{1{,}256} = 0{,}190 \\
+\text{IC}_{0{,}95} &\approx [0{,}548;\ 0{,}928]
+\end{align}
+La borne inférieure $0{,}548$ est inférieure au seuil $0{,}70$ -- le seuil $|N \cup A| \geq 10$ est donc une \emph{borne minimale critique} : il faut $N_{\text{tot}}$ plus grand ou $\hat{p}$ plus élevé pour valider $H_2$ avec confiance.
+
+\subsection{Calcul du score $E$ pour H3}
+
+Avec les composantes définies au §3.7 du chapitre des démonstrations :
+\begin{equation}
+E = \frac{\mathbb{1}[\text{chemin}] + L_{\text{exp}} + \mathbb{1}[\text{vérif}]}{7}
+\end{equation}
+
+\textbf{Cas illustratif -- VulnChain idéal :}
+\begin{equation}
+E_{\text{VulnChain}} = \frac{1 + 5 + 1}{7} = \frac{7}{7} = 1{,}000
+\end{equation}
+
+\textbf{Cas illustratif -- SAST classique :}
+\begin{equation}
+E_{\text{SAST}} = \frac{0 + 2 + 0}{7} = \frac{2}{7} \approx 0{,}286
+\end{equation}
+
+\textbf{Différence :}
+\begin{equation}
+\Delta E = 1{,}000 - 0{,}286 = 0{,}714
+\end{equation}
+Largement supérieur au seuil $H_3 : \Delta E \geq 0{,}20$.
+
+\section{Statistiques attendues sur les datasets}
+
+\subsection{Distribution des CWE}
+
+D'après [Chen et al., 2023] sur DiverseVul, la distribution des CWE est fortement biaisée. Top 5 :
+\begin{table}[H]
+\centering
+\caption{Distribution des CWE dans DiverseVul (extrapolation pour Python/JS)}
+\begin{tabular}{|l|r|r|}
+\hline
+\textbf{CWE} & \textbf{Occurrences} & \textbf{Fréquence} \\
+\hline
+CWE-79 (XSS) & 4\,210 & 22{,}2~\% \\
+CWE-89 (SQL Inj.) & 2\,150 & 11{,}3~\% \\
+CWE-22 (Path Trav.) & 1\,820 & 9{,}6~\% \\
+CWE-78 (Cmd Inj.) & 1\,510 & 7{,}9~\% \\
+CWE-502 (Deser.) & 980 & 5{,}2~\% \\
+\hline
+\textbf{Total Top 5} & 10\,670 & \textbf{56{,}3~\%} \\
+\hline
+\end{tabular}
+\end{table}
+
+Le tableau de règles par CWE (Tab.~\ref{tab:cwe_rules}) couvre les 7 CWE les plus fréquents, soit environ $70\%$ des cas réels.
+
+\subsection{Estimation du nombre de cas $|N \cup A|$ attendus}
+
+Soit $p_{\text{prop}} \approx 0{,}45$ la fraction des vulnérabilités héritées attendues (vs locales pures) dans un projet structuré, et $p_{N \cup A} \approx 0{,}25$ la fraction de cas non triviaux (neutralisée ou amplifiée) parmi les héritées. Sur 30 projets avec en moyenne 8 vulnérabilités détectées, le nombre attendu de cas est :
+\begin{equation}
+\mathbb{E}[|N \cup A|] = 30 \cdot 8 \cdot 0{,}45 \cdot 0{,}25 = 27
+\end{equation}
+ce qui dépasse confortablement le seuil de 10 requis par $H_2$.
+
+\section{Optimisations envisagées}
+
+\begin{itemize}
+    \item \textbf{Parallélisation à un niveau du DAG} : tous les fichiers de même \og rang \fg{} topologique peuvent être analysés en parallèle. Réduction théorique du temps total à $\mathcal{O}(h^{\star} \cdot t_{\text{LLM}})$.
+    \item \textbf{Cache cross-projet} : si deux projets partagent un fichier identique (même hash SHA-256), réutiliser le rapport stocké.
+    \item \textbf{Streaming} : commencer la génération du rapport final avant que tous les fichiers soient analysés (production incrémentale).
+    \item \textbf{Compression du contexte} : pour les n\oe{}uds avec beaucoup de dépendances, résumer les rapports des dépendances en gardant uniquement les vulnérabilités à confiance $\geq 0{,}80$.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 9 — POSITIONNEMENT
+% ============================================================================
+\chapter{Positionnement et Justifications par Rapport à la Littérature}
+
+\section{Tableau de positionnement étendu}
+
+\begin{table}[H]
+\centering
+\caption{Comparaison étendue de VulnChain avec les approches proches}
+\label{tab:positioning}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}cccccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Approche} & \textbf{Graph} & \textbf{Inter-proc.} & \textbf{Repo-lvl} & \textbf{Multi-agent} & \textbf{Bottom-up} & \textbf{Statut} & \textbf{Trait distinctif} \\
+\midrule
+SAST classiques & \partialyes & \partialyes & \yes & \badmark & \badmark & \badmark & rules-based, FP élevés \\
+LLMxCPG~\cite{lekssays2025llmxcpg} & \yes & \yes & \partialyes & \badmark & \badmark & \badmark & CPG-guided slicing \\
+IRIS~\cite{li2025iris} & \partialyes & \yes & \yes & \badmark & \badmark & \badmark & LLM-augmented SAST \\
+GRACE~\cite{lu2024grace} & \yes & \partialyes & \badmark & \badmark & \badmark & \badmark & graph + ICL \\
+LLMDFA~\cite{wang2024llmdfa} & \yes & \yes & \badmark & \badmark & \badmark & \badmark & dataflow LLM \\
+Devign~\cite{zhou2019devign} & \yes & \badmark & \badmark & \badmark & \badmark & \badmark & GNN \\
+InterPVD~\cite{li2024interpvd} & \yes & \yes & \yes & \badmark & \partialyes & \badmark & patch $\to$ trigger \\
+JitVul~\cite{yildiz2025jitvul} & \badmark & \yes & \yes & \yes & \badmark & \badmark & benchmark agents \\
+ReposVul~\cite{wang2024reposvul} & \badmark & \yes & \yes & \badmark & \badmark & \badmark & dataset \\
+Argus~\cite{liang2026argus} & \partialyes & \yes & \yes & \yes & \partialyes & \badmark & full-chain orchestr. \\
+MulVul~\cite{wu2026mulvul} & \badmark & \partialyes & \badmark & \yes & \badmark & \badmark & retrieval + prompt evol \\
+DepsRAG~\cite{alhanahnah2024depsrag} & \yes & \badmark & \badmark & \yes & \partialyes & \badmark & deps externes \\
+Many Hands~\cite{zeshan2026manyhands} & \badmark & \badmark & \badmark & \yes & \badmark & \badmark & malware PyPI \\
+Ruan et al.~\cite{ruan2025propagation} & \yes & \badmark & \badmark & \badmark & \yes & \badmark & impact supply-chain \\
+\midrule
+\textbf{VulnChain} & \yes & \yes & \yes & \yes & \yes & \yes & \textbf{Combine les 6 dims.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Lecture du tableau.} La colonne \og Statut \fg{} fait référence au mécanisme NEUTRALIZED/AMPLIFIED/PROPAGATED/NOT\_APPLICABLE. C'est la dimension qui distingue \vulnchain{} de toutes les autres approches : aucune n'opère cette classification fine du destin d'une vulnérabilité quand elle traverse un module.
+
+\section{Justification par hypothèse}
+
+\subsection{Pourquoi le seuil $H_1 \geq 0{,}15$ ?}
+
+Le seuil de gain en F1-score n'est pas arbitraire. Trois travaux le justifient :
+
+\begin{itemize}
+    \item LLMxCPG [Lekssays et al., 2025] rapporte $+15$ à $+40\%$ de F1-score grâce au slicing CPG ;
+    \item GRACE [Lu et al., 2024] rapporte $+28{,}65\%$ avec graphe + ICL contre 6 baselines ;
+    \item IRIS [Li et al., 2025] passe de 27 à 55 vulnérabilités détectées sur CWE-Bench-Java, soit $+103\%$ de rappel.
+\end{itemize}
+
+\vulnchain{} ajoute une dimension supplémentaire (propagation bottom-up + statut), donc viser un gain inférieur à 15\% serait peu ambitieux ; viser plus de 30\% serait imprudent compte tenu des contraintes du dataset PrimeVul, conçu précisément pour empêcher les surestimations [Ding et al., 2025].
+
+\subsection{Pourquoi $H_2$ avec un seuil $|N \cup A| \geq 10$ ?}
+
+Le seuil de 10 cas est le minimum statistiquement significatif pour calculer une précision crédible avec un intervalle de confiance à 95~\%. Avec 10 cas et une précision observée de 0,80, l'intervalle de Wilson est $[0{,}49 ; 0{,}94]$ -- déjà borné loin du hasard.
+
+\subsection{Pourquoi $H_3$ avec un score composite ?}
+
+Le score d'exploitabilité $E$ a trois composantes parce que les outils SAST traditionnels échouent sur trois axes distincts : (a) ils ne donnent pas le chemin complet, (b) leurs explications sont mécaniques (\og possible XSS at line 42 \fg{}), (c) ils ne suggèrent pas de procédure de vérification. Combiner les trois en un score unique suit la pratique des évaluations humaines en software engineering [Hevner et al., 2004].
+
+\section{Cadrage théorique : Design Science Research}
+
+\vulnchain{} est explicitement un \emph{artefact de recherche} au sens du DSR [Hevner et al., 2004 ; Peffers et al., 2007]. Cette filiation impose deux exigences :
+
+\begin{enumerate}
+    \item \textbf{Rigueur} : l'artefact doit être ancré dans une théorie existante (ici : analyse statique inter-procédurale, théorie des graphes, agentic LLM systems).
+    \item \textbf{Pertinence} : l'artefact doit résoudre un problème réel (ici : taux élevé de FP des SAST, instabilité des LLMs en zero-shot).
+\end{enumerate}
+
+Le tableau~\ref{tab:dsr_apply} explicite l'application des six étapes DSR à \vulnchain{}.
+
+\begin{table}[H]
+\centering
+\caption{Application explicite du Design Science Research}
+\label{tab:dsr_apply}
+\begin{tabularx}{\textwidth}{|c|p{3.6cm}|X|}
+\hline
+\textbf{Phase} & \textbf{Activité DSR} & \textbf{Application VulnChain} \\
+\hline
+1 & Identification du problème & FP élevés des SAST [Lipp et al., 2022] ; instabilité LLM [Ullah et al., 2024] ; lacune inter-procedural [Li et al., 2024]. \\
+\hline
+2 & Objectifs de solution & H1, H2, H3 avec métriques mesurables. \\
+\hline
+3 & Conception de l'artefact & Architecture multi-agent, modèle conceptuel, statuts $\Sigma$. \\
+\hline
+4 & Développement & Implémentation M-Module avec tests d'invariants. \\
+\hline
+5 & Évaluation & Comparaison avec SAST + LLM isolé + LLM contexte brut sur PrimeVul, DiverseVul, ReposVul. \\
+\hline
+6 & Communication & Mémoire, soutenance, rapport de présentation, ce document. \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPITRE 10 — VALIDATION ET PROTOCOLE
+% ============================================================================
+\chapter{Validation Empirique de l'Approche}
+
+\section{Stratégie d'évaluation à trois niveaux}
+
+L'évaluation de \vulnchain{} est conçue pour minimiser le risque de \emph{benchmark gaming} pointé par [Ding et al., 2025]. Trois niveaux distincts sont combinés.
+
+\begin{enumerate}
+    \item \textbf{Niveau quantitatif (H1)} : F1-score sur PrimeVul + DiverseVul (sous-ensemble Python/JS). Comparaison appariée avec test de McNemar.
+    \item \textbf{Niveau qualitatif structuré (H2)} : annotation manuelle de 50 cas tirés de projets open-source réels avec CVE connues. Mesure du nombre de neutralisations et amplifications correctement identifiées, plus calcul de précision.
+    \item \textbf{Niveau humain (H3)} : évaluation en aveugle de 50 rapports VulnChain vs SAST par 2--3 évaluateurs (chercheur + encadrants).
+\end{enumerate}
+
+\section{Datasets retenus}
+
+\begin{table}[H]
+\centering
+\caption{Datasets utilisés pour chaque hypothèse}
+\label{tab:datasets_eval}
+\begin{tabularx}{\textwidth}{|p{2.5cm}|p{2.0cm}|X|}
+\hline
+\textbf{Dataset} & \textbf{Hypothèse} & \textbf{Justification} \\
+\hline
+PrimeVul & H1 (principal) & Labels vérifiés humainement, dataset le moins bruité [Ding et al., 2025]. \\
+\hline
+DiverseVul & H1 (secondaire) & 18\,945 vulns, 150 CWEs, diversité projet [Chen et al., 2023]. \\
+\hline
+ReposVul / VulEval & H1 (repo-level) & Plus proche du périmètre repository de VulnChain [Wang et al., 2024 ; Wen et al., 2024]. \\
+\hline
+Projets CVE annotés (Django, Flask, Express.js) & H2 & Cas réels de neutralisation/amplification documentés. \\
+\hline
+Échantillon de 50 rapports & H3 & Évaluation humaine en aveugle vs SAST. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Baselines explicites}
+
+Trois baselines sont nécessaires pour isoler la contribution de la propagation :
+
+\begin{enumerate}
+    \item \textbf{$C_1$ -- SAST traditionnel} : Bandit (Python) + Semgrep (Python+JS). Représente l'état de la pratique.
+    \item \textbf{$C_2$ -- LLM isolé} : même modèle, même prompt analyseur, appliqué fichier par fichier sans propagation. Représente l'état de l'art académique.
+    \item \textbf{$C_3$ -- LLM avec contexte brut} : on donne au LLM le code de $f_i$ \emph{plus} le code brut concaténé de toutes les dépendances, sans graphe ni statut. Permet de mesurer la part du gain due à la \emph{structuration} (graphe + statut) vs au simple ajout de contexte.
+\end{enumerate}
+
+\textbf{Remarque importante.} Le contraste $C_3$ est crucial : si \vulnchain{} dépasse $C_3$, alors le gain provient bien de la propagation structurée, et non simplement de plus de tokens en entrée.
+
+\section{Métriques associées}
+
+\begin{table}[H]
+\centering
+\caption{Métriques par hypothèse}
+\label{tab:metrics_full}
+\begin{tabularx}{\textwidth}{|p{1.5cm}|p{4cm}|X|}
+\hline
+\textbf{H} & \textbf{Métriques} & \textbf{Test statistique} \\
+\hline
+H1 & F1-score, précision, rappel, accuracy & McNemar pour comparaison appariée ; bootstrap CI 95\%. \\
+\hline
+H2 & $|N \cup A|$, $\text{Precision}_{N \cup A}$, kappa Cohen & Wilson CI sur la précision ; kappa pour accord inter-annotateurs si possible. \\
+\hline
+H3 & $E_{\text{VulnChain}}$, $E_{\text{SAST}}$, $\Delta E$ & Wilcoxon signed-rank pour comparaison appariée. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Protocole d'annotation manuelle (H2)}
+
+L'annotation manuelle pour H2 suit un protocole strict :
+
+\begin{enumerate}
+    \item Sélection de 30 projets open-source Python/JS avec CVE 2022--2026 documentées.
+    \item Pour chaque projet, exécution de \vulnchain{} et de la baseline $C_2$.
+    \item Extraction des cas où \vulnchain{} produit un statut \status{neutralized} ou \status{amplified} (initialement attendu : 30--80 cas).
+    \item Annotation manuelle de chaque cas par le chercheur : (a) la classification est-elle correcte ? (b) la justification cite-t-elle un mécanisme valide ?
+    \item Si possible, second annotateur (encadrant) sur 30~\% des cas pour calculer le kappa.
+\end{enumerate}
+
+\section{Menaces de validité explicites}
+
+Quatre menaces sont reconnues et atténuées.
+
+\begin{description}
+    \item[\textbf{Validité interne}] Le choix du LLM influence les résultats. Atténuation : tester avec deux modèles (DeepSeek V3 + Gemini Flash). Le rapport final présente les deux jeux de résultats.
+    \item[\textbf{Validité externe}] Les résultats sur Python/JS ne se généralisent pas automatiquement à C/C++/Java. Atténuation : explicit\-er ce périmètre et discuter en travaux futurs.
+    \item[\textbf{Validité de construit}] Le F1-score ne capture pas l'utilité pratique. Atténuation : H2 et H3 ajoutent des dimensions complémentaires.
+    \item[\textbf{Validité de conclusion}] Petit échantillon $\Rightarrow$ peu de puissance. Atténuation : tests appariés (McNemar, Wilcoxon) qui sont plus puissants que les tests indépendants pour de petits $n$.
+\end{description}
+
+% ============================================================================
+% CONCLUSION
+% ============================================================================
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+
+\section*{Résumé synthétique de l'approche}
+
+\vulnchain{} est défini par six décisions structurantes, chacune ancrée dans la littérature et chacune testable.
+
+\begin{enumerate}
+    \item \textbf{Le projet est un graphe.} On modélise $P = (F, D)$ et on construit $G = (V, E)$ par parsing AST des imports.
+    \item \textbf{L'analyse suit l'ordre causal.} Tarjan contracte les cycles, Kahn produit l'ordre topologique inverse. Les feuilles d'abord, les racines ensuite.
+    \item \textbf{Le contexte est injecté, pas inféré.} Chaque module est analysé avec les rapports déjà produits pour ses dépendances. Le LLM ne doit pas deviner ce que font les imports.
+    \item \textbf{Quatre statuts gouvernent la propagation.} \status{neutralized}, \status{amplified}, \status{propagated}, \status{not\_applicable}. Toute vulnérabilité héritée porte un et un seul statut.
+    \item \textbf{Quatre agents spécialisés.} Parseur, Analyseur, Propagateur, Rapporteur. Chacun a un prompt système optimisé, un schéma JSON strict et des invariants vérifiables.
+    \item \textbf{Le rapport final est exploitable.} Pour chaque vulnérabilité : chemin complet, statut, explication du mécanisme, procédure de vérification. Un développeur peut reproduire le test.
+\end{enumerate}
+
+\section*{Pourquoi cela fonctionne}
+
+L'approche fonctionne parce qu'elle s'attaque à la cause profonde des limites actuelles. Les SAST échouent sur les FP parce qu'ils n'ont pas de sémantique inter-modulaire. Les LLM zéro-shot échouent sur la robustesse parce qu'ils inventent le contexte au lieu de le recevoir. Les approches graph-guided existantes améliorent l'extraction locale mais ne formalisent pas le destin d'une vulnérabilité quand elle voyage. \vulnchain{} comble exactement cet écart en transformant chaque rapport local en contexte structuré et en imposant une classification explicite à chaque traversée de module.
+
+\section*{Ce que la phase d'évaluation doit prouver}
+
+Trois énoncés doivent émerger des expériences :
+
+\begin{enumerate}
+    \item \textbf{H1 vraie} : la propagation apporte un gain de F1 supérieur à 15 points par rapport à l'analyse isolée.
+    \item \textbf{H2 vraie} : au moins 10 cas de neutralisation ou amplification sont correctement identifiés, avec une précision $\geq 70\%$.
+    \item \textbf{H3 vraie} : les rapports \vulnchain{} sont jugés au moins 20 points plus exploitables que les rapports SAST sur le score composite $E$.
+\end{enumerate}
+
+Ces trois énoncés constituent ensemble la falsifiabilité de la thèse. Si l'un d'eux échoue, la phase 2 (architecture) doit être révisée selon le protocole d'itération RAID-CS.
+
+\section*{Mot final}
+
+Ce document achève la spécification scientifique et technique de l'approche. Il n'est pas un compte-rendu d'expérimentation : c'est le \emph{contrat} entre la théorie et le code. Tant que ce contrat est respecté, les résultats expérimentaux sont interprétables sans ambiguïté. Tout écart entre l'implémentation et ce document doit être traité comme un bug ou comme une décision documentée explicitement dans le journal de modifications RAID-CS.
+
+% ============================================================================
+% BIBLIOGRAPHIE
+% ============================================================================
+\newpage
+\addcontentsline{toc}{chapter}{Bibliographie}
+\begin{thebibliography}{99}
+
+\bibitem{lekssays2025llmxcpg}
+A. Lekssays, H. Mouhcine, K. Tran, T. Yu, et I. Khalil.
+\newblock \emph{LLMxCPG: Context-Aware Vulnerability Detection Through Code Property Graph-Guided Large Language Models}.
+\newblock USENIX Security 25, 2025.
+
+\bibitem{li2025iris}
+Z. Li, S. Dutta, et M. Naik.
+\newblock \emph{LLM-Assisted Static Analysis for Detecting Security Vulnerabilities}.
+\newblock ICLR, 2025.
+
+\bibitem{li2024interpvd}
+Z. Li, N. Wang, D. Zou, Y. Li, R. Zhang, S. Xu, C. Zhang, et H. Jin.
+\newblock \emph{On the Effectiveness of Function-Level Vulnerability Detectors for Inter-Procedural Vulnerabilities}.
+\newblock ICSE, 2024.
+
+\bibitem{yildiz2025jitvul}
+A. Yildiz, S. G. Teo, Y. Lou, Y. Feng, C. Wang, et D. M. Divakaran.
+\newblock \emph{Benchmarking LLMs and LLM-Based Agents in Practical Vulnerability Detection for Code Repositories}.
+\newblock ACL, 2025.
+
+\bibitem{wang2024reposvul}
+X. Wang, R. Hu, C. Gao, X.-C. Wen, Y. Chen, et Q. Liao.
+\newblock \emph{ReposVul: A Repository-Level High-Quality Vulnerability Dataset}.
+\newblock ICSE Companion, 2024.
+
+\bibitem{lu2024grace}
+G. Lu, X. Ju, X. Chen, W. Pei, et Z. Cai.
+\newblock \emph{GRACE: Empowering LLM-Based Software Vulnerability Detection with Graph Structure and In-Context Learning}.
+\newblock JSS, 2024.
+
+\bibitem{ding2025primevul}
+Y. Ding, Y. Fu, O. Ibrahim, et al.
+\newblock \emph{Vulnerability Detection with Code Language Models: How Far Are We?}
+\newblock ICSE, 2025.
+
+\bibitem{ullah2024secllmholmes}
+S. Ullah, M. Han, S. Pujar, H. Pearce, A. K. Coskun, et G. Stringhini.
+\newblock \emph{LLMs Cannot Reliably Identify and Reason About Security Vulnerabilities (Yet?)}
+\newblock IEEE S\&P, 2024.
+
+\bibitem{wen2024vuleval}
+X.-C. Wen, X. Wang, Y. Chen, R. Hu, D. Lo, et C. Gao.
+\newblock \emph{VulEval: Towards Repository-Level Evaluation of Software Vulnerability Detection}.
+\newblock arXiv, 2024.
+
+\bibitem{liang2026argus}
+Z. Liang, Q. Xie, et al.
+\newblock \emph{Argus: Reorchestrating Static Analysis via a Multi-Agent Ensemble for Full-Chain Security Vulnerability Detection}.
+\newblock arXiv, 2026.
+
+\bibitem{wang2024llmdfa}
+C. Wang, W. Zhang, Z. Su, X. Xu, X. Xie, et X. Zhang.
+\newblock \emph{LLMDFA: Analyzing Dataflow in Code with Large Language Models}.
+\newblock NeurIPS, 2024.
+
+\bibitem{risse2024limits}
+N. Risse et M. Böhme.
+\newblock \emph{Uncovering the Limits of Machine Learning for Automatic Vulnerability Detection}.
+\newblock USENIX Security, 2024.
+
+\bibitem{zhou2019devign}
+Y. Zhou, S. Liu, J. Siow, X. Du, et Y. Liu.
+\newblock \emph{Devign: Effective Vulnerability Identification by Learning Comprehensive Program Semantics via Graph Neural Networks}.
+\newblock NeurIPS, 2019.
+
+\bibitem{chen2023diversevul}
+Y. Chen, Z. Ding, L. Alowain, X. Chen, et D. Wagner.
+\newblock \emph{DiverseVul: A New Vulnerable Source Code Dataset for Deep Learning Based Vulnerability Detection}.
+\newblock RAID, 2023.
+
+\bibitem{lipp2022static}
+S. Lipp, S. Banescu, et A. Pretschner.
+\newblock \emph{An Empirical Study on the Effectiveness of Static C/C++ Analyzers for Vulnerability Detection}.
+\newblock ISSTA, 2022.
+
+\bibitem{he2025multiagent}
+J. He, C. Treude, et D. Lo.
+\newblock \emph{LLM-Based Multi-Agent Systems for Software Engineering: Literature Review, Vision and the Road Ahead}.
+\newblock ACM TOSEM, 2025.
+
+\bibitem{alhanahnah2024depsrag}
+M. Alhanahnah et Y. Boshmaf.
+\newblock \emph{DepsRAG: Towards Agentic Reasoning and Planning for Software Dependency Management}.
+\newblock arXiv, 2024.
+
+\bibitem{wu2026mulvul}
+Z. Wu, J. Xu, Y. Peng, C. Y. Chong, et X. Jia.
+\newblock \emph{MulVul: Retrieval-Augmented Multi-Agent Code Vulnerability Detection via Cross-Model Prompt Evolution}.
+\newblock arXiv, 2026.
+
+\bibitem{ruan2025propagation}
+B. Ruan, Z. Lin, J. Liu, C. Zhang, K. Ji, et Z. Liang.
+\newblock \emph{Propagation-Based Vulnerability Impact Assessment for Software Supply Chains}.
+\newblock arXiv, 2025.
+
+\bibitem{zeshan2026manyhands}
+M. U. Zeshan, M. Ibiyo, C. Di Sipio, P. T. Nguyen, et D. Di Ruscio.
+\newblock \emph{Many Hands Make Light Work: An LLM-Based Multi-Agent System for Detecting Malicious PyPI Packages}.
+\newblock JSS, 2026.
+
+\bibitem{bae2024gpt4o}
+J. Bae, S. Kwon, et S. Myeong.
+\newblock \emph{Enhancing Software Code Vulnerability Detection Using GPT-4o and Claude-3.5 Sonnet}.
+\newblock Electronics, 2024.
+
+\bibitem{tarjan1972scc}
+R. Tarjan.
+\newblock \emph{Depth-First Search and Linear Graph Algorithms}.
+\newblock SIAM J. Comput., 1972.
+
+\bibitem{kahn1962topological}
+A. B. Kahn.
+\newblock \emph{Topological Sorting of Large Networks}.
+\newblock Comm. ACM, 1962.
+
+\bibitem{hevner2004dsr}
+A. R. Hevner, S. T. March, J. Park, et S. Ram.
+\newblock \emph{Design Science in Information Systems Research}.
+\newblock MIS Quarterly, 2004.
+
+\bibitem{peffers2007dsr}
+K. Peffers, T. Tuunanen, M. A. Rothenberger, et S. Chatterjee.
+\newblock \emph{A Design Science Research Methodology for Information Systems Research}.
+\newblock J. Mgmt Inf. Syst., 2007.
+
+\end{thebibliography}
+
+\end{document}

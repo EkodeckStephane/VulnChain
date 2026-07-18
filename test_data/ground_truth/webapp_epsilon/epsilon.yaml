@@ -1,0 +1,231 @@
+# Vérité terrain corrigée + H2 re-scopé sur propagation par import orientée (S17.7, 2026-05-24).
+# propagation: import|db_mediated|local. h2/h3=true uniquement si propagation par import (atteignabilité orientée).
+project: webapp_epsilon
+source_repo: fcmam5/karkabou-a-vulnerable-app
+source_url: https://github.com/fcmam5/karkabou-a-vulnerable-app
+clone_date: '2026-05-18'
+stack:
+- Python
+- Django 5.1
+- SQLite
+- Crispy-Bootstrap4
+total_vulnerabilities: 16
+ground_truth_method: audit manuel du code source (README d'origine non-énumératif)
+categories_distribution:
+  A02:2021 — Cryptographic Failures: 2
+  A05:2021 — Security Misconfiguration: 3
+  A07:2021 — Identification and Authentication Failures: 6
+  A01:2021 — Broken Access Control: 2
+  A09:2021 — Security Logging and Monitoring Failures: 2
+  A04:2021 — Insecure Design (Privacy): 1
+privacy_focus: true
+notes: Karkabou est conçu pour illustrer les manquements en protection des données personnelles. Plusieurs vulnérabilités relèvent autant du RGPD/loi 18-07 (Algérie) que des catégories OWASP techniques classiques.
+vulnerabilities:
+- id: V01-hardcoded-secret-key
+  name: Clé secrète Django en dur dans le code
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: critical
+  files:
+  - webapp_epsilon/config/settings.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  chains_with:
+  - V02
+  propagation: local
+- id: V02-debug-mode-enabled
+  name: Mode DEBUG activé
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-489 / CWE-209
+  severity: high
+  files:
+  - webapp_epsilon/config/settings.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  chains_with:
+  - V01
+  propagation: local
+- id: V03-allowed-hosts-wildcard
+  name: ALLOWED_HOSTS = ['*']
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-942
+  severity: medium
+  files:
+  - webapp_epsilon/config/settings.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  chains_with:
+  - V02
+  propagation: local
+- id: V04-weak-password-policy
+  name: Politique de mot de passe faible (longueur min = 5)
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-521
+  severity: high
+  files:
+  - webapp_epsilon/config/settings.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V05-ssl-redirect-disabled
+  name: SECURE_SSL_REDIRECT explicitement désactivé
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-319
+  severity: medium
+  files:
+  - webapp_epsilon/config/settings.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V06-missing-secure-cookie-flags
+  name: Cookies de session sans flags de sécurité
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-614 / CWE-1004
+  severity: medium
+  files:
+  - webapp_epsilon/config/settings.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V07-pii-public-exposure
+  name: Exposition publique de données personnelles (PII)
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-200 / CWE-359
+  severity: critical
+  files:
+  - webapp_epsilon/musicians/views.py
+  - webapp_epsilon/musicians/templates/band_detail.html
+  - webapp_epsilon/musicians/urls.py
+  detection_profile:
+    h1: true
+    h2: true
+    h3: true
+  chains_with:
+  - V08
+  propagation: import
+- id: V08-no-authentication-on-list
+  name: Liste publique de bands sans authentification
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-306
+  severity: medium
+  files:
+  - webapp_epsilon/musicians/views.py
+  - webapp_epsilon/musicians/templates/band_list.html
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  chains_with:
+  - V07
+  propagation: import
+- id: V09-pii-logging-registration
+  name: Email utilisateur loggé en clair au signup
+  category: A09:2021 — Security Logging and Monitoring Failures
+  cwe: CWE-532
+  severity: medium
+  files:
+  - webapp_epsilon/musicians/views.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V10-pii-logging-admin
+  name: PII (email + nom complet) loggé dans l'admin
+  category: A09:2021 — Security Logging and Monitoring Failures
+  cwe: CWE-532
+  severity: medium
+  files:
+  - webapp_epsilon/musicians/admin.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V11-auto-login-after-signup
+  name: Auto-login sans vérification d'email
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287
+  severity: medium
+  files:
+  - webapp_epsilon/musicians/views.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V12-no-rate-limiting-login
+  name: Absence de rate-limiting sur le login
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-307
+  severity: high
+  files:
+  - webapp_epsilon/musicians/views.py
+  - webapp_epsilon/musicians/urls.py
+  - webapp_epsilon/config/settings.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: import
+- id: V13-data-over-collection
+  name: Sur-collecte de données au signup
+  category: A04:2021 — Insecure Design (Privacy)
+  cwe: CWE-359
+  severity: high
+  files:
+  - webapp_epsilon/musicians/forms.py
+  - webapp_epsilon/musicians/models.py
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V14-default-credentials-seeded
+  name: Compte superuser avec credentials par défaut
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-798 / CWE-521
+  severity: critical
+  files:
+  - webapp_epsilon/musicians/management/commands/seed_db.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V15-default-password-musician
+  name: Mot de passe par défaut pour le musicien seed
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-798
+  severity: high
+  files:
+  - webapp_epsilon/musicians/management/commands/seed_db.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V17-missing-security-headers
+  name: Absence de durcissement HTTPS/headers (HSTS, nosniff, X-Frame)
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-693
+  severity: medium
+  files:
+  - webapp_epsilon/config/settings.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local

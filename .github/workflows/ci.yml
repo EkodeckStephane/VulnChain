@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e '.[llm,eval,viz,dev]'
+      - run: ruff check src/vulnchain scripts experimentations/v13/stats_analysis.py experimentations/v13/extended_analysis_v5.py
+      - run: mypy src/vulnchain
+      - run: pytest -q

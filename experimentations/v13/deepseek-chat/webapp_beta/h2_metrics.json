@@ -1,0 +1,31 @@
+{
+  "project_id": "webapp_beta",
+  "model": "deepseek-chat",
+  "scope": "analyzed-files (graph nodes)",
+  "n_paths_raw": 3,
+  "n_relations_all_cwe": 3,
+  "n_relations_propagable": 3,
+  "relations_by_cwe": {
+    "CWE-601": 1,
+    "CWE-79": 2
+  },
+  "gt_import_chains": 5,
+  "gt_import_chains_found": 0,
+  "relations": [
+    [
+      "CWE-601",
+      "app/login/LoginForm.tsx",
+      "app/login/page.tsx"
+    ],
+    [
+      "CWE-79",
+      "app/login/LoginForm.tsx",
+      "app/login/page.tsx"
+    ],
+    [
+      "CWE-79",
+      "app/products/[id]/ProductDetailClient.tsx",
+      "app/products/[id]/page.tsx"
+    ]
+  ]
+}

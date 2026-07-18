@@ -1,0 +1,1032 @@
+\documentclass[12pt,a4paper]{report}
+
+% ============================================================================
+% PACKAGES
+% ============================================================================
+\usepackage[top=2cm,bottom=2cm,left=2.5cm,right=2.5cm,headheight=15pt]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{hyperref}
+\usepackage[babel=true]{csquotes}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{url}
+\usepackage{textcomp}
+\usepackage[bottom]{footmisc}
+
+% ============================================================================
+% CONFIGURATION
+% ============================================================================
+\definecolor{uy1blue}{RGB}{0,51,102}
+\definecolor{vulnred}{RGB}{190,30,45}
+\definecolor{safegreen}{RGB}{39,150,80}
+\definecolor{warnorange}{RGB}{220,120,20}
+\definecolor{softblue}{RGB}{225,238,250}
+\definecolor{softred}{RGB}{252,232,232}
+\definecolor{softgreen}{RGB}{230,245,236}
+\definecolor{softyellow}{RGB}{255,246,218}
+\definecolor{codegray}{RGB}{90,90,90}
+\definecolor{backcolour}{RGB}{247,247,244}
+
+\lstdefinestyle{pseudocode}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{codegray},
+    numbers=left,
+    numbersep=5pt,
+    showstringspaces=false,
+    tabsize=2
+}
+\lstdefinestyle{filetree}{
+    backgroundcolor=\color{backcolour},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{codegray},
+    numbers=none
+}
+\lstset{style=pseudocode}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=uy1blue,
+    citecolor=vulnred,
+    urlcolor=uy1blue
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small VulnChain -- Rapport de présentation}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\setstretch{1.15}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{uy1blue}}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{30pt}
+
+\renewcommand{\algorithmicrequire}{\textbf{Entrée :}}
+\renewcommand{\algorithmicensure}{\textbf{Sortie :}}
+\renewcommand{\algorithmicif}{\textbf{SI}}
+\renewcommand{\algorithmicthen}{\textbf{ALORS}}
+\renewcommand{\algorithmicelse}{\textbf{SINON}}
+\renewcommand{\algorithmicfor}{\textbf{POUR CHAQUE}}
+\renewcommand{\algorithmicdo}{\textbf{FAIRE}}
+\renewcommand{\algorithmicend}{\textbf{FIN}}
+\renewcommand{\algorithmicreturn}{\textbf{RETOURNER}}
+
+\newcommand{\yes}{\textcolor{safegreen}{\checkmark}}
+\newcommand{\badmark}{\textcolor{vulnred}{$\times$}}
+\newcommand{\partialyes}{\textcolor{warnorange}{Partiel}}
+\newcommand{\vulnchain}{\textsc{VulnChain}}
+\newcommand{\raidcs}{RAID-CS}
+\newcommand{\todo}[1]{\textcolor{warnorange}{#1}}
+
+% ============================================================================
+% DOCUMENT
+% ============================================================================
+\begin{document}
+
+% ============================================================================
+% PAGE DE GARDE
+% ============================================================================
+\begin{titlepage}
+\begin{center}
+\vspace*{0.5cm}
+
+{\large\textbf{UNIVERSITÉ DE YAOUNDÉ I}}\\[0.2cm]
+{\large Faculté des Sciences}\\[0.1cm]
+{\large Département d'Informatique}\\[0.7cm]
+
+\rule{\textwidth}{1.5pt}\\[0.45cm]
+
+{\LARGE\textbf{\color{uy1blue} Rapport de Présentation du Projet de Recherche}}\\[0.8cm]
+
+{\Huge\textbf{\color{vulnred} VulnChain}}\\[0.35cm]
+{\Large\textbf{Système multi-agent basé sur les LLMs}}\\[0.15cm]
+{\Large\textbf{pour la détection et la propagation bottom-up}}\\[0.15cm]
+{\Large\textbf{des vulnérabilités dans les graphes de dépendances de code source}}\\[0.55cm]
+
+\rule{\textwidth}{1.5pt}\\[1cm]
+
+\begin{minipage}[t]{0.46\textwidth}
+\begin{flushleft}
+{\large\textbf{Étudiant :}}\\[0.2cm]
+{\large TOUNGSI YOUMBISSI}\\
+{\large Delano Roosvelt}\\
+{\large Matricule : 19K2819}
+\end{flushleft}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.46\textwidth}
+\begin{flushright}
+{\large\textbf{Encadrants :}}\\[0.2cm]
+{\large Dr. EKODECK Stéphane}\\
+{\large Gaël Raymond}\\[0.2cm]
+{\large Dr. KAMGANG BEYALA}\\
+{\large Vivien Loïck}
+\end{flushright}
+\end{minipage}
+
+\vfill
+
+{\large\textbf{Mémoire de Master 2 en Informatique}}\\[0.2cm]
+{\large Année académique 2025/2026}\\[0.2cm]
+{\large Méthode de cadrage : \raidcs}\\[0.2cm]
+{\large Soutenance prévue : Juin 2026}\\[0.5cm]
+{\large Mai 2026}
+
+\end{center}
+\end{titlepage}
+
+% ============================================================================
+% TABLES
+% ============================================================================
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+\pagenumbering{arabic}
+
+% ============================================================================
+% CHAPITRE 1
+% ============================================================================
+\chapter{Contexte, Motivation et Positionnement}
+
+\section{Contexte général}
+
+La détection automatique de vulnérabilités dans le code source est devenue un problème central de la sécurité logicielle. Les projets modernes sont composés de nombreux modules, de dépendances internes, de bibliothèques externes, d'interfaces d'entrée, de points de sortie sensibles, et de mécanismes de validation distribués dans plusieurs fichiers. Dans ce contexte, une vulnérabilité n'est pas toujours localisable par une simple lecture d'une fonction isolée. Elle peut naître dans un module bas niveau, être transformée dans un module intermédiaire, puis devenir exploitable dans une route API, un contrôleur web ou un service exposé.
+
+Les outils traditionnels de \textit{static analysis} ou SAST, tels que CodeQL, Semgrep ou Bandit, apportent une base industrielle solide, car ils sont rapides, déterministes et relativement faciles à intégrer dans les chaînes de développement. Cependant, ils restent fortement dépendants de règles, de patterns et de requêtes pré-écrites. Les études empiriques sur les analyseurs C/C++ montrent que ces outils produisent encore beaucoup de faux positifs et manquent une partie des vulnérabilités réelles lorsque le raisonnement dépend du contexte d'appel, du \textit{dataflow} ou de la composition entre fonctions~\cite{lipp2022static,risse2024limits}.
+
+Depuis l'arrivée des \textit{Large Language Models} (LLMs), une nouvelle ligne de recherche s'est ouverte : utiliser la compréhension sémantique du code par les modèles de langage pour détecter des vulnérabilités que les règles statiques capturent mal. Les surveys récents montrent que les LLMs peuvent expliquer, localiser et classifier du code vulnérable, mais que leurs performances dépendent fortement du contexte fourni, du prompt, du benchmark et de la qualité du dataset~\cite{sheng2025survey,ullah2024secllmholmes,ding2025primevul}.
+
+\section{Problème central}
+
+Le problème traité par \vulnchain{} est le suivant : \textbf{comment analyser une vulnérabilité non pas comme un événement local isolé, mais comme une information de sécurité qui peut se propager, être neutralisée ou être amplifiée dans le graphe de dépendances internes d'un projet logiciel ?}
+
+La littérature montre trois limites convergentes.
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Limite function-level.} Les détecteurs au niveau fonction ou fichier perdent une partie du signal nécessaire aux vulnérabilités inter-procédurales. Li et al.~\cite{li2024interpvd} montrent que les détecteurs function-level sont structurellement insuffisants lorsque la vulnérabilité dépend de chemins d'appel ou d'interactions entre fonctions.
+    \item \textbf{Limite du contexte brut.} Donner un gros fichier ou un repository entier à un LLM n'est pas une solution robuste. Les modèles se noient dans le bruit, et les benchmarks récents montrent une forte instabilité des résultats~\cite{ullah2024secllmholmes,ding2025primevul}.
+    \item \textbf{Limite des graphes locaux.} Les approches \textit{graph-guided} comme LLMxCPG et GRACE montrent l'intérêt des graphes de code, du \textit{slicing} et des Code Property Graphs, mais elles restent principalement orientées extraction de contexte ou détection, pas propagation bottom-up de rapports dans un graphe de dépendances internes~\cite{lekssays2025llmxcpg,lu2024grace}.
+\end{enumerate}
+
+\section{Idée générale de VulnChain}
+
+\vulnchain{} propose une méthode multi-agent où un projet logiciel est modélisé comme un graphe orienté de dépendances internes. Les fichiers feuilles sont analysés en premier. Les rapports produits sont ensuite transmis comme contexte aux fichiers qui dépendent d'eux. Ce processus continue jusqu'aux modules racines. À chaque étape, un agent LLM doit décider si une vulnérabilité est :
+
+\begin{itemize}
+    \item \textbf{locale}, lorsqu'elle apparaît dans le module courant ;
+    \item \textbf{propagée}, lorsqu'elle traverse le module sans être modifiée ;
+    \item \textbf{neutralisée}, lorsqu'une validation, une sanitization ou une transformation rend l'exploitation non plausible ;
+    \item \textbf{amplifiée}, lorsqu'un usage ou une exposition rend la vulnérabilité plus exploitable.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    box/.style={rectangle,rounded corners,draw=uy1blue,thick,fill=softblue,align=center,minimum width=3.2cm,minimum height=0.9cm},
+    agent/.style={rectangle,rounded corners,draw=vulnred,thick,fill=softred,align=center,minimum width=3.2cm,minimum height=0.9cm},
+    outputbox/.style={rectangle,rounded corners,draw=safegreen,thick,fill=softgreen,align=center,minimum width=3.2cm,minimum height=0.9cm},
+    arrow/.style={-{Stealth[length=3mm]},thick}
+]
+\node[box] (project) {Projet source\\Python / JavaScript};
+\node[agent,right=of project] (parser) {Agent Parseur\\dependency graph};
+\node[box,right=of parser] (dag) {DAG interne\\tri topologique};
+\node[agent,below=of dag] (analyzer) {Agent Analyseur\\rapports locaux};
+\node[agent,left=of analyzer] (propagator) {Agent Propagateur\\bottom-up context};
+\node[outputbox,left=of propagator] (reporter) {Agent Rapporteur\\rapport final};
+
+\draw[arrow] (project) -- (parser);
+\draw[arrow] (parser) -- (dag);
+\draw[arrow] (dag) -- (analyzer);
+\draw[arrow] (analyzer) -- (propagator);
+\draw[arrow] (propagator) -- (reporter);
+\draw[arrow,bend left=25] (propagator) to node[above,sloped]{contexte propagé} (analyzer);
+\end{tikzpicture}
+\caption{Vue synthétique de VulnChain : analyse bottom-up dans un graphe de dépendances internes.}
+\label{fig:vulnchain_overview}
+\end{figure}
+
+% ============================================================================
+% CHAPITRE 2
+% ============================================================================
+\chapter{Méthode RAID-CS Appliquée au Projet}
+
+\section{Ce que représente RAID-CS dans ce projet}
+
+Dans ce projet, la méthode \raidcs{} n'est pas un simple gabarit documentaire. Elle joue le rôle d'un \textbf{processus de cadrage scientifique et technique}. Elle transforme une intuition de recherche en artefacts vérifiables : question de recherche, hypothèses falsifiables, modèle conceptuel, architecture système, algorithmes, critères de succès, périmètre d'implémentation, validation, puis phase-gate.
+
+Les artefacts analysés dans \texttt{output\_raid/planning-artifacts} montrent une progression structurée :
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Research Brief} : formulation du contexte, de la lacune, de la question de recherche et des hypothèses.
+    \item \textbf{Architecture} : formalisation du modèle, de l'algorithme, de l'architecture multi-agent, de la base théorique et du périmètre M-Module.
+    \item \textbf{Validation RAID-CS} : vérification de la densité d'information, de la couverture du brief, de la testabilité, de la traçabilité, de la conformité domaine et de la complétude.
+    \item \textbf{Phase-gate} : vérification que le projet peut passer d'une phase à l'autre. Le rapport du 16 avril 2026 indique un statut \textbf{READY} pour la phase d'expérimentation réelle.
+\end{enumerate}
+
+\section{Chaîne de traçabilité RAID-CS}
+
+La force de la méthode RAID-CS est la traçabilité : chaque choix d'architecture doit être relié à une hypothèse, chaque hypothèse à une métrique, et chaque métrique à un protocole d'évaluation. Dans VulnChain, cette chaîne est la suivante :
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.1cm,
+    stepbox/.style={rectangle,rounded corners,draw=uy1blue,fill=softblue,thick,align=center,minimum width=4.0cm,minimum height=0.85cm},
+    arrow/.style={-{Stealth[length=3mm]},thick}
+]
+\node[stepbox] (rq) {Question de recherche};
+\node[stepbox,below=of rq] (hyp) {Hypothèses H1, H2, H3};
+\node[stepbox,below=of hyp] (model) {Modèle conceptuel\\$G=(V,E)$, $P_i$, statuts};
+\node[stepbox,below=of model] (arch) {Architecture multi-agent};
+\node[stepbox,below=of arch] (impl) {Modules M-Module};
+\node[stepbox,below=of impl] (eval) {Scripts d'évaluation};
+
+\draw[arrow] (rq) -- (hyp);
+\draw[arrow] (hyp) -- (model);
+\draw[arrow] (model) -- (arch);
+\draw[arrow] (arch) -- (impl);
+\draw[arrow] (impl) -- (eval);
+\end{tikzpicture}
+\caption{Chaîne de traçabilité RAID-CS appliquée à VulnChain.}
+\label{fig:raid_traceability}
+\end{figure}
+
+\section{Validation obtenue}
+
+Le rapport de validation du 15 avril 2026 attribue à l'architecture une note globale de \textbf{5/5}, avec un statut \textbf{Pass}. Les critères vérifiés incluent la couverture complète du Research Brief, la testabilité des hypothèses, la traçabilité sur cinq niveaux et la conformité au type de recherche \textit{master-thesis} dans le domaine security $\times$ AI.
+
+Le phase-gate du 16 avril 2026 indique ensuite le statut \textbf{READY}. Il confirme que :
+
+\begin{itemize}
+    \item les composants définis dans l'architecture sont tracés vers des modules Python ;
+    \item les hypothèses $H_1$, $H_2$ et $H_3$ disposent de scripts d'évaluation dédiés ;
+    \item le niveau M-Module est respecté ;
+    \item les tests unitaires et le test d'intégration sont présents ;
+    \item aucune issue critique ou majeure ne bloque la Phase 4.
+\end{itemize}
+
+\section{Interprétation méthodologique}
+
+La méthode RAID-CS permet donc de présenter VulnChain non seulement comme un outil, mais comme un \textbf{artefact de recherche testable}. Cette distinction est importante : le projet ne cherche pas seulement à produire un détecteur de vulnérabilités. Il cherche à tester une hypothèse méthodologique précise : \textit{la propagation bottom-up de rapports de vulnérabilités dans un graphe de dépendances internes améliore la détection, la compréhension et l'exploitabilité des rapports par rapport à une analyse isolée.}
+
+% ============================================================================
+% CHAPITRE 3
+% ============================================================================
+\chapter{État de l'Art et Lecture Critique de la Littérature}
+
+\section{Organisation de la littérature locale}
+
+La revue locale contient 28 articles classés par pertinence dans \texttt{v2/related work}. Cette littérature couvre six axes : graph-guided code analysis, static analysis augmentée par LLM, repository-level vulnerability detection, benchmarks et robustesse, multi-agent systems, et propagation d'impact. Le tableau~\ref{tab:litterature_axes} résume la cartographie utilisée pour reconstruire ce rapport.
+
+\begin{table}[H]
+\centering
+\caption{Axes de littérature mobilisés pour VulnChain}
+\label{tab:litterature_axes}
+\begin{tabularx}{\textwidth}{|p{4cm}|p{3cm}|X|}
+\hline
+\textbf{Axe} & \textbf{Articles clés} & \textbf{Apport pour VulnChain} \\
+\hline
+Graph-guided LLM et CPG & LLMxCPG, GRACE, LLMDFA, Devign & Justifie l'extraction structurée de contexte avant l'analyse LLM. \\
+\hline
+LLM-assisted static analysis & IRIS, Argus, static analyzers & Montre que les LLMs sont plus utiles lorsqu'ils orchestrent ou complètent des outils déterministes. \\
+\hline
+Inter-procedural et repository-level & InterPVD, JitVul, ReposVul, VulEval & Montre que l'analyse function-level ne suffit pas pour des vulnérabilités réalistes. \\
+\hline
+Fiabilité des modèles & SecLLMHolmes, PrimeVul, Risse et al. & Justifie la nécessité de prompts structurés, de température 0 et d'évaluation stricte. \\
+\hline
+Multi-agent systems & Argus, MulVul, DepsRAG, He et al. & Positionne VulnChain dans une logique d'agents spécialisés. \\
+\hline
+Propagation d'impact & Ruan et al., DepsRAG & Sert à construire l'analogie entre supply-chain impact propagation et propagation interne au code source. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Ce que les graphes apportent aux LLMs}
+
+Les travaux graph-guided montrent que les LLMs ne doivent pas recevoir du code brut sans structuration. LLMxCPG utilise un Code Property Graph pour extraire des slices pertinents avant la classification. Cette stratégie réduit fortement le volume de code présenté au modèle et améliore la robustesse sur des contextes repository-level~\cite{lekssays2025llmxcpg}. GRACE montre de façon complémentaire que la structure de graphe, combinée à l'\textit{in-context learning}, améliore la détection de vulnérabilités par LLM~\cite{lu2024grace}. LLMDFA montre enfin qu'un LLM peut être guidé pour raisonner sur le \textit{dataflow} du code~\cite{wang2024llmdfa}.
+
+Ces résultats soutiennent une idée centrale pour VulnChain : \textbf{le LLM doit être alimenté par un contexte structurel sélectionné}. Cependant, VulnChain ne se limite pas à extraire un slice. Il utilise le graphe de dépendances comme support de propagation d'information entre modules.
+
+\section{Pourquoi le niveau fonction est insuffisant}
+
+Li et al.~\cite{li2024interpvd} montrent que les détecteurs function-level échouent sur des vulnérabilités inter-procédurales, car ils ne voient pas comment les données circulent entre fonctions. Cette conclusion est renforcée par les benchmarks repository-level comme ReposVul~\cite{wang2024reposvul} et VulEval~\cite{wen2024vuleval}, ainsi que par les évaluations d'agents LLM sur repositories réels~\cite{yildiz2025jitvul}.
+
+Ces travaux justifient directement le choix de VulnChain : construire une analyse au niveau projet, dans laquelle un fichier n'est pas analysé comme une unité isolée mais comme un nœud d'un graphe.
+
+\section{Pourquoi un simple LLM ne suffit pas}
+
+SecLLMHolmes montre que les LLMs ne raisonnent pas de manière suffisamment fiable sur les vulnérabilités lorsqu'ils sont utilisés directement, en zero-shot ou avec des prompts simples~\cite{ullah2024secllmholmes}. Ding et al.~\cite{ding2025primevul} montrent également que les performances de nombreux modèles de code ont été surestimées à cause de benchmarks bruités ou mal labellisés. Risse et Böhme~\cite{risse2024limits} renforcent cette conclusion : l'information nécessaire à une décision de sécurité dépasse souvent ce qui est visible localement.
+
+La conséquence méthodologique est claire : VulnChain doit éviter l'approche \og un fichier, un prompt, un verdict \fg{}. Il doit organiser le raisonnement, contrôler le contexte, produire des sorties structurées et conserver la traçabilité des décisions.
+
+\section{Positionnement par rapport aux systèmes multi-agents}
+
+Les systèmes multi-agents récents montrent que la spécialisation des rôles améliore la résolution de tâches complexes en software engineering~\cite{he2025multiagent}. Argus réorchestre l'analyse statique avec un ensemble d'agents pour la détection full-chain~\cite{liang2026argus}. MulVul combine retrieval, agents spécialisés et prompt evolution~\cite{wu2026mulvul}. DepsRAG montre l'intérêt d'un raisonnement agentique sur les graphes de dépendances logicielles~\cite{alhanahnah2024depsrag}.
+
+VulnChain s'inscrit dans cette tendance mais avec un objectif plus ciblé : \textbf{propager des rapports de vulnérabilités à travers le graphe de dépendances internes d'un projet source}. Là où DepsRAG cible la gestion des dépendances externes, VulnChain cible le code interne. Là où MulVul cherche à améliorer la détection via retrieval et cross-model prompt evolution, VulnChain cherche à expliquer la propagation, la neutralisation et l'amplification.
+
+\section{Lacune couverte par VulnChain}
+
+La littérature justifie donc une lacune précise :
+
+\begin{quote}
+Aucune approche ne combine explicitement graphe de dépendances internes, analyse bottom-up, propagation de rapports de vulnérabilités, classification neutralisation/amplification, agents LLM spécialisés et rapports exploitables.
+\end{quote}
+
+\begin{table}[p]
+\centering
+\caption{Comparaison synthétique avec les approches proches}
+\label{tab:comparison}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{2.6cm}ccccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Approche} & \textbf{Graphes} & \textbf{Repo} & \textbf{Agents} & \textbf{Propagation} & \textbf{Neutralisation} & \textbf{Limite principale} \\
+\midrule
+LLMxCPG~\cite{lekssays2025llmxcpg} & \yes & \partialyes & \badmark & \badmark & \badmark & Slicing et classification, pas propagation de rapports. \\
+IRIS~\cite{li2025iris} & \partialyes & \yes & \badmark & \badmark & \badmark & LLM-assisted static analysis, pas bottom-up dependency graph. \\
+InterPVD~\cite{li2024interpvd} & \partialyes & \partialyes & \badmark & \badmark & \badmark & Étudie la limite function-level mais ne propose pas le pipeline VulnChain. \\
+JitVul~\cite{yildiz2025jitvul} & \badmark & \yes & \yes & \badmark & \badmark & Benchmark d'agents, pas modèle de propagation interne. \\
+DepsRAG~\cite{alhanahnah2024depsrag} & \yes & \partialyes & \yes & \partialyes & \badmark & Dépendances externes, pas code source interne. \\
+Argus~\cite{liang2026argus} & \partialyes & \yes & \yes & \partialyes & \badmark & Full-chain security detection, mais pas formalisation bottom-up des rapports internes. \\
+\midrule
+\textbf{VulnChain} & \yes & \yes & \yes & \yes & \yes & Contribution proposée. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% CHAPITRE 4
+% ============================================================================
+\chapter{Question de Recherche et Hypothèses}
+
+\section{Question principale}
+
+La question de recherche formulée dans les artefacts RAID-CS est la suivante :
+
+\begin{quote}
+\textbf{QR :} Un système multi-agent basé sur les LLMs, exploitant une analyse bottom-up du graphe de dépendances internes avec propagation contextuelle des rapports de vulnérabilités, améliore-t-il la précision et l'exploitabilité de la détection de vulnérabilités par rapport aux approches isolées ?
+\end{quote}
+
+\section{Sous-questions}
+
+\begin{enumerate}[label=\textbf{SQ\arabic*.}]
+    \item Quel est l'impact quantitatif de la propagation bottom-up sur le F1-score par rapport à l'analyse LLM isolée ?
+    \item Le mécanisme de propagation permet-il d'identifier des vulnérabilités neutralisées ou amplifiées que l'analyse isolée ne distingue pas ?
+    \item Les rapports produits par VulnChain sont-ils plus exploitables que les rapports SAST traditionnels ?
+\end{enumerate}
+
+\section{Hypothèse H1 : amélioration par propagation}
+
+Soit $F1_{\text{prop}}$ le score obtenu par VulnChain avec propagation et $F1_{\text{iso}}$ le score obtenu par le même LLM en analyse isolée.
+
+\begin{equation}
+H_1 : F1_{\text{prop}} - F1_{\text{iso}} \geq 0.15
+\end{equation}
+
+\begin{equation}
+H_0^{(1)} : F1_{\text{prop}} - F1_{\text{iso}} < 0.15
+\end{equation}
+
+Le seuil de 0.15 est cohérent avec les gains rapportés par LLMxCPG sur le slicing CPG et par GRACE sur l'enrichissement par graphe~\cite{lekssays2025llmxcpg,lu2024grace}. Il reste volontairement conservateur, car VulnChain ajoute un mécanisme de propagation plus large mais doit être évalué sur des projets réels.
+
+\section{Hypothèse H2 : neutralisation et amplification}
+
+Soit $N$ l'ensemble des vulnérabilités neutralisées détectées et $A$ l'ensemble des vulnérabilités amplifiées détectées.
+
+\begin{equation}
+H_2 : |N \cup A| \geq 10 \quad \land \quad \text{Precision}_{N \cup A} \geq 0.70
+\end{equation}
+
+Cette hypothèse est centrale : elle capture la contribution qui distingue VulnChain d'une simple amélioration de F1-score. VulnChain doit montrer qu'il peut expliquer des changements de statut dans le graphe : une vulnérabilité détectée localement peut être neutralisée par un appelant, ou au contraire amplifiée par une exposition API.
+
+\section{Hypothèse H3 : exploitabilité des rapports}
+
+Le rapport final n'est pas évalué uniquement par sa précision, mais par son utilité pour un développeur. Le score composite d'exploitabilité est :
+
+\begin{equation}
+E = \frac{\text{chemin vulnérable} + \text{clarté explication} + \text{reproductibilité vérification}}{7}
+\end{equation}
+
+L'hypothèse est :
+
+\begin{equation}
+H_3 : E_{\text{VulnChain}} \geq 0.80 \quad \land \quad E_{\text{VulnChain}} - E_{\text{SAST}} \geq 0.20
+\end{equation}
+
+Cette hypothèse répond à une critique récurrente des outils de sécurité : détecter une alerte ne suffit pas. Le développeur doit comprendre le chemin de propagation, la condition d'exploitation et la manière de vérifier ou corriger le problème.
+
+% ============================================================================
+% CHAPITRE 5
+% ============================================================================
+\chapter{Méthode VulnChain}
+
+\section{Modèle conceptuel}
+
+Soit un projet logiciel :
+
+\begin{equation}
+P = (F, D)
+\end{equation}
+
+où $F = \{f_1, f_2, \ldots, f_n\}$ est l'ensemble des fichiers source et $D \subseteq F \times F$ la relation de dépendance interne. Une arête $(f_i, f_j)$ signifie que $f_i$ dépend de $f_j$, par exemple via un \texttt{import}, un \texttt{from}, un \texttt{require} ou une résolution équivalente.
+
+Le projet induit un graphe orienté :
+
+\begin{equation}
+G = (V, E)
+\end{equation}
+
+avec $V = F$ et $E = D$. Les cycles sont contractés en composantes fortement connexes par l'algorithme de Tarjan~\cite{tarjan1972scc}, afin d'obtenir un DAG. L'ordre d'analyse est ensuite obtenu par tri topologique inverse à l'aide de l'algorithme de Kahn~\cite{kahn1962topological}.
+
+\section{Fonction de propagation}
+
+Pour chaque fichier $f_i$, le rapport propagé est défini par :
+
+\begin{equation}
+P_i = \text{LLM}\!\left(f_i, \bigcup_{j \in \text{deps}(i)} P_j\right)
+\quad \text{si } \text{deps}(i) \neq \emptyset
+\end{equation}
+
+\begin{equation}
+P_i = \text{LLM}(f_i)
+\quad \text{si } \text{deps}(i) = \emptyset
+\end{equation}
+
+Cette formulation capture le cœur de VulnChain. Les feuilles du graphe sont analysées localement. Les nœuds supérieurs sont analysés avec le contexte déjà produit pour leurs dépendances. Le LLM ne doit donc plus inférer seul l'existence d'une vulnérabilité dans une dépendance : cette information est injectée sous forme de rapport structuré.
+
+\section{Statuts de propagation}
+
+Pour chaque vulnérabilité $v$ héritée d'une dépendance, VulnChain assigne un statut :
+
+\begin{equation}
+\sigma(v, f_i) \in \{\text{NEUTRALIZED}, \text{AMPLIFIED}, \text{PROPAGATED}, \text{NOT\_APPLICABLE}\}
+\end{equation}
+
+\begin{description}[leftmargin=3.2cm]
+    \item[NEUTRALIZED] le module courant applique une validation, une sanitization ou un encodage qui rend l'exploitation non plausible ;
+    \item[AMPLIFIED] le module courant rend la vulnérabilité plus dangereuse, par exemple en exposant une fonction vulnérable via une route publique ;
+    \item[PROPAGATED] la vulnérabilité traverse le module sans changement significatif ;
+    \item[NOT\_APPLICABLE] le module dépend de la source, mais n'utilise pas le chemin vulnérable.
+\end{description}
+
+\section{Algorithme principal}
+
+\begin{algorithm}[H]
+\caption{VulnChain : analyse bottom-up avec propagation de rapports}
+\label{alg:vulnchain}
+\begin{algorithmic}[1]
+\REQUIRE Répertoire projet $R$
+\ENSURE Rapport final consolidé $FinalReport$
+\STATE $F \leftarrow$ découvrir les fichiers source de $R$
+\STATE $G \leftarrow$ construire le graphe de dépendances internes
+\STATE $G' \leftarrow$ contracter les cycles avec Tarjan
+\STATE $T \leftarrow$ calculer l'ordre topologique inverse avec Kahn
+\STATE $reports \leftarrow \emptyset$
+\FOR{chaque module $m$ dans $T$}
+    \STATE $code \leftarrow$ lire le code de $m$
+    \STATE $context \leftarrow$ collecter les rapports des dépendances de $m$
+    \IF{$context = \emptyset$}
+        \STATE $reports[m] \leftarrow AgentAnalyseur(code)$
+    \ELSE
+        \STATE $reports[m] \leftarrow AgentPropagateur(code, context)$
+    \ENDIF
+\ENDFOR
+\STATE $FinalReport \leftarrow AgentRapporteur(reports, G')$
+\RETURN $FinalReport$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Invariants}
+
+La méthode RAID-CS impose que les choix soient vérifiables. VulnChain s'appuie sur quatre invariants :
+
+\begin{enumerate}[label=\textbf{I\arabic*.}]
+    \item Chaque fichier ou super-nœud est analysé exactement une fois.
+    \item Un module est analysé uniquement après ses dépendances.
+    \item Les vulnérabilités locales ne sont pas perdues lors de la propagation.
+    \item Toute vulnérabilité héritée reçoit un statut explicite.
+\end{enumerate}
+
+% ============================================================================
+% CHAPITRE 6
+% ============================================================================
+\chapter{Architecture Système}
+
+\section{Niveau de calibration}
+
+L'architecture est calibrée au niveau \textbf{M-Module}. Ce niveau est adapté à un mémoire de Master 2 : il impose une structure modulaire, des tests, une CLI, des scripts d'évaluation et une reproductibilité suffisante, sans basculer vers une architecture système complète avec microservices, interface web ou déploiement cloud.
+
+\section{Agents spécialisés}
+
+\begin{table}[H]
+\centering
+\caption{Agents de VulnChain}
+\label{tab:agents}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|p{4.2cm}|X|}
+\hline
+\textbf{Agent} & \textbf{Responsabilité} & \textbf{Sortie} \\
+\hline
+Agent Parseur & Découvrir les fichiers, parser les imports, construire le dependency graph, contracter les cycles, produire l'ordre topologique. & \texttt{ProjectGraph} avec nœuds, arêtes, cycles et ordre d'analyse. \\
+\hline
+Agent Analyseur & Détecter les vulnérabilités locales dans les fichiers feuilles ou en mode baseline. & \texttt{LocalReport} contenant CWE, ligne, sévérité, description, snippet et confiance. \\
+\hline
+Agent Propagateur & Analyser un module avec les rapports de ses dépendances et classer les vulnérabilités héritées. & \texttt{PropagatedReport} avec statuts \texttt{NEUTRALIZED}, \texttt{AMPLIFIED}, \texttt{PROPAGATED}. \\
+\hline
+Agent Rapporteur & Consolider, dédupliquer, reconstruire les chaînes de propagation et générer un rapport exploitable. & Rapport final Markdown, JSON ou HTML. \\
+\hline
+Couche LLM & Abstraction multi-provider avec température 0, retry, validation JSON et suivi des coûts. & Réponses structurées validées. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Architecture logique}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.25cm,
+    comp/.style={rectangle,rounded corners,draw=uy1blue,fill=softblue,thick,align=center,minimum width=3.4cm,minimum height=0.9cm},
+    agent/.style={rectangle,rounded corners,draw=vulnred,fill=softred,thick,align=center,minimum width=3.4cm,minimum height=0.9cm},
+    data/.style={rectangle,rounded corners,draw=safegreen,fill=softgreen,thick,align=center,minimum width=3.4cm,minimum height=0.9cm},
+    arrow/.style={-{Stealth[length=3mm]},thick}
+]
+\node[comp] (cli) {CLI};
+\node[comp,right=of cli] (orc) {Orchestrateur};
+\node[agent,right=of orc] (parser) {Agent Parseur};
+\node[data,below=of parser] (graph) {Graphe $G$\\ordre $T$};
+\node[agent,left=of graph] (analyzer) {Agent Analyseur};
+\node[agent,left=of analyzer] (propagator) {Agent Propagateur};
+\node[agent,below=of analyzer] (reporter) {Agent Rapporteur};
+\node[data,below=of reporter] (final) {Rapport final};
+\node[comp,above=of analyzer] (llm) {Couche LLM\\Gemini / DeepSeek / GPT};
+
+\draw[arrow] (cli) -- (orc);
+\draw[arrow] (orc) -- (parser);
+\draw[arrow] (parser) -- (graph);
+\draw[arrow] (graph) -- (analyzer);
+\draw[arrow] (analyzer) -- (propagator);
+\draw[arrow] (propagator) -- (reporter);
+\draw[arrow] (reporter) -- (final);
+\draw[arrow] (analyzer) -- (llm);
+\draw[arrow] (propagator) -- (llm);
+\draw[arrow] (reporter) -- (llm);
+\draw[arrow,bend left=18] (propagator) to node[below]{rapports propagés} (analyzer);
+\end{tikzpicture}
+\caption{Architecture logique du système multi-agent VulnChain.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Structure d'implémentation}
+
+Le phase-gate du 16 avril 2026 confirme que les composants ont été implémentés sous forme de modules Python, avec tests et scripts d'évaluation. La structure attendue est la suivante :
+
+\begin{lstlisting}[style=filetree,caption={Structure M-Module de VulnChain},label={lst:structure}]
+src/
+  cli.py
+  orchestrator.py
+  llm/
+    client.py
+  parser/
+    discovery.py
+    ast.py
+    dependency_graph.py
+    topological_sort.py
+  agents/
+    analyzer.py
+    propagator.py
+    reporter.py
+    reporter_formats.py
+    types.py
+  prompts/
+    analyzer_prompt.md
+    propagator_prompt.md
+scripts/
+  prepare_datasets.py
+  eval_h1.py
+  eval_h2.py
+  eval_h3.py
+  aggregate_results.py
+tests/
+  unit/
+  integration/
+\end{lstlisting}
+
+\section{Préoccupations transversales}
+
+\begin{itemize}
+    \item \textbf{Reproductibilité :} température LLM fixée à 0, seeds fixés, prompts versionnés, dépendances épinglées.
+    \item \textbf{Robustesse :} retry avec backoff exponentiel, validation JSON Schema, gestion des fichiers non analysables.
+    \item \textbf{Traçabilité :} chaque vulnérabilité conserve son fichier source, son chemin de propagation et son statut.
+    \item \textbf{Coût :} suivi des tokens et choix de modèles économiques pour rester sous le budget API.
+\end{itemize}
+
+% ============================================================================
+% CHAPITRE 7
+% ============================================================================
+\chapter{Protocole d'Évaluation}
+
+\section{Cadre Design Science Research}
+
+La méthode RAID-CS s'aligne avec le cadre \textit{Design Science Research} : le projet produit un artefact technique, puis l'évalue empiriquement par rapport à un problème identifié~\cite{hevner2004dsr,peffers2007dsr}. Les phases appliquées à VulnChain sont :
+
+\begin{table}[H]
+\centering
+\caption{Application du Design Science Research à VulnChain}
+\label{tab:dsr}
+\begin{tabularx}{\textwidth}{|c|p{4cm}|X|}
+\hline
+\textbf{Phase} & \textbf{Objectif} & \textbf{Application à VulnChain} \\
+\hline
+1 & Identification du problème & Limites des analyses isolées, manque de propagation interne. \\
+\hline
+2 & Objectifs de solution & H1, H2, H3 avec métriques et seuils. \\
+\hline
+3 & Conception de l'artefact & Architecture multi-agent bottom-up. \\
+\hline
+4 & Développement & Implémentation M-Module avec parseur, agents, orchestrateur et scripts. \\
+\hline
+5 & Évaluation & Comparaison avec SAST et LLM isolé sur datasets établis. \\
+\hline
+6 & Communication & Rapport, mémoire et soutenance. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Datasets}
+
+La littérature montre que les datasets influencent fortement les conclusions. Big-Vul~\cite{fan2020bigvul}, DiverseVul~\cite{chen2023diversevul}, ReposVul~\cite{wang2024reposvul} et PrimeVul~\cite{ding2025primevul} n'ont pas la même granularité ni la même fiabilité. VulnChain doit donc distinguer les jeux de données utilisés pour la détection locale, l'évaluation repository-level et les cas de propagation.
+
+\begin{table}[H]
+\centering
+\caption{Rôle des datasets dans l'évaluation}
+\label{tab:datasets}
+\begin{tabularx}{\textwidth}{|p{3cm}|p{3.2cm}|X|}
+\hline
+\textbf{Dataset} & \textbf{Rôle} & \textbf{Justification} \\
+\hline
+PrimeVul & Évaluation principale H1 & Dataset plus strict pour éviter les surestimations de performances~\cite{ding2025primevul}. \\
+\hline
+DiverseVul & Corpus complémentaire & Diversité de CWEs et de projets~\cite{chen2023diversevul}. \\
+\hline
+ReposVul / VulEval & Cadre repository-level & Plus proche de l'objectif de VulnChain que les datasets purement function-level~\cite{wang2024reposvul,wen2024vuleval}. \\
+\hline
+Projets CVE annotés & H2 neutralisation/amplification & Nécessaires pour vérifier manuellement les cas de propagation réelle. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Baselines}
+
+Trois familles de baselines sont nécessaires :
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{SAST traditionnel} : Bandit, Semgrep ou CodeQL, représentant l'état de la pratique industrielle.
+    \item \textbf{LLM isolé} : même modèle et même prompt de détection, mais sans contexte propagé.
+    \item \textbf{LLM avec contexte brut} : contrôle intermédiaire où l'on donne plus de code mais sans graphe ni ordre topologique.
+\end{enumerate}
+
+Cette séparation est importante : elle permet de mesurer si le gain vient vraiment de la propagation structurée, et non simplement du fait de donner plus de contexte au modèle.
+
+\section{Métriques}
+
+\begin{table}[H]
+\centering
+\caption{Métriques par hypothèse}
+\label{tab:metrics}
+\begin{tabularx}{\textwidth}{|p{2.3cm}|p{3cm}|X|}
+\hline
+\textbf{Hypothèse} & \textbf{Métrique} & \textbf{Test ou protocole} \\
+\hline
+H1 & F1-score, précision, rappel & Comparaison appariée, test de McNemar, bootstrap CI 95\%. \\
+\hline
+H2 & Nombre de cas $|N \cup A|$, précision des statuts & Annotation manuelle, matrice de confusion, kappa de Cohen si second évaluateur. \\
+\hline
+H3 & Score d'exploitabilité $E$ & Évaluation en aveugle de rapports VulnChain vs SAST. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Menaces de validité}
+
+Le rapport RAID-CS recommande d'ajouter explicitement les menaces de validité dans le mémoire final. Elles sont donc intégrées ici.
+
+\subsection{Validité interne}
+
+Les résultats peuvent être influencés par le modèle LLM choisi, par la formulation des prompts, par la qualité de la sortie JSON ou par la manière dont les imports sont résolus. Pour limiter ce risque, VulnChain fixe la température à 0, versionne les prompts, journalise les appels et compare plusieurs modèles lorsque le budget le permet.
+
+\subsection{Validité externe}
+
+Les premiers langages ciblés sont Python et JavaScript. Les conclusions ne doivent donc pas être généralisées automatiquement aux projets C/C++, Java ou Rust. Les travaux futurs devront tester l'approche sur des projets multi-langages et sur des graphes plus complexes.
+
+\subsection{Validité de construit}
+
+Le F1-score ne capture pas toute la qualité d'un détecteur de sécurité. C'est pourquoi VulnChain ajoute H2 et H3 : neutralisation/amplification et exploitabilité des rapports. Ces deux dimensions réduisent le risque de confondre \og bonne classification \fg{} et \og rapport réellement utile \fg{}.
+
+% ============================================================================
+% CHAPITRE 8
+% ============================================================================
+\chapter{Planification, État d'Avancement et Budget}
+
+\section{État d'avancement selon RAID-CS}
+
+Les artefacts RAID-CS indiquent une progression claire :
+
+\begin{table}[H]
+\centering
+\caption{État d'avancement RAID-CS}
+\label{tab:status}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|p{3cm}|X|}
+\hline
+\textbf{Phase} & \textbf{Statut} & \textbf{Preuve locale} \\
+\hline
+Phase 1 : Research Brief & Terminé & \texttt{research-brief.md}, question, hypothèses, gap, DSR. \\
+\hline
+Phase 2 : Architecture & Validé & \texttt{architecture.md}, 10 sections, validation 5/5. \\
+\hline
+Phase 3 : Implémentation & Prêt pour expérimentation & Phase-gate 2026-04-16 : READY, code, tests, scripts. \\
+\hline
+Phase 4 : Expérimentation & À exécuter / finaliser & Scripts H1, H2, H3 disponibles ; datasets et runs réels à consolider. \\
+\hline
+Phase 5 : Mémoire et communication & En cours & Rapport de présentation, fiches de lecture, index bibliographique. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Calendrier synthétique}
+
+\begin{table}[H]
+\centering
+\caption{Calendrier prévisionnel}
+\label{tab:calendar}
+\begin{tabularx}{\textwidth}{|p{3cm}|X|}
+\hline
+\textbf{Période} & \textbf{Activité} \\
+\hline
+Mars--Avril 2026 & Revue de littérature, Research Brief, architecture RAID-CS, validation. \\
+\hline
+Avril 2026 & Implémentation M-Module : parseur, agents, orchestrateur, scripts d'évaluation. \\
+\hline
+Mai 2026 & Expérimentations H1, H2, H3 ; analyse statistique ; sélection des cas de neutralisation/amplification. \\
+\hline
+Mai--Juin 2026 & Rédaction du mémoire, consolidation des figures, préparation de la soutenance. \\
+\hline
+Juin 2026 & Soutenance. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Budget API}
+
+Le budget estimé de 100 EUR est cohérent avec une approche M-Module. Les appels LLM sont dominants, mais la propagation bottom-up reste linéaire en nombre de modules après contraction des cycles. Le choix de modèles économiques comme DeepSeek ou Gemini Flash permet d'exécuter les expériences principales, tandis que des modèles plus coûteux peuvent être réservés à la validation croisée sur un échantillon.
+
+% ============================================================================
+% CHAPITRE 9
+% ============================================================================
+\chapter{Contribution Scientifique Attendue}
+
+\section{Contribution systémique}
+
+VulnChain propose une architecture multi-agent pour la détection de vulnérabilités dans le code source interne. Contrairement aux systèmes centrés sur les dépendances externes ou les packages supply-chain~\cite{alhanahnah2024depsrag,zeshan2026manyhands}, VulnChain traite les fichiers du projet comme des nœuds internes qui se transmettent de l'information de sécurité.
+
+\section{Contribution méthodologique}
+
+La contribution principale est la propagation bottom-up de rapports de vulnérabilités. Cette idée étend les travaux graph-guided et dataflow-aware~\cite{lekssays2025llmxcpg,lu2024grace,wang2024llmdfa} : au lieu de seulement extraire un contexte local, VulnChain transforme chaque rapport local en contexte pour l'analyse des modules dépendants.
+
+\section{Contribution empirique}
+
+L'évaluation proposée combine :
+
+\begin{itemize}
+    \item une comparaison quantitative de F1-score contre LLM isolé et SAST ;
+    \item une évaluation spécifique des cas de neutralisation et d'amplification ;
+    \item une évaluation humaine de l'exploitabilité des rapports.
+\end{itemize}
+
+Cette combinaison répond aux critiques des benchmarks récents : un bon score de classification ne suffit pas si le rapport n'est pas exploitable, ou si le benchmark ne mesure pas le contexte inter-procédural~\cite{ding2025primevul,ullah2024secllmholmes,risse2024limits}.
+
+\section{Phrase de positionnement}
+
+\begin{quote}
+VulnChain se distingue des approches existantes en considérant la vulnérabilité comme une information propagée dans le graphe de dépendances internes du projet : elle peut rester locale, traverser un module, être neutralisée par une validation, ou être amplifiée par une exposition plus dangereuse.
+\end{quote}
+
+% ============================================================================
+% CONCLUSION
+% ============================================================================
+\chapter*{Conclusion}
+\addcontentsline{toc}{chapter}{Conclusion}
+
+Ce rapport reconstruit VulnChain à partir des artefacts RAID-CS et de la littérature locale. La méthode proposée est une réponse à une lacune précise : les détecteurs actuels, qu'ils soient SAST, deep learning ou LLM-based, analysent trop souvent le code comme une collection d'unités isolées. La littérature récente montre pourtant que les vulnérabilités réalistes nécessitent du contexte : graphes, dataflow, inter-procedural reasoning, repository-level evaluation et orchestration d'agents.
+
+VulnChain propose donc un artefact de recherche testable : un système multi-agent qui construit un graphe de dépendances internes, analyse les feuilles, propage les rapports vers les dépendants, classe les effets de neutralisation et d'amplification, puis produit un rapport final exploitable. La méthode RAID-CS apporte la discipline nécessaire : hypothèses falsifiables, métriques, seuils, architecture tracée, calibration M-Module et phase-gate READY.
+
+La prochaine étape scientifique est l'exécution complète du protocole expérimental H1/H2/H3, afin de vérifier si la propagation bottom-up améliore effectivement la précision, réduit les faux positifs contextuels et produit des rapports plus utiles pour les développeurs.
+
+% ============================================================================
+% BIBLIOGRAPHIE
+% ============================================================================
+\newpage
+\addcontentsline{toc}{chapter}{Bibliographie}
+\begin{thebibliography}{99}
+
+\bibitem{lekssays2025llmxcpg}
+Ahmed Lekssays, Hamza Mouhcine, Khang Tran, Ting Yu, and Issa Khalil.
+\newblock \emph{LLMxCPG: Context-Aware Vulnerability Detection Through Code Property Graph-Guided Large Language Models}.
+\newblock 34th USENIX Security Symposium, 2025.
+
+\bibitem{li2025iris}
+Ziyang Li, Saikat Dutta, and Mayur Naik.
+\newblock \emph{LLM-Assisted Static Analysis for Detecting Security Vulnerabilities}.
+\newblock ICLR, 2025.
+
+\bibitem{li2024interpvd}
+Zhen Li, Ning Wang, Deqing Zou, Yating Li, Ruqian Zhang, Shouhuai Xu, Chao Zhang, and Hai Jin.
+\newblock \emph{On the Effectiveness of Function-Level Vulnerability Detectors for Inter-Procedural Vulnerabilities}.
+\newblock ICSE, 2024.
+
+\bibitem{yildiz2025jitvul}
+Alperen Yildiz, Sin G. Teo, Yiling Lou, Yebo Feng, Chong Wang, and Dinil M. Divakaran.
+\newblock \emph{Benchmarking LLMs and LLM-Based Agents in Practical Vulnerability Detection for Code Repositories}.
+\newblock ACL, 2025.
+
+\bibitem{wang2024reposvul}
+Xinchen Wang, Ruida Hu, Cuiyun Gao, Xin-Cheng Wen, Yujia Chen, and Qing Liao.
+\newblock \emph{ReposVul: A Repository-Level High-Quality Vulnerability Dataset}.
+\newblock ICSE Companion, 2024.
+
+\bibitem{lu2024grace}
+Guilong Lu, Xiaolin Ju, Xiang Chen, Wenlong Pei, and Zhilong Cai.
+\newblock \emph{GRACE: Empowering LLM-Based Software Vulnerability Detection with Graph Structure and In-Context Learning}.
+\newblock Journal of Systems and Software, 2024.
+
+\bibitem{ding2025primevul}
+Yangruibo Ding, Yanjun Fu, Omniyyah Ibrahim, Chawin Sitawarin, Xinyun Chen, Basel Alomair, David Wagner, Baishakhi Ray, and Yizheng Chen.
+\newblock \emph{Vulnerability Detection with Code Language Models: How Far Are We?}
+\newblock ICSE, 2025.
+
+\bibitem{ullah2024secllmholmes}
+Saad Ullah, Mingji Han, Saurabh Pujar, Hammond Pearce, Ayse K. Coskun, and Gianluca Stringhini.
+\newblock \emph{LLMs Cannot Reliably Identify and Reason About Security Vulnerabilities (Yet?): A Comprehensive Evaluation, Framework, and Benchmarks}.
+\newblock IEEE Symposium on Security and Privacy, 2024.
+
+\bibitem{wen2024vuleval}
+Xin-Cheng Wen, Xinchen Wang, Yujia Chen, Ruida Hu, David Lo, and Cuiyun Gao.
+\newblock \emph{VulEval: Towards Repository-Level Evaluation of Software Vulnerability Detection}.
+\newblock arXiv preprint, 2024.
+
+\bibitem{liang2026argus}
+Zi Liang, Qipeng Xie, Jun He, Bohuan Xue, Weizheng Wang, Yuandao Cai, Fei Luo, Boxian Zhang, Haibo Hu, and Kaishun Wu.
+\newblock \emph{Argus: Reorchestrating Static Analysis via a Multi-Agent Ensemble for Full-Chain Security Vulnerability Detection}.
+\newblock arXiv preprint, 2026.
+
+\bibitem{wang2024llmdfa}
+Chengpeng Wang, Wuqi Zhang, Zian Su, Xiangzhe Xu, Xiaoheng Xie, and Xiangyu Zhang.
+\newblock \emph{LLMDFA: Analyzing Dataflow in Code with Large Language Models}.
+\newblock NeurIPS, 2024.
+
+\bibitem{risse2024limits}
+Niklas Risse and Marcel Böhme.
+\newblock \emph{Uncovering the Limits of Machine Learning for Automatic Vulnerability Detection}.
+\newblock USENIX Security, 2024.
+
+\bibitem{zhou2019devign}
+Yaqin Zhou, Shangqing Liu, Jingkai Siow, Xiaoning Du, and Yang Liu.
+\newblock \emph{Devign: Effective Vulnerability Identification by Learning Comprehensive Program Semantics via Graph Neural Networks}.
+\newblock NeurIPS, 2019.
+
+\bibitem{chakraborty2022deep}
+Saikat Chakraborty, Rahul Krishna, Yangruibo Ding, and Baishakhi Ray.
+\newblock \emph{Deep Learning Based Vulnerability Detection: Are We There Yet?}
+\newblock IEEE Transactions on Software Engineering, 2022.
+
+\bibitem{steenhoek2023empirical}
+Benjamin Steenhoek, Md. Mahbubur Rahman, Richard Jiles, and Wei Le.
+\newblock \emph{An Empirical Study of Deep Learning Models for Vulnerability Detection}.
+\newblock ICSE, 2023.
+
+\bibitem{sheng2025survey}
+Ze Sheng, Zhicheng Chen, Shuning Gu, Heqing Huang, Guofei Gu, and Jeff Huang.
+\newblock \emph{LLMs in Software Security: A Survey of Vulnerability Detection Techniques and Insights}.
+\newblock ACM Computing Surveys, 2025.
+
+\bibitem{wu2026mulvul}
+Zihan Wu, Jie Xu, Yun Peng, Chun Yong Chong, and Xiaohua Jia.
+\newblock \emph{MulVul: Retrieval-Augmented Multi-Agent Code Vulnerability Detection via Cross-Model Prompt Evolution}.
+\newblock arXiv preprint, 2026.
+
+\bibitem{ruan2025propagation}
+Bonan Ruan, Zhiwei Lin, Jiahao Liu, Chuqi Zhang, Kaihang Ji, and Zhenkai Liang.
+\newblock \emph{Propagation-Based Vulnerability Impact Assessment for Software Supply Chains}.
+\newblock arXiv preprint, 2025.
+
+\bibitem{chen2023diversevul}
+Yizheng Chen, Zhoujie Ding, Lamya Alowain, Xinyun Chen, and David Wagner.
+\newblock \emph{DiverseVul: A New Vulnerable Source Code Dataset for Deep Learning Based Vulnerability Detection}.
+\newblock RAID, 2023.
+
+\bibitem{fan2020bigvul}
+Jiahao Fan, Yi Li, Shaohua Wang, and Tien N. Nguyen.
+\newblock \emph{A C/C++ Code Vulnerability Dataset with Code Changes and CVE Summaries}.
+\newblock MSR, 2020.
+
+\bibitem{lipp2022static}
+Stephan Lipp, Sebastian Banescu, and Alexander Pretschner.
+\newblock \emph{An Empirical Study on the Effectiveness of Static C/C++ Analyzers for Vulnerability Detection}.
+\newblock ISSTA, 2022.
+
+\bibitem{li2022sysevr}
+Zhen Li, Deqing Zou, Shouhuai Xu, Hai Jin, Yawei Zhu, and Zhaoxuan Chen.
+\newblock \emph{SySeVR: A Framework for Using Deep Learning to Detect Software Vulnerabilities}.
+\newblock IEEE Transactions on Dependable and Secure Computing, 2022.
+
+\bibitem{fu2022linevul}
+Michael Fu and Chakkrit Tantithamthavorn.
+\newblock \emph{LineVul: A Transformer-Based Line-Level Vulnerability Prediction}.
+\newblock MSR, 2022.
+
+\bibitem{he2025multiagent}
+Junda He, Christoph Treude, and David Lo.
+\newblock \emph{LLM-Based Multi-Agent Systems for Software Engineering: Literature Review, Vision and the Road Ahead}.
+\newblock ACM Transactions on Software Engineering and Methodology, 2025.
+
+\bibitem{alhanahnah2024depsrag}
+Mohannad Alhanahnah and Yazan Boshmaf.
+\newblock \emph{DepsRAG: Towards Agentic Reasoning and Planning for Software Dependency Management}.
+\newblock arXiv preprint, 2024.
+
+\bibitem{nunez2024autosafecoder}
+Ana Nunez, Nafis Tanveer Islam, Sumit Kumar Jha, and Peyman Najafirad.
+\newblock \emph{AutoSafeCoder: A Multi-Agent Framework for Securing LLM Code Generation Through Static Analysis and Fuzz Testing}.
+\newblock arXiv preprint, 2024.
+
+\bibitem{zeshan2026manyhands}
+Muhammad Umar Zeshan, Motunrayo Ibiyo, Claudio Di Sipio, Phuong T. Nguyen, and Davide Di Ruscio.
+\newblock \emph{Many Hands Make Light Work: An LLM-Based Multi-Agent System for Detecting Malicious PyPI Packages}.
+\newblock Journal of Systems and Software, 2026.
+
+\bibitem{bae2024gpt4o}
+Jaehyeon Bae, Seoryeong Kwon, and Seunghwan Myeong.
+\newblock \emph{Enhancing Software Code Vulnerability Detection Using GPT-4o and Claude-3.5 Sonnet: A Study on Prompt Engineering Techniques}.
+\newblock Electronics, 2024.
+
+\bibitem{tarjan1972scc}
+Robert Tarjan.
+\newblock \emph{Depth-First Search and Linear Graph Algorithms}.
+\newblock SIAM Journal on Computing, 1972.
+
+\bibitem{kahn1962topological}
+Arthur B. Kahn.
+\newblock \emph{Topological Sorting of Large Networks}.
+\newblock Communications of the ACM, 1962.
+
+\bibitem{hevner2004dsr}
+Alan R. Hevner, Salvatore T. March, Jinsoo Park, and Sudha Ram.
+\newblock \emph{Design Science in Information Systems Research}.
+\newblock MIS Quarterly, 2004.
+
+\bibitem{peffers2007dsr}
+Ken Peffers, Tuure Tuunanen, Marcus A. Rothenberger, and Samir Chatterjee.
+\newblock \emph{A Design Science Research Methodology for Information Systems Research}.
+\newblock Journal of Management Information Systems, 2007.
+
+\end{thebibliography}
+
+\end{document}

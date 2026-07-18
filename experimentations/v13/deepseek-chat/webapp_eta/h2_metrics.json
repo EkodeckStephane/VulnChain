@@ -1,0 +1,30 @@
+{
+  "project_id": "webapp_eta",
+  "model": "deepseek-chat",
+  "scope": "analyzed-files (graph nodes)",
+  "n_paths_raw": 7,
+  "n_relations_all_cwe": 3,
+  "n_relations_propagable": 3,
+  "relations_by_cwe": {
+    "CWE-89": 3
+  },
+  "gt_import_chains": 4,
+  "gt_import_chains_found": 1,
+  "relations": [
+    [
+      "CWE-89",
+      "sqli/dao/student.py",
+      "sqli/routes.py"
+    ],
+    [
+      "CWE-89",
+      "sqli/dao/student.py",
+      "sqli/views.py"
+    ],
+    [
+      "CWE-89",
+      "sqli/views.py",
+      "sqli/routes.py"
+    ]
+  ]
+}

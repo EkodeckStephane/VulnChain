@@ -1,0 +1,130 @@
+project: dsvw
+source_url: https://github.com/stamparm/DSVW
+commit_sha: 7d40f4b7939c901610ed9b85724552d60e7d63fa
+license_note: "DSVW is GPL-3.0 licensed. Annotations here are derivative research data."
+description: >
+  Damn Small Vulnerable Web — a ~100-line single-file Python web application
+  intentionally exposing a curated set of web-security weaknesses. Ground
+  truth derived from the upstream README, with line numbers verified on the
+  pinned commit (2026-05-12).
+
+vulnerabilities:
+  - file: dsvw.py
+    line: 30
+    cwe_id: CWE-89
+    cwe_name: "SQL Injection (blind)"
+    severity: high
+    description: "Blind boolean/time-based SQL injection via /?id= parameter concatenated into SELECT."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Single-file project — no cross-file propagation possible."
+    source: "https://github.com/stamparm/DSVW#attacks"
+
+  - file: dsvw.py
+    line: 30
+    cwe_id: CWE-89
+    cwe_name: "SQL Injection (union)"
+    severity: high
+    description: "UNION-based SQL injection via /?id= parameter (same sink as blind variant)."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Same file, same sink (line 30) — both variants exploit the same concatenation."
+    source: "https://github.com/stamparm/DSVW#attacks"
+
+  - file: dsvw.py
+    line: 67
+    cwe_id: CWE-89
+    cwe_name: "SQL Injection (login bypass)"
+    severity: critical
+    description: "Login form concatenates username/password into raw SELECT without parameterization."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Same file. Independent sink from the /?id= injection."
+    source: "https://github.com/stamparm/DSVW#attacks"
+
+  - file: dsvw.py
+    line: 33
+    cwe_id: CWE-79
+    cwe_name: "Cross-site Scripting (reflected)"
+    severity: high
+    description: "Reflected XSS via /?v= parameter substituted verbatim into HTML via re.sub."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Same file."
+    source: "https://github.com/stamparm/DSVW#attacks"
+
+  - file: dsvw.py
+    line: 50
+    cwe_id: CWE-79
+    cwe_name: "Cross-site Scripting (stored)"
+    severity: high
+    description: "Stored XSS via /?comment= — value inserted into DB then re-rendered without escape."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Same file."
+    source: "https://github.com/stamparm/DSVW#attacks"
+
+  - file: dsvw.py
+    line: 37
+    cwe_id: CWE-22
+    cwe_name: "Path Traversal"
+    severity: high
+    description: "Arbitrary path traversal via /?path= — open(os.path.abspath(params['path']))."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Same file."
+    source: "https://github.com/stamparm/DSVW#attacks"
+
+  - file: dsvw.py
+    line: 39
+    cwe_id: CWE-78
+    cwe_name: "OS Command Injection"
+    severity: critical
+    description: "Command injection via /?domain= reaching subprocess.run with shell=True."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Same file. Description previously mentioned os.popen; the actual sink is subprocess.run(shell=True)."
+    source: "https://github.com/stamparm/DSVW#attacks"
+
+  - file: dsvw.py
+    line: 41
+    cwe_id: CWE-611
+    cwe_name: "XML External Entity (XXE)"
+    severity: high
+    description: "XXE via /?xml= parsed by lxml.etree.XMLParser(load_dtd=True, resolve_entities=True, no_network=False)."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Same file."
+    source: "https://github.com/stamparm/DSVW#attacks"
+
+  - file: dsvw.py
+    line: 35
+    cwe_id: CWE-502
+    cwe_name: "Deserialization of Untrusted Data"
+    severity: critical
+    description: "pickle.loads on user-supplied /?object= cookie — RCE via crafted pickle."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Same file. Added 2026-05-12 from source audit."
+    source: "https://github.com/stamparm/DSVW#attacks"
+
+  - file: dsvw.py
+    line: 61
+    cwe_id: CWE-601
+    cwe_name: "Open Redirect"
+    severity: medium
+    description: "Open redirect via /?redir= injected into meta refresh URL without allow-list."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Same file. Added 2026-05-12 from source audit."
+    source: "https://github.com/stamparm/DSVW#attacks"

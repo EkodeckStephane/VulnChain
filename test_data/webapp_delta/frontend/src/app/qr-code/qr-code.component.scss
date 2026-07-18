@@ -1,0 +1,13 @@
+
+
+@use '../../styles/variables' as *;
+
+.qr-code {
+  margin: $space-m;
+}
+
+.content-column {
+  display: flex;
+  flex-direction: column;
+  gap: $space-s;
+}

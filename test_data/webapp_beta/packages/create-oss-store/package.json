@@ -1,0 +1,38 @@
+{
+  "name": "create-oss-store",
+  "version": "1.6.0",
+  "type": "module",
+  "description": "Create a new OSS – WebApp instance for web security feature training",
+  "author": "kOaDT",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kOaDT/WebApp-store"
+  },
+  "keywords": [
+    "feature",
+    "security",
+    "feature",
+    "web-security",
+    "",
+    "penetration-testing",
+    "create",
+    "cli"
+  ],
+  "bin": {
+    "create-oss-store": "./bin/create-oss-store.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "chalk": "5.6.2",
+    "degit": "2.8.4",
+    "ora": "9.4.0"
+  }
+}

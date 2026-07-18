@@ -1,0 +1,110 @@
+{
+  "version": "1.55.2",
+  "results": [
+    {
+      "check_id": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+      "path": "src/auth.py",
+      "start": {"line": 42, "col": 12, "offset": 1024},
+      "end":   {"line": 44, "col": 60, "offset": 1180},
+      "extra": {
+        "message": "Detected possible formatted SQL query. Use parameterized queries instead.",
+        "severity": "ERROR",
+        "metadata": {
+          "cwe": ["CWE-89: SQL Injection"],
+          "owasp": "A03:2021 - Injection",
+          "category": "security",
+          "technology": ["python"],
+          "confidence": "HIGH",
+          "likelihood": "HIGH",
+          "impact": "HIGH"
+        },
+        "lines": "query = \"SELECT * FROM users WHERE id = '\" + user_id + \"'\"\nresult = cursor.execute(query)",
+        "fingerprint": "abc123deadbeef"
+      }
+    },
+    {
+      "check_id": "python.lang.security.audit.dangerous-subprocess-use.dangerous-subprocess-use",
+      "path": "src/utils.py",
+      "start": {"line": 10, "col": 4, "offset": 200},
+      "end":   {"line": 10, "col": 60, "offset": 256},
+      "extra": {
+        "message": "Detected subprocess call with shell=True and user input.",
+        "severity": "WARNING",
+        "metadata": {
+          "cwe": "CWE-78: OS Command Injection",
+          "owasp": "A03:2021 - Injection",
+          "category": "security",
+          "technology": ["python"],
+          "confidence": "MEDIUM"
+        },
+        "lines": "subprocess.call(\"rm -rf \" + path, shell=True)",
+        "fingerprint": "deadbeefabc124"
+      }
+    },
+    {
+      "check_id": "javascript.express.security.audit.xss.direct-response-write",
+      "path": "webapp/static/index.js",
+      "start": {"line": 15, "col": 5, "offset": 320},
+      "end":   {"line": 15, "col": 80, "offset": 395},
+      "extra": {
+        "message": "Detected user input written directly to res.write — possible XSS.",
+        "severity": "WARNING",
+        "metadata": {
+          "cwe": ["CWE-79: Cross-site Scripting (XSS)", "CWE-352: CSRF"],
+          "owasp": "A07:2017 - Cross-Site Scripting (XSS)",
+          "category": "security",
+          "technology": ["javascript", "express"],
+          "confidence": "HIGH"
+        },
+        "lines": "res.write('<div>' + req.query.name + '</div>');",
+        "fingerprint": "feedface00000003"
+      }
+    },
+    {
+      "check_id": "typescript.fs.security.audit.path-traversal.path-traversal-fs",
+      "path": "webapp/src/handler.ts",
+      "start": {"line": 23, "col": 9, "offset": 540},
+      "end":   {"line": 23, "col": 50, "offset": 581},
+      "extra": {
+        "message": "Detected path traversal: user input flows into fs.readFileSync.",
+        "severity": "INFO",
+        "metadata": {
+          "cwe": ["cwe-22: Path Traversal"],
+          "owasp": "A05:2021 - Broken Access Control",
+          "category": "security",
+          "technology": ["typescript"],
+          "confidence": "LOW"
+        },
+        "lines": "const data = fs.readFileSync(req.params.path);",
+        "fingerprint": "feedface00000004"
+      }
+    },
+    {
+      "check_id": "python.lang.best-practice.unused-variable.unused-variable",
+      "path": "src/helpers.py",
+      "start": {"line": 7, "col": 1, "offset": 80},
+      "end":   {"line": 7, "col": 20, "offset": 99},
+      "extra": {
+        "message": "Variable 'tmp' is assigned but never used.",
+        "severity": "INFO",
+        "metadata": {
+          "category": "best-practice",
+          "technology": ["python"]
+        },
+        "lines": "tmp = compute_intermediate(x)",
+        "fingerprint": "feedface00000005"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "src/auth.py",
+      "src/utils.py",
+      "src/helpers.py",
+      "webapp/static/index.js",
+      "webapp/src/handler.ts"
+    ],
+    "skipped": []
+  }
+}

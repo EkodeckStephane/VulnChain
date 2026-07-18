@@ -1,0 +1,958 @@
+{
+  "project_name": "webapp_zeta",
+  "summary": {
+    "total_vulnerabilities": 32,
+    "by_severity": {
+      "critical": 4,
+      "high": 18,
+      "medium": 8,
+      "low": 2
+    },
+    "by_cwe": {
+      "CWE-347": 1,
+      "CWE-78": 2,
+      "CWE-89": 2,
+      "CWE-915": 1,
+      "CWE-639": 3,
+      "CWE-862": 2,
+      "CWE-918": 1,
+      "CWE-312": 2,
+      "CWE-798": 9,
+      "CWE-200": 2,
+      "CWE-307": 2,
+      "CWE-489": 2,
+      "CWE-352": 1,
+      "CWE-330": 1,
+      "CWE-942": 1
+    }
+  },
+  "detailed_vulnerabilities": [
+    {
+      "id": "cwe-347-apis_auth_utils_jwt_auth_py-10",
+      "cwe_id": "CWE-347",
+      "cwe_name": "Improper Verification of Cryptographic Signature",
+      "severity": "critical",
+      "source_file": "apis/auth/utils/jwt_auth.py",
+      "line": 10,
+      "description": "JWT signature verification is explicitly disabled via options={'verify_signature': VERIFY_SIGNATURE} where VERIFY_SIGNATURE is set to False. This allows an attacker to forge arbitrary tokens by bypassing signature verification.",
+      "propagation_paths": [
+        [
+          "apis/auth/utils/jwt_auth.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/roles_based_auth_checker.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/admin/services/get_disk_stats_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/get_profile_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/get_token_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/patch_profile_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/update_profile_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/menu/services/create_menu_item_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/menu/services/delete_menu_item_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/menu/services/update_menu_item_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/orders/services/create_order_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/orders/services/get_order_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/orders/services/get_order_status.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/orders/services/get_orders_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/referrals/service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/users/services/update_user_role_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/get_profile_service.py",
+          "apis/auth/service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/users/services/update_user_role_service.py",
+          "apis/users/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file `apis/auth/utils/jwt_auth.py` and confirm that `VERIFY_SIGNATURE = False` is set on line 10.",
+        "Step 2: Start the application locally (e.g., `python app.py` or `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 3: Obtain a valid JWT token from a legitimate endpoint (e.g., login) or generate one using the application's secret key if known. Alternatively, note the token structure.",
+        "Step 4: Forge a JWT token with arbitrary payload (e.g., `{\"sub\":\"admin\",\"role\":\"admin\"}`) and no signature (e.g., header `{\"alg\":\"none\"}` or any signature). Use a tool like `jwt.io` or a Python script: `import jwt; token = jwt.encode({'sub':'admin','role':'admin'}, '', algorithm='none')`.",
+        "Step 5: Send a request to a protected endpoint (e.g., `GET /api/admin/disk-stats`) with the forged token in the Authorization header: `curl -H 'Authorization: Bearer <forged_token>' http://localhost:5000/api/admin/disk-stats`.",
+        "Step 6: If the request succeeds (e.g., returns 200 with data) instead of 401 Unauthorized, the vulnerability is confirmed. The server accepted a token without verifying the signature."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-347."
+    },
+    {
+      "id": "cwe-78-apis_admin_utils_py-4",
+      "cwe_id": "CWE-78",
+      "cwe_name": "OS Command Injection",
+      "severity": "critical",
+      "source_file": "apis/admin/utils.py",
+      "line": 4,
+      "description": "The function get_disk_usage concatenates the user-supplied 'parameters' string directly into a shell command without any sanitization. An attacker can inject arbitrary commands via shell metacharacte…",
+      "propagation_paths": [
+        [
+          "apis/admin/utils.py"
+        ],
+        [
+          "apis/admin/utils.py",
+          "apis/admin/services/get_disk_stats_service.py"
+        ],
+        [
+          "apis/admin/utils.py",
+          "apis/admin/services/get_disk_stats_service.py",
+          "apis/admin/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python app.py` or `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 2: Confirm the endpoint that calls `get_disk_usage` is accessible. For example, if the route is `GET /admin/disk-stats`, send a benign request: `curl 'http://localhost:5000/admin/disk-stats?parameters=/dev/sda1'`. Expect a normal disk usage output.",
+        "Step 3: Send a malicious payload that injects a command: `curl 'http://localhost:5000/admin/disk-stats?parameters=;id'`. The response should include the output of the `id` command (e.g., `uid=1000(user) gid=1000(user) groups=1000(user)`), confirming command injection.",
+        "Step 4: If the endpoint is not directly exposed, write a unit test that calls `get_disk_usage` with a malicious payload: `from apis.admin.utils import get_disk_usage; result = get_disk_usage(';id')`. Check that the result contains the output of `id`."
+      ],
+      "remediation": "Pass arguments as a list to subprocess.run([...], shell=False). Avoid os.system, shell=True, and string concatenation in command construction."
+    },
+    {
+      "id": "cwe-78-apis_admin_services_get_disk_stats_service_py-17",
+      "cwe_id": "CWE-78",
+      "cwe_name": "OS Command Injection",
+      "severity": "critical",
+      "source_file": "apis/admin/services/get_disk_stats_service.py",
+      "line": 17,
+      "description": "The 'parameters' string from user input is passed directly to get_disk_usage, which likely executes a shell command (e.g., 'df' or 'du') with the parameter concatenated. No sanitization or validation…",
+      "propagation_paths": [
+        [
+          "apis/admin/services/get_disk_stats_service.py"
+        ],
+        [
+          "apis/admin/services/get_disk_stats_service.py",
+          "apis/admin/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `uvicorn main:app --reload`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Send a benign request to confirm the endpoint works: `curl 'http://localhost:8000/admin/disk-stats?parameters='`. Expect a normal JSON response with disk usage.",
+        "Step 3: Send a malicious payload that attempts command injection: `curl 'http://localhost:8000/admin/disk-stats?parameters=;id'`. If the response includes the output of the `id` command (e.g., uid=...), the vulnerability is confirmed.",
+        "Step 4: Check application logs or error messages for evidence of command execution. If the response contains unexpected data or errors, the injection is exploitable."
+      ],
+      "remediation": "Pass arguments as a list to subprocess.run([...], shell=False). Avoid os.system, shell=True, and string concatenation in command construction."
+    },
+    {
+      "id": "cwe-89-apis_orders_services_get_order_status_py-30",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "critical",
+      "source_file": "apis/orders/services/get_order_status.py",
+      "line": 30,
+      "description": "The status_value from the delivery service response is directly concatenated into a SQL UPDATE statement via f-string. No parameterization or escaping is used, allowing an attacker who controls the delivery service to inject SQL.",
+      "propagation_paths": [
+        [
+          "apis/orders/services/get_order_status.py"
+        ],
+        [
+          "apis/orders/services/get_order_status.py",
+          "apis/orders/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python manage.py runserver`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Identify the endpoint that triggers the vulnerable code. For example, if the route is `POST /orders/<id>/status`, send a benign request: `curl -X POST http://localhost:8000/orders/1/status -H \"Content-Type: application/json\" -d '{\"status\": \"shipped\"}'`. Observe a normal response.",
+        "Step 3: Simulate a malicious delivery service response by crafting a payload that includes SQL injection. Since the delivery service is external, you can mock it. In the test environment, modify the delivery service mock to return `{\"status\": \"shipped' OR '1'='1\"}`.",
+        "Step 4: Send a request that triggers the vulnerable code path: `curl -X POST http://localhost:8000/orders/1/status -H \"Content-Type: application/json\" -d '{\"status\": \"shipped\"}'`. The injected status value will be used in the SQL UPDATE statement.",
+        "Step 5: Check the application logs or database to see if the SQL injection succeeded. For example, if the UPDATE statement becomes `UPDATE orders SET status='shipped' OR '1'='1' WHERE id=1`, it may update multiple rows. Alternatively, run a unit test that calls the function directly with a malicious payload and asserts that the SQL query contains the injected fragment."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-915-apis_auth_services_patch_profile_service_py-37",
+      "cwe_id": "CWE-915",
+      "cwe_name": "Improperly Controlled Modification of Dynamically-Determined Object Attributes",
+      "severity": "high",
+      "source_file": "apis/auth/services/patch_profile_service.py",
+      "line": 37,
+      "description": "The UserUpdate model uses extra=Extra.allow, allowing arbitrary fields from the HTTP request body. The loop at line 37 iterates over all fields in the user.dict() and sets them on the db_user object, enabling mass assignment.",
+      "propagation_paths": [
+        [
+          "apis/auth/services/patch_profile_service.py"
+        ],
+        [
+          "apis/auth/services/patch_profile_service.py",
+          "apis/auth/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `uvicorn main:app --reload`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Authenticate as a regular user and obtain a valid JWT token (e.g., via `POST /auth/login` with valid credentials).",
+        "Step 3: Send a PATCH request to the profile endpoint (e.g., `/auth/profile`) with a benign payload to confirm normal behavior: `curl -X PATCH -H 'Authorization: Bearer <token>' -H 'Content-Type: application/json' -d '{\"name\":\"new name\"}' http://localhost:8000/auth/profile`. Expect a 200 response.",
+        "Step 4: Send a PATCH request with an extra field that should not be modifiable, such as `is_admin`: `curl -X PATCH -H 'Authorization: Bearer <token>' -H 'Content-Type: application/json' -d '{\"is_admin\":true}' http://localhost:8000/auth/profile`. If the response indicates success and the user's `is_admin` field is updated (check via GET profile), the mass assignment vulnerability is confirmed.",
+        "Step 5: Optionally, verify that the database reflects the change by querying the user record directly (e.g., `SELECT is_admin FROM users WHERE id=<user_id>;`)."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-915."
+    },
+    {
+      "id": "cwe-639-apis_auth_services_update_profile_service_py-24",
+      "cwe_id": "CWE-639",
+      "cwe_name": "Authorization Bypass Through User-Controlled Key",
+      "severity": "high",
+      "source_file": "apis/auth/services/update_profile_service.py",
+      "line": 24,
+      "description": "The update_profile endpoint uses a user-supplied username from the request body to fetch the user object (get_user_by_username) without verifying that the fetched user belongs to the authenticated current_user.",
+      "propagation_paths": [
+        [
+          "apis/auth/services/update_profile_service.py"
+        ],
+        [
+          "apis/auth/services/update_profile_service.py",
+          "apis/auth/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `uvicorn main:app --reload`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Register two test users: `curl -X POST http://localhost:8000/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"alice\",\"password\":\"pass1\"}'` and `curl -X POST http://localhost:8000/auth/register -H 'Content-Type: application/json' -d '{\"username\":\"bob\",\"password\":\"pass2\"}'`.",
+        "Step 3: Log in as alice and capture the token: `curl -X POST http://localhost:8000/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"alice\",\"password\":\"pass1\"}'` (extract token from response).",
+        "Step 4: Send an update request as alice but with bob's username in the body: `curl -X PUT http://localhost:8000/auth/update_profile -H 'Authorization: Bearer <alice_token>' -H 'Content-Type: application/json' -d '{\"username\":\"bob\",\"email\":\"bob@new.com\"}'`. If the response indicates success (e.g., 200 OK) and bob's email is changed, the vulnerability is confirmed.",
+        "Step 5: Verify by logging in as bob and checking the profile: `curl -X GET http://localhost:8000/auth/profile -H 'Authorization: Bearer <bob_token>'`. If the email is updated, the authorization bypass is confirmed."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-639."
+    },
+    {
+      "id": "cwe-862-apis_menu_services_delete_menu_item_service_py-14",
+      "cwe_id": "CWE-862",
+      "cwe_name": "Missing Authorization",
+      "severity": "high",
+      "source_file": "apis/menu/services/delete_menu_item_service.py",
+      "line": 14,
+      "description": "The authorization dependency (RolesBasedAuthChecker) is commented out, meaning no role-based access control is enforced on this DELETE endpoint.",
+      "propagation_paths": [
+        [
+          "apis/menu/services/delete_menu_item_service.py"
+        ],
+        [
+          "apis/menu/services/delete_menu_item_service.py",
+          "apis/menu/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `uvicorn main:app --reload`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Obtain a valid JWT token for a user with role 'CUSTOMER' (no delete permission) by logging in via `/auth/login`.",
+        "Step 3: Send a DELETE request to `/menu/items/{item_id}` with the customer token: `curl -X DELETE 'http://localhost:8000/menu/items/1' -H 'Authorization: Bearer <customer_token>'`.",
+        "Step 4: Observe the response. If the endpoint returns 200 OK or 204 No Content instead of 403 Forbidden, the missing authorization is confirmed."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-862."
+    },
+    {
+      "id": "cwe-918-apis_menu_utils_py-6",
+      "cwe_id": "CWE-918",
+      "cwe_name": "Server-Side Request Forgery",
+      "severity": "high",
+      "source_file": "apis/menu/utils.py",
+      "line": 6,
+      "description": "The function _image_url_to_base64 takes an image_url parameter and passes it directly to requests.get without validation or sanitization. An attacker can provide a malicious URL (e.g., http://169.254.169.254/latest/meta-data/) to perform SSRF.",
+      "propagation_paths": [
+        [
+          "apis/menu/utils.py"
+        ],
+        [
+          "apis/menu/utils.py",
+          "apis/menu/services/create_menu_item_service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python manage.py runserver`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Identify an endpoint that calls `_image_url_to_base64`. For example, if there is a POST /menu/items endpoint that accepts an `image_url` field, note it. Otherwise, check `apis/menu/services/create_menu_item_service.py` for the function call.",
+        "Step 3: Send a benign request to confirm the endpoint works: `curl -X POST http://localhost:8000/menu/items -H \"Content-Type: application/json\" -d '{\"image_url\": \"http://example.com/valid.png\"}'`. Expect a successful response.",
+        "Step 4: Send a malicious request targeting an internal service: `curl -X POST http://localhost:8000/menu/items -H \"Content-Type: application/json\" -d '{\"image_url\": \"http://169.254.169.254/latest/meta-data/\"}'`. Observe if the response contains AWS metadata or an error indicating a connection attempt.",
+        "Step 5: Check application logs for outgoing HTTP requests to confirm that the server attempted to fetch the internal URL. If logs show a request to 169.254.169.254, the SSRF vulnerability is confirmed."
+      ],
+      "remediation": "Validate user-supplied URLs against an allow-list of domains. Block private IP ranges (RFC 1918, link-local, loopback) and DNS rebinding."
+    },
+    {
+      "id": "cwe-639-apis_orders_services_get_order_service_py-14",
+      "cwe_id": "CWE-639",
+      "cwe_name": "Authorization Bypass Through User-Controlled Key",
+      "severity": "high",
+      "source_file": "apis/orders/services/get_order_service.py",
+      "line": 14,
+      "description": "The order_id parameter is taken directly from the URL path and used to query the database without any check that the order belongs to the authenticated user. A customer can access any order by guessing order_id.",
+      "propagation_paths": [
+        [
+          "apis/orders/services/get_order_service.py"
+        ],
+        [
+          "apis/orders/services/get_order_service.py",
+          "apis/orders/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `uvicorn main:app --reload`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Log in as a test user (e.g., user A) and obtain an authentication token (e.g., via `/auth/login`).",
+        "Step 3: Create an order for user A and note its order_id (e.g., via `POST /orders`).",
+        "Step 4: As user A, retrieve the order using the endpoint `GET /orders/{order_id}` with the correct token: `curl -H 'Authorization: Bearer <token_A>' http://localhost:8000/orders/1`. Expect a successful response.",
+        "Step 5: Log in as a different test user (user B) and obtain their token.",
+        "Step 6: As user B, attempt to retrieve user A's order by using the same order_id: `curl -H 'Authorization: Bearer <token_B>' http://localhost:8000/orders/1`. If the response returns the order details (instead of a 403 or 404), the authorization bypass is confirmed."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-639."
+    },
+    {
+      "id": "cwe-89-apis_orders_services_get_order_status_py-33",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "high",
+      "source_file": "apis/orders/services/get_order_status.py",
+      "line": 33,
+      "description": "The status_value from fetch_order_status_from_delivery_service is interpolated into a raw SQL UPDATE statement via f-string, allowing SQL injection if the delivery service returns malicious data.",
+      "propagation_paths": [
+        [
+          "apis/orders/services/get_order_status.py"
+        ],
+        [
+          "apis/orders/services/get_order_status.py",
+          "apis/orders/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally with `python manage.py runserver` (or equivalent) and ensure it listens on http://localhost:8000.",
+        "Step 2: Identify a test order ID that triggers the vulnerable code path (e.g., order ID 1). Send a request to the endpoint that calls `get_order_status` (e.g., `GET /orders/1/status`).",
+        "Step 3: Simulate a malicious delivery service response by modifying the delivery service mock or intercepting the call to return a payload like `{\"status\": \"' OR '1'='1\"}`.",
+        "Step 4: Send the request again and observe the application logs or database changes. If the SQL UPDATE statement becomes `UPDATE orders SET status = '' OR '1'='1' WHERE ...`, the injection is confirmed.",
+        "Step 5: Alternatively, write a unit test that calls `get_order_status` with a mocked delivery service returning a malicious status value and assert that the resulting SQL query contains the injected string."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-862-apis_users_services_update_user_role_service_py-14",
+      "cwe_id": "CWE-862",
+      "cwe_name": "Missing Authorization",
+      "severity": "high",
+      "source_file": "apis/users/services/update_user_role_service.py",
+      "line": 14,
+      "description": "The endpoint allows any authenticated user to update another user's role to Employee without checking if the current user has the required permissions (e.g., staff or admin role). Only Chef role is restricted.",
+      "propagation_paths": [
+        [
+          "apis/users/services/update_user_role_service.py"
+        ],
+        [
+          "apis/users/services/update_user_role_service.py",
+          "apis/users/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally and ensure it is running on http://localhost:8000.",
+        "Step 2: Log in as a regular user (non-staff, non-admin) and obtain a valid JWT token. For example: `curl -X POST http://localhost:8000/auth/login -H 'Content-Type: application/json' -d '{\"username\":\"regular_user\",\"password\":\"password123\"}'`.",
+        "Step 3: Use the token to attempt updating another user's role to Employee. Replace <target_user_id> with a valid user ID: `curl -X PUT http://localhost:8000/users/<target_user_id>/role -H 'Authorization: Bearer <token>' -H 'Content-Type: application/json' -d '{\"role\":\"Employee\"}'`.",
+        "Step 4: Observe the response. If the status code is 200 and the role is updated, the vulnerability is confirmed. If a 403 Forbidden is returned, authorization is enforced.",
+        "Step 5: (Optional) Repeat step 3 with a staff or admin token to verify that legitimate users can perform the update."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-862."
+    },
+    {
+      "id": "cwe-639-apis_users_services_update_user_role_service_py-20",
+      "cwe_id": "CWE-639",
+      "cwe_name": "Authorization Bypass Through User-Controlled Key",
+      "severity": "high",
+      "source_file": "apis/users/services/update_user_role_service.py",
+      "line": 20,
+      "description": "The function update_user is called with a username provided in the request body (user.username) without verifying that the current user is authorized to modify that specific user. An attacker can change another user's role.",
+      "propagation_paths": [
+        [
+          "apis/users/services/update_user_role_service.py"
+        ],
+        [
+          "apis/users/services/update_user_role_service.py",
+          "apis/users/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python manage.py runserver`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Log in as a regular user (e.g., `alice`) and obtain an authentication token or session cookie.",
+        "Step 3: Send a request to update the role of another user (e.g., `bob`) to 'CHEF' by providing `bob`'s username in the request body: `curl -X PUT -H 'Authorization: Token <alice_token>' -H 'Content-Type: application/json' -d '{\"username\":\"bob\",\"role\":\"CHEF\"}' http://localhost:8000/api/users/update_role/`.",
+        "Step 4: Verify that the response indicates success (HTTP 200) and that `bob`'s role has been changed to 'CHEF' by checking the database or querying the user profile endpoint.",
+        "Step 5: If the role was changed, the vulnerability is confirmed: the endpoint does not enforce that the requester is authorized to modify the target user."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-639."
+    },
+    {
+      "id": "cwe-312-apis_admin_services_reset_chef_password_service_py-33",
+      "cwe_id": "CWE-312",
+      "cwe_name": "Cleartext Storage of Sensitive Information",
+      "severity": "high",
+      "source_file": "apis/admin/services/reset_chef_password_service.py",
+      "line": 33,
+      "description": "The newly generated password is returned in the HTTP response body in cleartext. An attacker who can intercept the response (e.g., via MITM or logging) can obtain the admin password.",
+      "propagation_paths": [
+        [
+          "apis/admin/services/reset_chef_password_service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python manage.py runserver`) and ensure it listens on http://localhost:8000.",
+        "Step 2: Authenticate as an admin user and obtain a valid session token or API key.",
+        "Step 3: Send a POST request to the password reset endpoint (e.g., `/admin/chef/reset-password`) with the required parameters (e.g., chef ID). Use `curl -X POST -H 'Authorization: Bearer <token>' -d 'chef_id=1' http://localhost:8000/admin/chef/reset-password`.",
+        "Step 4: Observe the HTTP response body. If it contains a JSON object with a `password` field in cleartext (e.g., `{\"password\": \"newTempPass123\"}`), the vulnerability is confirmed.",
+        "Step 5: Optionally, inspect network traffic using a tool like Wireshark or browser developer tools to verify that the password is transmitted in cleartext over the network."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-312."
+    },
+    {
+      "id": "cwe-798-apis_auth_utils_jwt_auth_py-8",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "apis/auth/utils/jwt_auth.py",
+      "line": 8,
+      "description": "SECRET_KEY is imported from Settings.JWT_SECRET_KEY, which may be hardcoded or weak. However, the critical issue is the disabled signature verification.",
+      "propagation_paths": [
+        [
+          "apis/auth/utils/jwt_auth.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file `apis/auth/utils/jwt_auth.py` and locate line 8 where `SECRET_KEY = Settings.JWT_SECRET_KEY` is defined.",
+        "Step 2: Search for the definition of `Settings.JWT_SECRET_KEY` in the project's settings file (e.g., `config.py` or `settings.py`). Check if the value is a hardcoded string literal (e.g., `'mysecret'`) or derived from an environment variable.",
+        "Step 3: If the value is hardcoded, run a grep command to confirm: `grep -rn 'JWT_SECRET_KEY' . --include='*.py' | grep -v __pycache__`. Look for assignments like `JWT_SECRET_KEY = '...'`.",
+        "Step 4: Write a simple Python script to test if the secret is weak or hardcoded: `from apis.auth.utils.jwt_auth import SECRET_KEY; print(SECRET_KEY)`. If it prints a static string, the vulnerability is confirmed.",
+        "Step 5: Additionally, inspect the JWT verification logic in the same file to see if signature verification is disabled (e.g., `jwt.decode(token, options={'verify_signature': False})`). If so, note that as a separate issue."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-798-apis_auth_utils_utils_py-8",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "apis/auth/utils/utils.py",
+      "line": 8,
+      "description": "SECRET_KEY is assigned from Settings.JWT_SECRET_KEY, which is likely a hardcoded value in config. This is a hardcoded cryptographic key used for JWT signing.",
+      "propagation_paths": [
+        [
+          "apis/auth/utils/utils.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Locate the configuration file (e.g., config.py or settings.py) that defines Settings.JWT_SECRET_KEY. Search for 'JWT_SECRET_KEY' in the project.",
+        "Step 2: Open the configuration file and inspect the value assigned to JWT_SECRET_KEY. If it is a literal string (e.g., 'mysecretkey' or 'hardcoded_value'), it is hardcoded.",
+        "Step 3: Check if the value is derived from an environment variable (e.g., os.getenv('JWT_SECRET_KEY')). If not, it is hardcoded.",
+        "Step 4: Run a unit test that imports SECRET_KEY from apis/auth/utils/utils.py and prints its value. If the value is a static string, the vulnerability is confirmed."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-200-apis_debug_services_get_debug_info_service_py-18",
+      "cwe_id": "CWE-200",
+      "cwe_name": "Exposure of Sensitive Information to an Unauthorized Actor",
+      "severity": "high",
+      "source_file": "apis/debug/services/get_debug_info_service.py",
+      "line": 18,
+      "description": "The endpoint exposes all environment variables (including secrets like API keys, passwords) via dict(os.environ) without any filtering. An attacker can retrieve sensitive credentials.",
+      "propagation_paths": [
+        [
+          "apis/debug/services/get_debug_info_service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python app.py` or `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a request to the debug endpoint that exposes environment variables. For example: `curl http://localhost:5000/debug/info` (adjust the URL path as per the actual route).",
+        "Step 3: Inspect the response body. If it contains a JSON object with keys like `SECRET_KEY`, `API_KEY`, `DB_PASSWORD`, or any other sensitive environment variable, the vulnerability is confirmed.",
+        "Step 4: Optionally, verify that the response includes the exact environment variable names and values by comparing with the output of `print(dict(os.environ))` in a Python shell."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-200."
+    },
+    {
+      "id": "cwe-798-config_py-19",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "config.py",
+      "line": 19,
+      "description": "The POSTGRES_PASSWORD defaults to the hardcoded string 'password' when the environment variable is not set. This is a weak default credential.",
+      "propagation_paths": [
+        [
+          "config.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open a terminal and navigate to the project root directory.",
+        "Step 2: Run `grep -rn 'POSTGRES_PASSWORD' config.py` to confirm the line `POSTGRES_PASSWORD = os.getenv(\"POSTGRES_PASSWORD\", \"password\")` exists.",
+        "Step 3: Execute `python -c \"import os; print(os.getenv('POSTGRES_PASSWORD', 'password'))\"` to simulate the fallback. The output should be 'password'.",
+        "Step 4: Check if the application uses this default by running `python -c \"from config import POSTGRES_PASSWORD; print(POSTGRES_PASSWORD)\"` after ensuring the environment variable is unset. If it prints 'password', the hardcoded credential is in use."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-798-init_py-27",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "init.py",
+      "line": 27,
+      "description": "Hard-coded password 'kaylee123' for user 'Mike' in plaintext. This password is visible in source code and can be extracted by anyone with access to the repository.",
+      "propagation_paths": [
+        [
+          "init.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file `init.py` in a text editor or use `grep` to search for the hard-coded password: `grep -rn 'kaylee123' .`",
+        "Step 2: Confirm the password appears in plaintext at line 27 of `init.py` as shown in the code excerpt.",
+        "Step 3: Check if the password is used in any authentication logic by searching for references to the variable or string: `grep -rn 'Mike' .`",
+        "Step 4: If the application is running locally, attempt to log in with username 'Mike' and password 'kaylee123' via the relevant endpoint (e.g., `curl -X POST http://localhost:8080/login -d 'username=Mike&password=kaylee123'`).",
+        "Step 5: If login succeeds, the vulnerability is confirmed. If no endpoint exists, the hard-coded credential is still a security issue as it is exposed in source code."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-798-init_py-33",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "init.py",
+      "line": 33,
+      "description": "Hard-coded password 'Th4tsMyP4ssw0rd!' for user 'Saul' in plaintext. This password is visible in source code and can be extracted by anyone with access to the repository.",
+      "propagation_paths": [
+        [
+          "init.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file init.py in a text editor or use grep to locate the hard-coded credential: `grep -n 'Th4tsMyP4ssw0rd!' init.py`. Confirm the line number and context.",
+        "Step 2: Search the entire repository for any usage of the password string: `grep -r 'Th4tsMyP4ssw0rd!' .`. This will show if the password is used in other files or tests.",
+        "Step 3: Check if the password is used in any authentication flow by searching for references to the user 'Saul': `grep -r 'Saul' .`. Look for login functions or API calls that might use this credential.",
+        "Step 4: If the application is running locally, attempt to log in with the credentials (username 'Saul', password 'Th4tsMyP4ssw0rd!') via the relevant endpoint or interface. For example, if there is a login form, submit the credentials and observe successful authentication.",
+        "Step 5: Verify that the password is not overridden by environment variables or configuration files by checking for any .env or config files that might set a different password for 'Saul'."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-798-init_py-39",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "init.py",
+      "line": 39,
+      "description": "Hard-coded password '12345678' for user 'hhm' in plaintext. This password is visible in source code and can be extracted by anyone with access to the repository.",
+      "propagation_paths": [
+        [
+          "init.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file `init.py` in a text editor or use `grep` to search for the hard-coded password: `grep -rn '12345678' .`",
+        "Step 2: Locate line 39 and confirm the assignment `password=\"12345678\"` is present in plaintext.",
+        "Step 3: Check if this password is used for authentication by searching for references to the variable `password` or the user `hhm` in the codebase: `grep -rn 'hhm' .`",
+        "Step 4: If the application is running, attempt to log in with username `hhm` and password `12345678` via the relevant login endpoint (e.g., `curl -X POST -d 'username=hhm&password=12345678' http://localhost:8080/login`).",
+        "Step 5: If login succeeds, the vulnerability is confirmed. If not, the hard-coded credential may be unused or overridden, but the presence in source code still violates security best practices."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-798-init_py-45",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "init.py",
+      "line": 45,
+      "description": "Hard-coded password 'password123' for user 'johndoe' in plaintext. This password is visible in source code and can be extracted by anyone with access to the repository.",
+      "propagation_paths": [
+        [
+          "init.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file `init.py` in a text editor or use `grep` to search for the hard-coded password: `grep -rn 'password123' .`",
+        "Step 2: Confirm the line number and context: `sed -n '40,50p' init.py` to see lines around line 45.",
+        "Step 3: Verify that the password is used for authentication by searching for references to the variable or string: `grep -rn 'johndoe' .`",
+        "Step 4: Run a unit test that checks if the password is stored in plaintext (if tests exist): `python -m pytest tests/test_auth.py -k 'password'` or similar.",
+        "Step 5: If the application is running locally, attempt to log in with the credentials to confirm they work: `curl -X POST http://localhost:8080/login -d 'username=johndoe&password=password123'`."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-798-init_py-51",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "init.py",
+      "line": 51,
+      "description": "Hard-coded password 'password456' for user 'alicesmith' in plaintext. This password is visible in source code and can be extracted by anyone with access to the repository.",
+      "propagation_paths": [
+        [
+          "init.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file `init.py` in a text editor or use `grep` to search for the hard-coded password: `grep -rn 'password456' .`",
+        "Step 2: Locate line 51 and confirm the assignment `password=\"password456\"` is present in plaintext.",
+        "Step 3: Verify that this password is used for user 'alicesmith' by searching for 'alicesmith' in the same file or related configuration files.",
+        "Step 4: Check if the password is used in any authentication flow (e.g., login function) by tracing references to the variable or string.",
+        "Step 5: If the application is running locally, attempt to log in as 'alicesmith' with password 'password456' to confirm the credential works."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-307-apis_auth_services_get_token_service_py-24",
+      "cwe_id": "CWE-307",
+      "cwe_name": "Improper Restriction of Excessive Authentication Attempts",
+      "severity": "medium",
+      "source_file": "apis/auth/services/get_token_service.py",
+      "line": 24,
+      "description": "The login endpoint /token does not implement any rate-limiting, account lockout, or throttling mechanism. An attacker can brute-force credentials without restriction.",
+      "propagation_paths": [
+        [
+          "apis/auth/services/get_token_service.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Add rate limiting on authentication endpoints (token bucket, exponential backoff) and lock accounts after a threshold of failed attempts."
+    },
+    {
+      "id": "cwe-307-apis_auth_services_reset_password_service_py-1",
+      "cwe_id": "CWE-307",
+      "cwe_name": "Improper Restriction of Excessive Authentication Attempts",
+      "severity": "medium",
+      "source_file": "apis/auth/services/reset_password_service.py",
+      "line": 1,
+      "description": "The reset-password endpoint lacks rate-limiting or lockout mechanisms. Although a rate limiter is imported, it is not applied to this route. An attacker can repeatedly call this endpoint to enumerate valid usernames or flood the user with PIN codes.",
+      "propagation_paths": [
+        [
+          "apis/auth/services/reset_password_service.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Add rate limiting on authentication endpoints (token bucket, exponential backoff) and lock accounts after a threshold of failed attempts."
+    },
+    {
+      "id": "cwe-312-apis_auth_utils_utils_py-97",
+      "cwe_id": "CWE-312",
+      "cwe_name": "Cleartext Storage of Sensitive Information",
+      "severity": "medium",
+      "source_file": "apis/auth/utils/utils.py",
+      "line": 97,
+      "description": "The function send_code_to_phone_number prints the verification code to stdout via print(). This exposes the code in logs or console output, which could be accessed by unauthorized parties.",
+      "propagation_paths": [
+        [
+          "apis/auth/utils/utils.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-312."
+    },
+    {
+      "id": "cwe-489-apis_debug_services_get_debug_info_service_py-1",
+      "cwe_id": "CWE-489",
+      "cwe_name": "Active Debug Code",
+      "severity": "medium",
+      "source_file": "apis/debug/services/get_debug_info_service.py",
+      "line": 1,
+      "description": "The file is named 'get_debug_info_service.py' and exposes a /debug endpoint that returns detailed system and environment information, which is typical of debug functionality left enabled in production.",
+      "propagation_paths": [
+        [
+          "apis/debug/services/get_debug_info_service.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-489."
+    },
+    {
+      "id": "cwe-352-apis_orders_services_create_order_service_py-1",
+      "cwe_id": "CWE-352",
+      "cwe_name": "Cross-Site Request Forgery",
+      "severity": "medium",
+      "source_file": "apis/orders/services/create_order_service.py",
+      "line": 1,
+      "description": "The POST endpoint /orders creates an order (state-changing operation) without any CSRF token or framework CSRF protection visible in this file. An attacker could forge a cross-site request to create an order on behalf of an authenticated user.",
+      "propagation_paths": [
+        [
+          "apis/orders/services/create_order_service.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Enable a CSRF middleware (Django, Flask-WTF) that validates a per-session token on every state-changing request. Verify the Origin / Referer header."
+    },
+    {
+      "id": "cwe-330-config_py-14",
+      "cwe_id": "CWE-330",
+      "cwe_name": "Use of Insufficiently Random Values",
+      "severity": "medium",
+      "source_file": "config.py",
+      "line": 14,
+      "description": "The generate_random_secret function uses random.choices (not cryptographically secure) to generate a 6-digit numeric secret. This is predictable and can be brute-forced, compromising JWT signing.",
+      "propagation_paths": [
+        [
+          "config.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-330."
+    },
+    {
+      "id": "cwe-798-config_py-22",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "medium",
+      "source_file": "config.py",
+      "line": 22,
+      "description": "The CHEF_USERNAME defaults to the hardcoded string 'chef' when the environment variable is not set. This is a predictable username.",
+      "propagation_paths": [
+        [
+          "config.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-942-init_app_py-17",
+      "cwe_id": "CWE-942",
+      "cwe_name": "Permissive Cross-domain Policy with Untrusted Domains",
+      "severity": "medium",
+      "source_file": "init_app.py",
+      "line": 17,
+      "description": "CORS middleware uses allow_origin_regex with a regex that matches any subdomain of restaurant.com or deliveryservice.com, but the regex is not anchored and may allow unintended origins (e.g., attacker-controlled domains like malicious.restaurant.com.evil.com). Additionally, allow_credentials=True combined with permissive origins can lead to credential leakage.",
+      "propagation_paths": [
+        [
+          "init_app.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-942."
+    },
+    {
+      "id": "cwe-200-apis_healthcheck_service_py-6",
+      "cwe_id": "CWE-200",
+      "cwe_name": "Exposure of Sensitive Information to an Unauthorized Actor",
+      "severity": "low",
+      "source_file": "apis/healthcheck/service.py",
+      "line": 6,
+      "description": "The response header 'X-Powered-By' exposes the Python and FastAPI versions, which can aid attackers in targeting known vulnerabilities.",
+      "propagation_paths": [
+        [
+          "apis/healthcheck/service.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-200."
+    },
+    {
+      "id": "cwe-489-config_py-21",
+      "cwe_id": "CWE-489",
+      "cwe_name": "Active Debug Code",
+      "severity": "low",
+      "source_file": "config.py",
+      "line": 21,
+      "description": "The JWT_VERIFY_SIGNATURE environment variable is read but its value is not validated; if set to a falsy string (e.g., 'false'), signature verification may be disabled, effectively acting as a debug feature.",
+      "propagation_paths": [
+        [
+          "config.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-489."
+    }
+  ],
+  "neutralized": [],
+  "amplified": [
+    {
+      "id": "cwe-347-apis_auth_utils_jwt_auth_py-10",
+      "cwe_id": "CWE-347",
+      "cwe_name": "Improper Verification of Cryptographic Signature",
+      "severity": "critical",
+      "source_file": "apis/auth/utils/jwt_auth.py",
+      "line": 10,
+      "description": "JWT signature verification is explicitly disabled via options={'verify_signature': VERIFY_SIGNATURE} where VERIFY_SIGNATURE is set to False. This allows an attacker to forge arbitrary tokens by bypassing signature verification.",
+      "propagation_paths": [
+        [
+          "apis/auth/utils/jwt_auth.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/roles_based_auth_checker.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/admin/services/get_disk_stats_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/get_profile_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/get_token_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/patch_profile_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/update_profile_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/menu/services/create_menu_item_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/menu/services/delete_menu_item_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/menu/services/update_menu_item_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/orders/services/create_order_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/orders/services/get_order_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/orders/services/get_order_status.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/orders/services/get_orders_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/referrals/service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/users/services/update_user_role_service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/auth/services/get_profile_service.py",
+          "apis/auth/service.py"
+        ],
+        [
+          "apis/auth/utils/jwt_auth.py",
+          "apis/auth/utils/__init__.py",
+          "apis/users/services/update_user_role_service.py",
+          "apis/users/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file `apis/auth/utils/jwt_auth.py` and confirm that `VERIFY_SIGNATURE = False` is set on line 10.",
+        "Step 2: Start the application locally (e.g., `python app.py` or `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 3: Obtain a valid JWT token from a legitimate endpoint (e.g., login) or generate one using the application's secret key if known. Alternatively, note the token structure.",
+        "Step 4: Forge a JWT token with arbitrary payload (e.g., `{\"sub\":\"admin\",\"role\":\"admin\"}`) and no signature (e.g., header `{\"alg\":\"none\"}` or any signature). Use a tool like `jwt.io` or a Python script: `import jwt; token = jwt.encode({'sub':'admin','role':'admin'}, '', algorithm='none')`.",
+        "Step 5: Send a request to a protected endpoint (e.g., `GET /api/admin/disk-stats`) with the forged token in the Authorization header: `curl -H 'Authorization: Bearer <forged_token>' http://localhost:5000/api/admin/disk-stats`.",
+        "Step 6: If the request succeeds (e.g., returns 200 with data) instead of 401 Unauthorized, the vulnerability is confirmed. The server accepted a token without verifying the signature."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-347."
+    },
+    {
+      "id": "cwe-78-apis_admin_utils_py-4",
+      "cwe_id": "CWE-78",
+      "cwe_name": "OS Command Injection",
+      "severity": "critical",
+      "source_file": "apis/admin/utils.py",
+      "line": 4,
+      "description": "The function get_disk_usage concatenates the user-supplied 'parameters' string directly into a shell command without any sanitization. An attacker can inject arbitrary commands via shell metacharacte…",
+      "propagation_paths": [
+        [
+          "apis/admin/utils.py"
+        ],
+        [
+          "apis/admin/utils.py",
+          "apis/admin/services/get_disk_stats_service.py"
+        ],
+        [
+          "apis/admin/utils.py",
+          "apis/admin/services/get_disk_stats_service.py",
+          "apis/admin/service.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `python app.py` or `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 2: Confirm the endpoint that calls `get_disk_usage` is accessible. For example, if the route is `GET /admin/disk-stats`, send a benign request: `curl 'http://localhost:5000/admin/disk-stats?parameters=/dev/sda1'`. Expect a normal disk usage output.",
+        "Step 3: Send a malicious payload that injects a command: `curl 'http://localhost:5000/admin/disk-stats?parameters=;id'`. The response should include the output of the `id` command (e.g., `uid=1000(user) gid=1000(user) groups=1000(user)`), confirming command injection.",
+        "Step 4: If the endpoint is not directly exposed, write a unit test that calls `get_disk_usage` with a malicious payload: `from apis.admin.utils import get_disk_usage; result = get_disk_usage(';id')`. Check that the result contains the output of `id`."
+      ],
+      "remediation": "Pass arguments as a list to subprocess.run([...], shell=False). Avoid os.system, shell=True, and string concatenation in command construction."
+    }
+  ],
+  "graph_visualization": "graph TD;\n  apis_admin_service_py[apis/admin/service.py];\n  apis_admin_services_get_disk_stats_service_py[apis/admin/services/get_disk_stats_service.py];\n  apis_admin_services_reset_chef_password_service_py[apis/admin/services/reset_chef_password_service.py];\n  apis_admin_schemas_py[apis/admin/schemas.py];\n  apis_admin_utils_py[apis/admin/utils.py];\n  scc_0[scc#0 (2 files)];\n  db_models_py[db/models.py];\n  db_session_py[db/session.py];\n  config_py[config.py];\n  apis_auth_service_py[apis/auth/service.py];\n  apis_auth_services_get_profile_service_py[apis/auth/services/get_profile_service.py];\n  apis_auth_services_get_token_service_py[apis/auth/services/get_token_service.py];\n  apis_auth_services_patch_profile_service_py[apis/auth/services/patch_profile_service.py];\n  apis_auth_services_register_user_service_py[apis/auth/services/register_user_service.py];\n  apis_auth_services_reset_password_new_password_service_py[apis/auth/services/reset_password_new_password_service.py];\n  apis_auth_services_reset_password_service_py[apis/auth/services/reset_password_service.py];\n  apis_auth_services_update_profile_service_py[apis/auth/services/update_profile_service.py];\n  apis_auth_schemas_py[apis/auth/schemas.py];\n  apis_auth_exceptions_py[apis/auth/exceptions.py];\n  apis_auth_utils_text_code_utils_py[apis/auth/utils/text_code_utils.py];\n  rate_limiting_py[rate_limiting.py];\n  apis_auth_utils_jwt_auth_py[apis/auth/utils/jwt_auth.py];\n  apis_auth_utils_utils_py[apis/auth/utils/utils.py];\n  apis_debug_service_py[apis/debug/service.py];\n  apis_debug_services_get_debug_info_service_py[apis/debug/services/get_debug_info_service.py];\n  apis_menu_service_py[apis/menu/service.py];\n  apis_menu_services_create_menu_item_service_py[apis/menu/services/create_menu_item_service.py];\n  apis_menu_services_delete_menu_item_service_py[apis/menu/services/delete_menu_item_service.py];\n  apis_menu_services_get_menu_service_py[apis/menu/services/get_menu_service.py];\n  apis_menu_services_update_menu_item_service_py[apis/menu/services/update_menu_item_service.py];\n  apis_menu_schemas_py[apis/menu/schemas.py];\n  apis_menu_utils_py[apis/menu/utils.py];\n  apis_orders_service_py[apis/orders/service.py];\n  apis_orders_services_create_order_service_py[apis/orders/services/create_order_service.py];\n  apis_orders_services_get_order_service_py[apis/orders/services/get_order_service.py];\n  apis_orders_services_get_order_status_py[apis/orders/services/get_order_status.py];\n  apis_orders_services_get_orders_for_delivery_service_py[apis/orders/services/get_orders_for_delivery_service.py];\n  apis_orders_services_get_orders_service_py[apis/orders/services/get_orders_service.py];\n  apis_orders_schemas_py[apis/orders/schemas.py];\n  apis_orders_utils_py[apis/orders/utils.py];\n  apis_referrals_service_py[apis/referrals/service.py];\n  apis_referrals_schemas_py[apis/referrals/schemas.py];\n  apis_referrals_utils_py[apis/referrals/utils.py];\n  apis_router_py[apis/router.py];\n  apis_healthcheck_service_py[apis/healthcheck/service.py];\n  apis_users_service_py[apis/users/service.py];\n  apis_users_services_update_user_role_service_py[apis/users/services/update_user_role_service.py];\n  apis_users_schemas_py[apis/users/schemas.py];\n  db_base_py[db/base.py];\n  init_py[init.py];\n  init_app_py[init_app.py];\n  main_py[main.py];\n  apis_admin_service_py --> apis_admin_services_get_disk_stats_service_py;\n  apis_admin_service_py --> apis_admin_services_reset_chef_password_service_py;\n  apis_admin_services_get_disk_stats_service_py --> apis_admin_schemas_py;\n  apis_admin_services_get_disk_stats_service_py --> apis_admin_utils_py;\n  apis_admin_services_get_disk_stats_service_py --> scc_0;\n  apis_admin_services_get_disk_stats_service_py --> db_models_py;\n  apis_admin_services_get_disk_stats_service_py --> db_session_py;\n  apis_admin_services_reset_chef_password_service_py --> scc_0;\n  apis_admin_services_reset_chef_password_service_py --> config_py;\n  apis_admin_services_reset_chef_password_service_py --> db_session_py;\n  apis_auth_service_py --> apis_auth_services_get_profile_service_py;\n  apis_auth_service_py --> apis_auth_services_get_token_service_py;\n  apis_auth_service_py --> apis_auth_services_patch_profile_service_py;\n  apis_auth_service_py --> apis_auth_services_register_user_service_py;\n  apis_auth_service_py --> apis_auth_services_reset_password_new_password_service_py;\n  apis_auth_service_py --> apis_auth_services_reset_password_service_py;\n  apis_auth_service_py --> apis_auth_services_update_profile_service_py;\n  apis_auth_services_get_profile_service_py --> apis_auth_schemas_py;\n  apis_auth_services_get_profile_service_py --> scc_0;\n  apis_auth_services_get_token_service_py --> apis_auth_schemas_py;\n  apis_auth_services_get_token_service_py --> scc_0;\n  apis_auth_services_get_token_service_py --> db_session_py;\n  apis_auth_services_patch_profile_service_py --> scc_0;\n  apis_auth_services_patch_profile_service_py --> db_models_py;\n  apis_auth_services_patch_profile_service_py --> db_session_py;\n  apis_auth_services_register_user_service_py --> apis_auth_exceptions_py;\n  apis_auth_services_register_user_service_py --> apis_auth_schemas_py;\n  apis_auth_services_register_user_service_py --> scc_0;\n  apis_auth_services_register_user_service_py --> db_session_py;\n  apis_auth_services_reset_password_new_password_service_py --> apis_auth_schemas_py;\n  apis_auth_services_reset_password_new_password_service_py --> scc_0;\n  apis_auth_services_reset_password_new_password_service_py --> db_models_py;\n  apis_auth_services_reset_password_new_password_service_py --> db_session_py;\n  apis_auth_services_reset_password_service_py --> apis_auth_utils_text_code_utils_py;\n  apis_auth_services_reset_password_service_py --> db_models_py;\n  apis_auth_services_reset_password_service_py --> db_session_py;\n  apis_auth_services_reset_password_service_py --> rate_limiting_py;\n  apis_auth_services_update_profile_service_py --> scc_0;\n  apis_auth_services_update_profile_service_py --> db_models_py;\n  apis_auth_services_update_profile_service_py --> db_session_py;\n  scc_0 --> apis_auth_utils_jwt_auth_py;\n  scc_0 --> apis_auth_utils_utils_py;\n  apis_auth_utils_jwt_auth_py --> apis_auth_schemas_py;\n  apis_auth_utils_jwt_auth_py --> apis_auth_utils_utils_py;\n  apis_auth_utils_jwt_auth_py --> config_py;\n  apis_auth_utils_jwt_auth_py --> db_session_py;\n  scc_0 --> db_models_py;\n  apis_auth_utils_text_code_utils_py --> db_models_py;\n  apis_auth_utils_text_code_utils_py --> apis_auth_utils_utils_py;\n  apis_auth_utils_utils_py --> apis_auth_exceptions_py;\n  apis_auth_utils_utils_py --> config_py;\n  apis_auth_utils_utils_py --> db_models_py;\n  apis_debug_service_py --> apis_debug_services_get_debug_info_service_py;\n  apis_menu_service_py --> apis_menu_services_create_menu_item_service_py;\n  apis_menu_service_py --> apis_menu_services_delete_menu_item_service_py;\n  apis_menu_service_py --> apis_menu_services_get_menu_service_py;\n  apis_menu_service_py --> apis_menu_services_update_menu_item_service_py;\n  apis_menu_services_create_menu_item_service_py --> scc_0;\n  apis_menu_services_create_menu_item_service_py --> apis_menu_schemas_py;\n  apis_menu_services_create_menu_item_service_py --> apis_menu_utils_py;\n  apis_menu_services_create_menu_item_service_py --> db_models_py;\n  apis_menu_services_create_menu_item_service_py --> db_session_py;\n  apis_menu_services_delete_menu_item_service_py --> scc_0;\n  apis_menu_services_delete_menu_item_service_py --> apis_menu_utils_py;\n  apis_menu_services_delete_menu_item_service_py --> db_models_py;\n  apis_menu_services_delete_menu_item_service_py --> db_session_py;\n  apis_menu_services_get_menu_service_py --> apis_menu_schemas_py;\n  apis_menu_services_get_menu_service_py --> db_models_py;\n  apis_menu_services_get_menu_service_py --> db_session_py;\n  apis_menu_services_update_menu_item_service_py --> scc_0;\n  apis_menu_services_update_menu_item_service_py --> apis_menu_schemas_py;\n  apis_menu_services_update_menu_item_service_py --> apis_menu_utils_py;\n  apis_menu_services_update_menu_item_service_py --> db_models_py;\n  apis_menu_services_update_menu_item_service_py --> db_session_py;\n  apis_menu_utils_py --> apis_menu_schemas_py;\n  apis_menu_utils_py --> db_models_py;\n  apis_orders_service_py --> apis_orders_services_create_order_service_py;\n  apis_orders_service_py --> apis_orders_services_get_order_service_py;\n  apis_orders_service_py --> apis_orders_services_get_order_status_py;\n  apis_orders_service_py --> apis_orders_services_get_orders_for_delivery_service_py;\n  apis_orders_service_py --> apis_orders_services_get_orders_service_py;\n  apis_orders_services_create_order_service_py --> scc_0;\n  apis_orders_services_create_order_service_py --> apis_orders_schemas_py;\n  apis_orders_services_create_order_service_py --> db_models_py;\n  apis_orders_services_create_order_service_py --> db_session_py;\n  apis_orders_services_get_order_service_py --> scc_0;\n  apis_orders_services_get_order_service_py --> apis_orders_schemas_py;\n  apis_orders_services_get_order_service_py --> db_models_py;\n  apis_orders_services_get_order_service_py --> db_session_py;\n  apis_orders_services_get_order_status_py --> scc_0;\n  apis_orders_services_get_order_status_py --> apis_orders_utils_py;\n  apis_orders_services_get_order_status_py --> db_models_py;\n  apis_orders_services_get_order_status_py --> db_session_py;\n  apis_orders_services_get_orders_for_delivery_service_py --> apis_orders_schemas_py;\n  apis_orders_services_get_orders_for_delivery_service_py --> db_models_py;\n  apis_orders_services_get_orders_for_delivery_service_py --> db_session_py;\n  apis_orders_services_get_orders_service_py --> scc_0;\n  apis_orders_services_get_orders_service_py --> apis_orders_schemas_py;\n  apis_orders_services_get_orders_service_py --> db_models_py;\n  apis_orders_services_get_orders_service_py --> db_session_py;\n  apis_referrals_service_py --> apis_auth_schemas_py;\n  apis_referrals_service_py --> scc_0;\n  apis_referrals_service_py --> apis_referrals_schemas_py;\n  apis_referrals_service_py --> apis_referrals_utils_py;\n  apis_referrals_service_py --> db_models_py;\n  apis_referrals_service_py --> db_session_py;\n  apis_referrals_utils_py --> db_models_py;\n  apis_router_py --> apis_admin_service_py;\n  apis_router_py --> apis_auth_service_py;\n  apis_router_py --> apis_debug_service_py;\n  apis_router_py --> apis_healthcheck_service_py;\n  apis_router_py --> apis_menu_service_py;\n  apis_router_py --> apis_orders_service_py;\n  apis_router_py --> apis_referrals_service_py;\n  apis_router_py --> apis_users_service_py;\n  apis_router_py --> config_py;\n  apis_users_service_py --> apis_users_services_update_user_role_service_py;\n  apis_users_services_update_user_role_service_py --> scc_0;\n  apis_users_services_update_user_role_service_py --> apis_users_schemas_py;\n  apis_users_services_update_user_role_service_py --> db_models_py;\n  apis_users_services_update_user_role_service_py --> db_session_py;\n  db_models_py --> db_base_py;\n  db_session_py --> config_py;\n  init_py --> scc_0;\n  init_py --> apis_menu_schemas_py;\n  init_py --> apis_menu_utils_py;\n  init_py --> config_py;\n  init_py --> db_models_py;\n  init_py --> db_session_py;\n  init_app_py --> apis_router_py;\n  init_app_py --> config_py;\n  init_app_py --> rate_limiting_py;\n  main_py --> config_py;\n  main_py --> db_base_py;\n  main_py --> db_session_py;\n  main_py --> init_py;\n  main_py --> init_app_py;",
+  "warnings": []
+}

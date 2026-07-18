@@ -1,0 +1,12 @@
+{
+  "project_id": "webapp_zeta",
+  "scope": "VulnChain detailed_vulnerabilities",
+  "n_vulnerabilities": 28,
+  "has_path": 28,
+  "has_path_pct": 100.0,
+  "has_verification": 19,
+  "has_verification_pct": 67.9,
+  "has_remediation": 28,
+  "has_remediation_pct": 100.0,
+  "baselines_note": "C1/C2/C3 ne produisent ni chemin ni verification ni remediation (0%)"
+}

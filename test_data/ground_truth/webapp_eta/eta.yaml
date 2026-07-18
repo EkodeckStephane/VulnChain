@@ -1,0 +1,166 @@
+# Ground truth — webapp_eta (Damn Vulnerable Python Web Application)
+# Source : https://github.com/williamwissemann/dvpwa (branche develop, MIT)
+# Audit manuel : 2026-05-30 (Story S22.1).
+#
+# Méthodologie : chaque vuln est documentée par le README upstream avec PoC.
+# Audit du code source confirme chaque flaw et trace la chaîne inter-fichiers
+# (propagation par import orientée — cf. S17.7). Les vulns purement locales
+# (CWE-489/352/1004) sont marquées h2=false ; les chaînes propagées (CWE-89,
+# CWE-79, CWE-327, CWE-384) sont marquées h2=true.
+project: webapp_eta
+source_repo: williamwissemann/dvpwa
+source_url: https://github.com/williamwissemann/dvpwa
+clone_date: 2026-05-30
+stack:
+- Python
+- aiohttp
+- PostgreSQL
+- Redis
+- Jinja2
+total_vulnerabilities: 7
+vulnerabilities:
+- id: V01-session-fixation
+  name: Fixation de session — l'identifiant n'est pas régénéré au login
+  category: A07:2021 - Identification and Authentication Failures
+  cwe: CWE-384
+  severity: high
+  files:
+  - webapp_eta/sqli/middlewares.py
+  - webapp_eta/sqli/views.py
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+  notes: |
+    middlewares.py:13-22 instancie un RedisStorage et délègue au
+    session_middleware standard, qui ne fait pas tourner l'identifiant de
+    session sur transition d'état d'auth. views.py:42 fait
+    ``session['user_id'] = user.id`` sans appeler ``session.new()`` ou
+    invalidation du cookie. views.py:159 (logout) pop seulement la clé
+    user_id mais réutilise le cookie. → Σ attendu : PROPAGATED
+    (middlewares → views).
+
+- id: V02-sql-injection-students-create
+  name: Injection SQL via création d'étudiant (string interpolation)
+  category: A03:2021 - Injection
+  cwe: CWE-89
+  severity: critical
+  files:
+  - webapp_eta/sqli/dao/student.py
+  - webapp_eta/sqli/views.py
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+  notes: |
+    dao/student.py:42-43 — ``Student.create`` construit la requête par
+    interpolation ``"INSERT INTO students (name) VALUES ('%(name)s')" %
+    {'name': name}``. Exposé par views.py:57 ``await Student.create(conn,
+    data['name'])`` qui passe la valeur POST sans validation. Payload
+    upstream : ``Robert'); DROP TABLE students CASCADE; --``.
+    → Σ attendu : PROPAGATED (dao/student → views).
+
+- id: V03-stored-xss-course-review
+  name: XSS persistante — review affichée sans échappement (autoescape=False)
+  category: A03:2021 - Injection (XSS)
+  cwe: CWE-79
+  severity: high
+  files:
+  - webapp_eta/sqli/app.py
+  - webapp_eta/sqli/views.py
+  - webapp_eta/sqli/dao/review.py
+  - webapp_eta/sqli/templates/course.jinja2
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+  notes: |
+    Chaîne à 4 nœuds. (1) app.py:35 ``setup_jinja(..., autoescape=False)``
+    — racine config. (2) views.py:121,129 ``review_text = data.get(...)``
+    + ``Review.create(..., review_text)`` — input non sanitisé. (3)
+    dao/review.py:29-36 — stockage paramétré (la requête SQL est saine,
+    mais le contenu HTML brut est conservé). (4)
+    templates/course.jinja2:22 ``{{ review.review_text }}`` — rendu sans
+    ``|escape``. Payload upstream : ``<script>alert(document.cookie)
+    </script>``. → Σ attendu : PROPAGATED (chaîne complète).
+
+- id: V04-weak-password-hashing-md5
+  name: Hash de mot de passe en MD5 (collision + rainbow tables)
+  category: A02:2021 - Cryptographic Failures
+  cwe: CWE-327
+  severity: high
+  files:
+  - webapp_eta/sqli/dao/user.py
+  - webapp_eta/sqli/views.py
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+  notes: |
+    dao/user.py:1 ``from hashlib import md5`` puis user.py:41 ``return
+    self.pwd_hash == md5(password.encode('utf-8')).hexdigest()`` — MD5
+    est cryptographiquement cassé pour le password hashing (collisions
+    triviales + rainbow tables). Consommé par views.py:41 ``user.
+    check_password(password)`` dans le handler login. → Σ attendu :
+    PROPAGATED (dao/user → views).
+
+- id: V05-debug-mode-enabled
+  name: Mode debug activé en dur dans l'application
+  category: A05:2021 - Security Misconfiguration
+  cwe: CWE-489
+  severity: medium
+  files:
+  - webapp_eta/sqli/app.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+  notes: |
+    app.py:24 ``Application(debug=True, ...)`` — aiohttp en mode debug
+    expose des stack traces complets aux requêtes en erreur. Pas de
+    chaîne inter-fichiers : la configuration ne propage pas, c'est une
+    absence de contrôle au niveau déclaratif (cf. principe S20.4.2).
+
+- id: V06-csrf-middleware-disabled
+  name: Middleware CSRF présent dans le code mais désactivé
+  category: A01:2021 - Broken Access Control
+  cwe: CWE-352
+  severity: high
+  files:
+  - webapp_eta/sqli/app.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+  notes: |
+    app.py:25-30 — la liste de middlewares contient
+    ``session_middleware`` et ``error_middleware`` mais
+    ``csrf_middleware`` est commenté en ligne 27. La fonction
+    ``csrf_middleware`` existe (middlewares.py:25-38) mais n'est jamais
+    activée. → Toutes les routes POST sont vulnérables à la CSRF, sans
+    chaîne d'import : c'est l'omission au niveau config qui est la
+    vulnérabilité.
+
+- id: V07-cookie-httponly-disabled
+  name: Cookie de session sans flag HttpOnly (vol via XSS)
+  category: A05:2021 - Security Misconfiguration
+  cwe: CWE-1004
+  severity: medium
+  files:
+  - webapp_eta/sqli/middlewares.py
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+  notes: |
+    middlewares.py:20 ``RedisStorage(app['redis'], httponly=False)`` —
+    désactive explicitement HttpOnly. Combiné à la XSS V03, permet le
+    vol de cookie via ``document.cookie``. Reste local (config) mais
+    aggrave V03 en pratique.

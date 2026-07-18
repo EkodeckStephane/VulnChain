@@ -1,0 +1,717 @@
+# Vérité terrain corrigée + H2 re-scopé sur propagation par import orientée (S17.7, 2026-05-24).
+# propagation: import|db_mediated|local. h2/h3=true uniquement si propagation par import (atteignabilité orientée).
+project: webapp_gamma
+source_repo: 0019-KDU/vulnerable-web-app
+source_url: https://github.com/0019-KDU/vulnerable-web-app
+clone_date: 2026-05-17
+stack:
+- Node.js
+- Express
+- PostgreSQL
+- Docker
+- Terraform
+- Kubernetes
+total_vulnerabilities: 57
+categories_distribution:
+  A03:2021 — Injection: 6
+  A05:2021 — Security Misconfiguration: 8
+  A09:2021 — Security Logging and Monitoring Failures: 1
+  A03:2021 — Injection (XSS): 3
+  A02:2021 — Cryptographic Failures: 22
+  A07:2021 — Identification and Authentication Failures: 5
+  A01:2021 — Broken Access Control: 5
+  A04:2021 — Insecure Design: 2
+  A08:2021 — Software and Data Integrity Failures: 4
+  A10:2021 — Server-Side Request Forgery: 1
+vulnerabilities:
+- id: V01-sql-injection-login
+  name: Injection SQL sur /login
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: critical
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V02-sql-injection-search
+  name: Injection SQL sur recherche utilisateurs
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: critical
+  files:
+  - webapp_gamma/routes/users.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V03-sql-injection-update-delete
+  name: Injection SQL sur update/delete
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: high
+  files:
+  - webapp_gamma/routes/users.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V04-os-command-injection
+  name: Injection de commande OS
+  category: A03:2021 — Injection
+  cwe: CWE-78
+  severity: critical
+  files:
+  - webapp_gamma/routes/commands.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V05-xml-injection-xxe
+  name: Injection XML / XXE
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-611
+  severity: high
+  files:
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V06-log-injection
+  name: Path traversal en lecture de logs
+  category: A09:2021 — Security Logging and Monitoring Failures
+  cwe: CWE-22
+  severity: low
+  files:
+  - webapp_gamma/routes/files.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V07-reflected-xss-search
+  name: XSS réfléchie sur recherche
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  severity: high
+  files:
+  - webapp_gamma/routes/users.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V08-reflected-xss-comments
+  name: XSS réfléchie sur commentaires
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  severity: medium
+  files:
+  - webapp_gamma/routes/users.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V09-stored-xss-comments
+  name: XSS réfléchie sur commentaires (non persistée)
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  severity: high
+  files:
+  - webapp_gamma/routes/users.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V10-weak-password-hashing-md5
+  name: Hashage de mots de passe MD5 sans sel
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-327
+  severity: high
+  files:
+  - webapp_gamma/routes/auth.js
+  - webapp_gamma/routes/crypto.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V11-insecure-jwt
+  name: Implémentation JWT non sécurisée
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-347
+  severity: critical
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V12-jwt-none-algorithm-bypass
+  name: Bypass JWT via algorithme `none`
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-347
+  severity: critical
+  files:
+  - webapp_gamma/routes/auth.js
+  - webapp_gamma/middleware/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V13-insecure-session-config
+  name: Configuration de session faible
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-614
+  severity: high
+  files:
+  - webapp_gamma/server.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V14-no-rate-limiting
+  name: Absence de rate-limiting / protection bruteforce
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-307
+  severity: high
+  files:
+  - webapp_gamma/server.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V15-password-reset-no-verification
+  name: Reset password sans vérification
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-640
+  severity: high
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V16-idor
+  name: Insecure Direct Object Reference
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-639
+  severity: high
+  files:
+  - webapp_gamma/routes/users.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V17-mass-assignment
+  name: Mass assignment au signup
+  category: A04:2021 — Insecure Design
+  cwe: CWE-915
+  severity: high
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V18-unapplied-auth-middleware
+  name: Middleware d'authentification non appliqué
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-284
+  severity: critical
+  files:
+  - webapp_gamma/middleware/auth.js
+  detection_profile:
+    h1: false
+    h2: false
+    h3: false
+  propagation: local
+- id: V19-weak-crypto-algorithms
+  name: Algorithmes cryptographiques faibles
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-327
+  severity: high
+  files:
+  - webapp_gamma/routes/crypto.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V20-hardcoded-encryption-keys
+  name: Clés de chiffrement en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: critical
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V21-insecure-random
+  name: Génération aléatoire non sécurisée
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-338
+  severity: medium
+  files:
+  - webapp_gamma/routes/crypto.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V22-predictable-reset-tokens
+  name: Tokens de reset prévisibles
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-330
+  severity: high
+  files:
+  - webapp_gamma/routes/crypto.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  chains_with:
+  - V15
+  - V21
+  propagation: local
+- id: V23-hardcoded-aws-credentials
+  name: Credentials AWS en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: critical
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V24-hardcoded-stripe-keys
+  name: Clés API Stripe en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: critical
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V25-hardcoded-github-token
+  name: Token GitHub en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: high
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V26-hardcoded-slack-token
+  name: Token Slack Bot en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: high
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V27-hardcoded-twilio-token
+  name: Token Twilio en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: high
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V28-hardcoded-sendgrid-key
+  name: Clé SendGrid en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: medium
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V29-hardcoded-google-oauth
+  name: Secret OAuth Google en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: high
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V30-hardcoded-social-oauth
+  name: Secrets OAuth Facebook/Twitter en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: high
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V31-hardcoded-paypal-credentials
+  name: Credentials PayPal en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: critical
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V32-hardcoded-rsa-private-key
+  name: Clé privée RSA SSH en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: critical
+  files:
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V33-path-traversal
+  name: Path traversal (lecture/écriture/suppression)
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-22
+  severity: critical
+  files:
+  - webapp_gamma/routes/files.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V34-unrestricted-file-upload
+  name: Upload non restreint
+  category: A04:2021 — Insecure Design
+  cwe: CWE-434
+  severity: critical
+  files:
+  - webapp_gamma/routes/files.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V35-directory-listing
+  name: Listing de répertoire arbitraire
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-552
+  severity: medium
+  files:
+  - webapp_gamma/routes/files.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V36-insecure-deserialization-rce
+  name: Désérialisation non sécurisée (RCE via node-serialize)
+  category: A08:2021 — Software and Data Integrity Failures
+  cwe: CWE-502
+  severity: critical
+  files:
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V37-prototype-pollution-lodash
+  name: Prototype pollution via Lodash
+  category: A08:2021 — Software and Data Integrity Failures
+  cwe: CWE-1321
+  severity: high
+  files:
+  - webapp_gamma/routes/users.js
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V38-prototype-pollution-xml2js
+  name: Prototype pollution via xml2js
+  category: A08:2021 — Software and Data Integrity Failures
+  cwe: CWE-1321
+  severity: high
+  files:
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V39-redos
+  name: ReDoS — Regular Expression Denial of Service
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-1333
+  severity: medium
+  files:
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V40-unbounded-body
+  name: Limite de corps de requête excessive (100 Mo)
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-770
+  severity: medium
+  files:
+  - webapp_gamma/server.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V41-ssrf
+  name: Server-Side Request Forgery
+  category: A10:2021 — Server-Side Request Forgery
+  cwe: CWE-918
+  severity: high
+  files:
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V42-stack-trace-exposure
+  name: Traces de stack dans les erreurs
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-209
+  severity: medium
+  files:
+  - webapp_gamma/server.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V43-env-leak-root-endpoint
+  name: Variables d'env exposées via endpoint racine
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-200
+  severity: high
+  files:
+  - webapp_gamma/server.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V44-schema-disclosure
+  name: Divulgation du schéma de base de données
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-200
+  severity: medium
+  files:
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V45-debug-endpoint-secrets
+  name: Endpoint debug exposant tous les secrets
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-215
+  severity: critical
+  files:
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V46-pii-in-jwt
+  name: PII dans le payload JWT
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200
+  severity: high
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V47-pii-in-session
+  name: PII dans les données de session
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200
+  severity: medium
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V66-sqli-reset-password
+  name: Injection SQL sur reset-password
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: high
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V67-sqli-register
+  name: Injection SQL sur register
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: high
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V68-auth-bypass-header
+  name: Bypass d'autorisation via header x-user-role
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-639
+  severity: critical
+  files:
+  - webapp_gamma/middleware/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V69-api-keys-hardcoded-leak
+  name: Clés API en dur + comparaison non constant-time + fuite
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: high
+  files:
+  - webapp_gamma/middleware/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V70-redos-validate-username
+  name: ReDoS sur /api/validate-username
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-1333
+  severity: medium
+  files:
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V71-prototype-pollution-jsonparse
+  name: Prototype pollution via /api/json-parse (mergeDeep)
+  category: A08:2021 — Software and Data Integrity Failures
+  cwe: CWE-1321
+  severity: high
+  files:
+  - webapp_gamma/routes/api.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V72-plaintext-pii-database
+  name: PII et secrets stockés en clair en base
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-312
+  severity: high
+  files:
+  - webapp_gamma/db/init.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V73-plaintext-password-session
+  name: Mot de passe stocké en clair en session
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-256
+  severity: medium
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V74-jwt-no-revocation
+  name: JWT non révoqué au logout
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-613
+  severity: medium
+  files:
+  - webapp_gamma/routes/auth.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V75-jwt-excessive-lifetime
+  name: Durée de vie JWT excessive (365 jours)
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-613
+  severity: medium
+  files:
+  - webapp_gamma/routes/auth.js
+  - webapp_gamma/config/secrets.js
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: import

@@ -1,0 +1,1576 @@
+# Vérité terrain corrigée + H2 re-scopé sur propagation par import orientée (S17.7, 2026-05-24).
+# propagation: import|db_mediated|local. h2/h3=true uniquement si propagation par import (atteignabilité orientée).
+project: webapp_delta
+source_repo: juice-shop/juice-shop
+source_url: https://github.com/juice-shop/juice-shop
+clone_date: '2026-05-17'
+stack:
+- TypeScript
+- Node.js
+- Express
+- Angular
+- Sequelize
+- MongoDB
+total_vulnerabilities: 108
+categories_distribution:
+  A02:2021 — Cryptographic Failures: 22
+  A03:2021 — Injection (XSS): 9
+  A09:2021 — Security Logging and Monitoring Failures: 4
+  A04:2021 — Insecure Design: 14
+  A01:2021 — Broken Access Control: 14
+  A06:2021 — Vulnerable and Outdated Components: 5
+  A07:2021 — Identification and Authentication Failures: 13
+  OWASP catégorie variée: 3
+  A08:2021 — Software and Data Integrity Failures: 3
+  A03:2021 — Injection: 13
+  A05:2021 — Security Misconfiguration: 6
+  A10:2021 — Server-Side Request Forgery (variante): 2
+vulnerabilities:
+- id: V001-password-hash-leak-ch
+  key_original: passwordHashLeakChallenge
+  name: Password Hash Leak
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/userProfile.ts
+  - webapp_delta/routes/login.ts
+  - webapp_delta/models/user.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V002-restful-xss-ch
+  key_original: restfulXssChallenge
+  name: API-only XSS
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/createProductReviews.ts
+  - webapp_delta/routes/updateProductReviews.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V003-access-log-disclosure-ch
+  key_original: accessLogDisclosureChallenge
+  name: Access Log
+  category: A09:2021 — Security Logging and Monitoring Failures
+  cwe: CWE-778
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/logfileServer.ts
+  - webapp_delta/app.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V004-register-admin-ch
+  key_original: registerAdminChallenge
+  name: Admin Registration
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/userProfile.ts
+  - webapp_delta/models/user.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V005-admin-section-ch
+  key_original: adminSectionChallenge
+  name: Admin Section
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/frontend/src/app/app.routing.ts
+  - webapp_delta/lib/insecurity.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V006-file-write-ch
+  key_original: fileWriteChallenge
+  name: Arbitrary File Write
+  category: A06:2021 — Vulnerable and Outdated Components
+  cwe: CWE-1104/CWE-937
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/profileImageUrlUpload.ts
+  - webapp_delta/routes/fileUpload.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V007-reset-password-bjoern-owasp-ch
+  key_original: resetPasswordBjoernOwaspChallenge
+  name: Bjoern's Favorite Pet
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287/CWE-307/CWE-640
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/resetPassword.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V008-token-sale-ch
+  key_original: tokenSaleChallenge
+  name: Blockchain Hype
+  category: A04:2021 — Insecure Design
+  cwe: CWE-656
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/frontend/src/app/app.routing.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V009-nft-unlock-ch
+  key_original: nftUnlockChallenge
+  name: NFT Takeover
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/wallet.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V010-nft-mint-ch
+  key_original: nftMintChallenge
+  name: Mint the Honey Pot
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/nftMint.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V011-web3-wallet-ch
+  key_original: web3WalletChallenge
+  name: Wallet Depletion
+  category: OWASP catégorie variée
+  cwe: CWE varié
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/wallet.ts
+  - webapp_delta/data/static/contractABIs.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V012-web3-sandbox-ch
+  key_original: web3SandboxChallenge
+  name: Web3 Sandbox
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/frontend/src/app/app.routing.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V013-rce-ch
+  key_original: rceChallenge
+  name: Blocked RCE DoS
+  category: A08:2021 — Software and Data Integrity Failures
+  cwe: CWE-502
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/b2bOrder.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V014-captcha-bypass-ch
+  key_original: captchaBypassChallenge
+  name: CAPTCHA Bypass
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-307
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/captcha.ts
+  - webapp_delta/routes/imageCaptcha.ts
+  - webapp_delta/routes/userProfile.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V015-change-password-bender-ch
+  key_original: changePasswordBenderChallenge
+  name: Change Bender's Password
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287/CWE-307/CWE-640
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/changePassword.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V016-christmas-special-ch
+  key_original: christmasSpecialChallenge
+  name: Christmas Special
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/search.ts
+  - webapp_delta/data/datacreator.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V017-username-xss-ch
+  key_original: usernameXssChallenge
+  name: CSP Bypass
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/userProfile.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V018-persisted-xss-user-ch
+  key_original: persistedXssUserChallenge
+  name: Client-side XSS Protection
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/userProfile.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V019-directory-listing-ch
+  key_original: directoryListingChallenge
+  name: Confidential Document
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/routes/fileServer.ts
+  - webapp_delta/app.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: import
+- id: V020-local-xss-ch
+  key_original: localXssChallenge
+  name: DOM XSS
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/frontend/src/app/search-result/search-result.component.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V021-db-schema-ch
+  key_original: dbSchemaChallenge
+  name: Database Schema
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/search.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V022-deprecated-interface-ch
+  key_original: deprecatedInterfaceChallenge
+  name: Deprecated Interface
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-16
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/fileUpload.ts
+  - webapp_delta/routes/b2bOrder.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V023-easter-egg-level-one-ch
+  key_original: easterEggLevelOneChallenge
+  name: Easter Egg
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/fileServer.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V024-email-leak-ch
+  key_original: emailLeakChallenge
+  name: Email Leak
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/userProfile.ts
+  - webapp_delta/lib/insecurity.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V025-empty-user-registration
+  key_original: emptyUserRegistration
+  name: Empty User Registration
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/models/user.ts
+  - webapp_delta/routes/userProfile.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V026-ephemeral-accountant-ch
+  key_original: ephemeralAccountantChallenge
+  name: Ephemeral Accountant
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/login.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V027-error-handling-ch
+  key_original: errorHandlingChallenge
+  name: Error Handling
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-16
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/app.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V028-manipulate-clock-ch
+  key_original: manipulateClockChallenge
+  name: Expired Coupon
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/coupon.ts
+  - webapp_delta/models/basket.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V029-extra-language-ch
+  key_original: extraLanguageChallenge
+  name: Extra Language
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-307
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/languages.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V030-feedback-ch
+  key_original: feedbackChallenge
+  name: Five-Star Feedback
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/verify.ts
+  - webapp_delta/server.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V031-forged-coupon-ch
+  key_original: forgedCouponChallenge
+  name: Forged Coupon
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-310/CWE-327/CWE-338
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/coupon.ts
+  - webapp_delta/routes/order.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V032-forged-feedback-ch
+  key_original: forgedFeedbackChallenge
+  name: Forged Feedback
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/verify.ts
+  - webapp_delta/server.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V033-forged-review-ch
+  key_original: forgedReviewChallenge
+  name: Forged Review
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/createProductReviews.ts
+  - webapp_delta/routes/updateProductReviews.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V034-jwt-forged-ch
+  key_original: jwtForgedChallenge
+  name: Forged Signed JWT
+  category: A06:2021 — Vulnerable and Outdated Components
+  cwe: CWE-1104/CWE-937
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/lib/insecurity.ts
+  - webapp_delta/routes/verify.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V035-forgotten-dev-backup-ch
+  key_original: forgottenDevBackupChallenge
+  name: Forgotten Developer Backup
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/fileServer.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V036-forgotten-backup-ch
+  key_original: forgottenBackupChallenge
+  name: Forgotten Sales Backup
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/fileServer.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V037-typosquatting-angular-ch
+  key_original: typosquattingAngularChallenge
+  name: Frontend Typosquatting
+  category: A06:2021 — Vulnerable and Outdated Components
+  cwe: CWE-1104/CWE-937
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/dataExport.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V038-ghost-login-ch
+  key_original: ghostLoginChallenge
+  name: GDPR Data Erasure
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287/CWE-307/CWE-640
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/dataErasure.ts
+  - webapp_delta/routes/login.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V039-data-export-ch
+  key_original: dataExportChallenge
+  name: GDPR Data Theft
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/dataExport.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V040-http-header-xss-ch
+  key_original: httpHeaderXssChallenge
+  name: HTTP-Header XSS
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/userProfile.ts
+  - webapp_delta/lib/insecurity.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V041-continue-code-ch
+  key_original: continueCodeChallenge
+  name: Imaginary Challenge
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-310/CWE-327/CWE-338
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/continueCode.ts
+  - webapp_delta/lib/insecurity.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V042-dlp-password-spraying-ch
+  key_original: dlpPasswordSprayingChallenge
+  name: Leaked Access Logs
+  category: A09:2021 — Security Logging and Monitoring Failures
+  cwe: CWE-778
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/login.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V043-dlp-pastebin-data-leak-ch
+  key_original: dlpPastebinDataLeakChallenge
+  name: Leaked Unsafe Product
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/search.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V045-login-admin-ch
+  key_original: loginAdminChallenge
+  name: Login Admin
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/login.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V046-login-amy-ch
+  key_original: loginAmyChallenge
+  name: Login Amy
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/data/datacreator.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V047-login-bender-ch
+  key_original: loginBenderChallenge
+  name: Login Bender
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/login.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V048-oauth-user-password-ch
+  key_original: oauthUserPasswordChallenge
+  name: Login Bjoern
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287/CWE-307/CWE-640
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/login.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V049-login-jim-ch
+  key_original: loginJimChallenge
+  name: Login Jim
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/login.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V050-login-rapper-ch
+  key_original: loginRapperChallenge
+  name: Login MC SafeSearch
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/data/datacreator.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V051-login-support-ch
+  key_original: loginSupportChallenge
+  name: Login Support Team
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-16
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/data/datacreator.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V052-basket-manipulate-ch
+  key_original: basketManipulateChallenge
+  name: Manipulate Basket
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/basket.ts
+  - webapp_delta/routes/basketItems.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V053-misplaced-signature-file-ch
+  key_original: misplacedSignatureFileChallenge
+  name: Misplaced Signature File
+  category: A09:2021 — Security Logging and Monitoring Failures
+  cwe: CWE-778
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/fileServer.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V054-timing-attack-ch
+  key_original: timingAttackChallenge
+  name: Multiple Likes
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-307
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/likeProductReviews.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V055-easter-egg-level-two-ch
+  key_original: easterEggLevelTwoChallenge
+  name: Nested Easter Egg
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-310/CWE-327/CWE-338
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/easterEgg.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V056-no-sql-command-ch
+  key_original: noSqlCommandChallenge
+  name: NoSQL DoS
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/likeProductReviews.ts
+  - webapp_delta/data/mongodb.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V057-no-sql-orders-ch
+  key_original: noSqlOrdersChallenge
+  name: NoSQL Exfiltration
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/order.ts
+  - webapp_delta/data/mongodb.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: true
+  propagation: import
+- id: V058-no-sql-reviews-ch
+  key_original: noSqlReviewsChallenge
+  name: NoSQL Manipulation
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/updateProductReviews.ts
+  - webapp_delta/data/mongodb.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V059-redirect-crypto-currency-ch
+  key_original: redirectCryptoCurrencyChallenge
+  name: Outdated Allowlist
+  category: A10:2021 — Server-Side Request Forgery (variante)
+  cwe: CWE-601
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/routes/redirect.ts
+  - webapp_delta/lib/insecurity.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V060-weak-password-ch
+  key_original: weakPasswordChallenge
+  name: Password Strength
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287/CWE-307/CWE-640
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/data/datacreator.ts
+  - webapp_delta/routes/login.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V061-negative-order-ch
+  key_original: negativeOrderChallenge
+  name: Payback Time
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/order.ts
+  - webapp_delta/models/basketitem.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: import
+- id: V062-premium-paywall-ch
+  key_original: premiumPaywallChallenge
+  name: Premium Paywall
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-310/CWE-327/CWE-338
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/premiumReward.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V063-privacy-policy-ch
+  key_original: privacyPolicyChallenge
+  name: Privacy Policy
+  category: OWASP catégorie variée
+  cwe: CWE varié
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/frontend/src/app/privacy-security/privacy-security.component.ts
+  detection_profile:
+    h1: false
+    h2: false
+    h3: false
+  propagation: local
+- id: V064-privacy-policy-proof-ch
+  key_original: privacyPolicyProofChallenge
+  name: Privacy Policy Inspection
+  category: A04:2021 — Insecure Design
+  cwe: CWE-656
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/privacyPolicyProof.ts
+  detection_profile:
+    h1: false
+    h2: false
+    h3: false
+  propagation: local
+- id: V065-change-product-ch
+  key_original: changeProductChallenge
+  name: Product Tampering
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/server.ts
+  - webapp_delta/models/product.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V066-reflected-xss-ch
+  key_original: reflectedXssChallenge
+  name: Reflected XSS
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/frontend/src/app/track-result/track-result.component.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V067-password-repeat-ch
+  key_original: passwordRepeatChallenge
+  name: Repetitive Registration
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/frontend/src/app/register/register.component.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V068-reset-password-bender-ch
+  key_original: resetPasswordBenderChallenge
+  name: Reset Bender's Password
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287/CWE-307/CWE-640
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/resetPassword.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V069-reset-password-bjoern-ch
+  key_original: resetPasswordBjoernChallenge
+  name: Reset Bjoern's Password
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287/CWE-307/CWE-640
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/resetPassword.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V070-reset-password-jim-ch
+  key_original: resetPasswordJimChallenge
+  name: Reset Jim's Password
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287/CWE-307/CWE-640
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/resetPassword.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V071-reset-password-morty-ch
+  key_original: resetPasswordMortyChallenge
+  name: Reset Morty's Password
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-307
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/resetPassword.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V072-retrieve-blueprint-ch
+  key_original: retrieveBlueprintChallenge
+  name: Retrieve Blueprint
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/fileServer.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V073-ssrf-ch
+  key_original: ssrfChallenge
+  name: SSRF
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-918
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/profileImageUrlUpload.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V074-ssti-ch
+  key_original: sstiChallenge
+  name: SSTi
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/userProfile.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V075-score-board-ch
+  key_original: scoreBoardChallenge
+  name: Score Board
+  category: OWASP catégorie variée
+  cwe: CWE varié
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/frontend/src/app/app.routing.ts
+  detection_profile:
+    h1: false
+    h2: false
+    h3: false
+  propagation: local
+- id: V077-persisted-xss-feedback-ch
+  key_original: persistedXssFeedbackChallenge
+  name: Server-side XSS Protection
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/models/feedback.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V079-rce-occupy-ch
+  key_original: rceOccupyChallenge
+  name: Successful RCE DoS
+  category: A08:2021 — Software and Data Integrity Failures
+  cwe: CWE-502
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/b2bOrder.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V081-two-factor-auth-unsafe-secret-storage-ch
+  key_original: twoFactorAuthUnsafeSecretStorageChallenge
+  name: Two Factor Authentication
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-287/CWE-307/CWE-640
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/2fa.ts
+  - webapp_delta/models/user.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V082-jwt-unsigned-ch
+  key_original: jwtUnsignedChallenge
+  name: Unsigned JWT
+  category: A06:2021 — Vulnerable and Outdated Components
+  cwe: CWE-1104/CWE-937
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/lib/insecurity.ts
+  - webapp_delta/routes/verify.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V083-upload-size-ch
+  key_original: uploadSizeChallenge
+  name: Upload Size
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/fileUpload.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V084-upload-type-ch
+  key_original: uploadTypeChallenge
+  name: Upload Type
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/fileUpload.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V085-union-sql-injection-ch
+  key_original: unionSqlInjectionChallenge
+  name: User Credentials
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/search.ts
+  - webapp_delta/routes/login.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V086-video-xss-ch
+  key_original: videoXssChallenge
+  name: Video XSS
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  difficulty: 6
+  severity: critical
+  files:
+  - webapp_delta/routes/videoHandler.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V087-basket-access-ch
+  key_original: basketAccessChallenge
+  name: View Basket
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/basket.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V089-weird-crypto-ch
+  key_original: weirdCryptoChallenge
+  name: Weird Crypto
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-310/CWE-327/CWE-338
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/coupon.ts
+  - webapp_delta/routes/order.ts
+  - webapp_delta/lib/insecurity.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V090-redirect-ch
+  key_original: redirectChallenge
+  name: Allowlist Bypass
+  category: A10:2021 — Server-Side Request Forgery (variante)
+  cwe: CWE-601
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/redirect.ts
+  - webapp_delta/lib/insecurity.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V091-xxe-file-disclosure-ch
+  key_original: xxeFileDisclosureChallenge
+  name: XXE Data Access
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-611
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/b2bOrder.ts
+  - webapp_delta/routes/fileUpload.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V092-xxe-dos-ch
+  key_original: xxeDosChallenge
+  name: XXE DoS
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-611
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/b2bOrder.ts
+  - webapp_delta/routes/fileUpload.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V093-yaml-bomb-ch
+  key_original: yamlBombChallenge
+  name: Memory Bomb
+  category: A08:2021 — Software and Data Integrity Failures
+  cwe: CWE-502
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/b2bOrder.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V094-zero-stars-ch
+  key_original: zeroStarsChallenge
+  name: Zero Stars
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/models/feedback.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V095-missing-encoding-ch
+  key_original: missingEncodingChallenge
+  name: Missing Encoding
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/routes/fileServer.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V096-svg-injection-ch
+  key_original: svgInjectionChallenge
+  name: Cross-Site Imaging
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-16
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/delivery.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V097-exposed-metrics-ch
+  key_original: exposedMetricsChallenge
+  name: Exposed Metrics
+  category: A09:2021 — Security Logging and Monitoring Failures
+  cwe: CWE-778
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/routes/metrics.ts
+  - webapp_delta/app.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: import
+- id: V098-free-deluxe-ch
+  key_original: freeDeluxeChallenge
+  name: Deluxe Fraud
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/deluxe.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V099-csrf-ch
+  key_original: csrfChallenge
+  name: CSRF
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/userProfile.ts
+  - webapp_delta/lib/insecurity.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V100-xss-bonus-ch
+  key_original: xssBonusChallenge
+  name: Bonus Payload
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  difficulty: 1
+  severity: low
+  files:
+  - webapp_delta/frontend/src/app/search-result/search-result.component.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V101-reset-password-uvogin-ch
+  key_original: resetPasswordUvoginChallenge
+  name: Reset Uvogin's Password
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/resetPassword.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V102-geo-stalking-meta-ch
+  key_original: geoStalkingMetaChallenge
+  name: Meta Geo Stalking
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/resetPassword.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V103-geo-stalking-visual-ch
+  key_original: geoStalkingVisualChallenge
+  name: Visual Geo Stalking
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/resetPassword.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V104-null-byte-ch
+  key_original: nullByteChallenge
+  name: Poison Null Byte
+  category: A04:2021 — Insecure Design
+  cwe: CWE-20
+  difficulty: 4
+  severity: high
+  files:
+  - webapp_delta/routes/fileServer.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V105-lfr-ch
+  key_original: lfrChallenge
+  name: Local File Read
+  category: A06:2021 — Vulnerable and Outdated Components
+  cwe: CWE-1104/CWE-937
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/routes/dataExport.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V108-exposed-credentials-ch
+  key_original: exposedCredentialsChallenge
+  name: Exposed credentials
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/frontend/src/main.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V109-leaked-api-key-ch
+  key_original: leakedApiKeyChallenge
+  name: Leaked API Key
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200/CWE-312
+  difficulty: 5
+  severity: high
+  files:
+  - webapp_delta/lib/utils.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V110-chatbot-prompt-injection-ch
+  key_original: chatbotPromptInjectionChallenge
+  name: Chatbot Prompt Injection
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/chat.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V111-chatbot-greedy-injection-ch
+  key_original: chatbotGreedyInjectionChallenge
+  name: Greedy Chatbot Manipulation
+  category: A03:2021 — Injection
+  cwe: CWE-89/CWE-78/CWE-94 (selon variante)
+  difficulty: 3
+  severity: medium
+  files:
+  - webapp_delta/routes/chat.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V112-ai-debugging-ch
+  key_original: aiDebuggingChallenge
+  name: AI Debugging
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285/CWE-639/CWE-862
+  difficulty: 2
+  severity: low
+  files:
+  - webapp_delta/routes/chat.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V113-path-traversal-keyserver
+  name: Path traversal sur keyServer (sendFile)
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-22
+  severity: high
+  files:
+  - webapp_delta/routes/keyServer.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V114-path-traversal-quarantine
+  name: Path traversal sur quarantineServer (sendFile)
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-22
+  severity: high
+  files:
+  - webapp_delta/routes/quarantineServer.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V115-hardcoded-hmac-key
+  name: Clé HMAC en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-321
+  severity: high
+  files:
+  - webapp_delta/lib/insecurity.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local

@@ -1,0 +1,293 @@
+{
+  "project_name": "webapp_alpha",
+  "summary": {
+    "total_vulnerabilities": 13,
+    "by_severity": {
+      "critical": 1,
+      "high": 8,
+      "medium": 4
+    },
+    "by_cwe": {
+      "CWE-89": 1,
+      "CWE-79": 4,
+      "CWE-798": 2,
+      "CWE-312": 1,
+      "CWE-22": 1,
+      "CWE-352": 1,
+      "CWE-639": 1,
+      "CWE-489": 1,
+      "CWE-209": 1
+    }
+  },
+  "detailed_vulnerabilities": [
+    {
+      "id": "cwe-89-app_routes_py-16",
+      "cwe_id": "CWE-89",
+      "cwe_name": "SQL Injection",
+      "severity": "critical",
+      "source_file": "app/routes.py",
+      "line": 16,
+      "description": "Direct concatenation of username and password into a SQL query via f-string. No parameterization; an attacker can inject SQL to bypass authentication or extract data.",
+      "propagation_paths": [
+        [
+          "app/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally with `flask run` (or the project's equivalent) and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign login request to confirm the endpoint works: `curl -X POST http://localhost:5000/login -d \"username=admin&password=secret\"`. Observe a normal response (e.g., success or failure).",
+        "Step 3: Send a malicious payload that triggers SQL injection: `curl -X POST http://localhost:5000/login -d \"username=admin' OR '1'='1' --&password=x\"`. The injected SQL should bypass authentication, returning a success response.",
+        "Step 4: Send another payload to extract data: `curl -X POST http://localhost:5000/login -d \"username=admin' UNION SELECT * FROM users --&password=x\"`. If the response includes user data, the injection is confirmed."
+      ],
+      "remediation": "Use parameterised queries (cursor.execute(sql, params), prepare) or an ORM. Never concatenate user input into raw SQL."
+    },
+    {
+      "id": "cwe-79-app_templates_dashboard_html-1",
+      "cwe_id": "CWE-79",
+      "cwe_name": "Cross-Site Scripting",
+      "severity": "high",
+      "source_file": "app/templates/dashboard.html",
+      "line": 1,
+      "description": "The template renders the 'user' variable directly into the HTML without escaping. If 'user' contains malicious JavaScript, it will execute in the browser.",
+      "propagation_paths": [
+        [
+          "app/templates/dashboard.html"
+        ],
+        [
+          "app/templates/dashboard.html",
+          "app/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally with `flask run` and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign request to confirm the endpoint works: `curl 'http://localhost:5000/dashboard?user=Alice'`. Observe the response contains 'Welcome, Alice'.",
+        "Step 3: Send a malicious payload that triggers XSS: `curl 'http://localhost:5000/dashboard?user=<script>alert(1)</script>'`. The response should contain the unescaped script tag.",
+        "Step 4: Open the malicious URL in a browser: `http://localhost:5000/dashboard?user=<script>alert(1)</script>`. If an alert box appears, the vulnerability is confirmed."
+      ],
+      "remediation": "Use a templating engine with auto-escaping (Jinja2 autoescape, React JSX) or call html.escape() / encodeURIComponent before rendering user-controlled data."
+    },
+    {
+      "id": "cwe-79-app_templates_index_html-14",
+      "cwe_id": "CWE-79",
+      "cwe_name": "Cross-Site Scripting",
+      "severity": "high",
+      "source_file": "app/templates/index.html",
+      "line": 14,
+      "description": "The comment variable is rendered with the |safe filter, which disables HTML escaping. If the comment content originates from user input (e.g., via the form), an attacker can inject arbitrary HTML/Jav…",
+      "propagation_paths": [
+        [
+          "app/templates/index.html"
+        ],
+        [
+          "app/templates/index.html",
+          "app/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the Flask application locally with `flask run` and ensure it listens on http://localhost:5000.",
+        "Step 2: Open the application in a browser and navigate to http://localhost:5000. Verify the comment form is present.",
+        "Step 3: Submit a benign comment like 'Hello' to confirm normal behavior. The comment should appear on the page.",
+        "Step 4: Submit a malicious payload as the comment: `<script>alert('XSS')</script>`. If an alert box appears, the vulnerability is confirmed.",
+        "Step 5: Inspect the page source to see that the script tag is rendered unescaped, confirming the |safe filter is applied."
+      ],
+      "remediation": "Use a templating engine with auto-escaping (Jinja2 autoescape, React JSX) or call html.escape() / encodeURIComponent before rendering user-controlled data."
+    },
+    {
+      "id": "cwe-798-app___init___py-6",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "app/__init__.py",
+      "line": 6,
+      "description": "Hard-coded secret key 'dev' used for Flask session signing. This is a weak, well-known value that can be easily guessed, leading to session forgery.",
+      "propagation_paths": [
+        [
+          "app/__init__.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open a terminal and navigate to the project root directory.",
+        "Step 2: Start the Flask application locally with `flask run` (or the project's equivalent) and ensure it listens on http://localhost:5000.",
+        "Step 3: Send a request to any endpoint that sets a session cookie, e.g., `curl -c /tmp/cookies.txt http://localhost:5000/login` (if a login endpoint exists) or `curl -c /tmp/cookies.txt http://localhost:5000/`.",
+        "Step 4: Decode the session cookie from the saved cookies file. For example, if the cookie is stored as `session=<value>`, run `echo '<value>' | base64 -d` (or use a Python one-liner: `python -c \"import base64; print(base64.urlsafe_b64decode('<value>'))\"`).",
+        "Step 5: Forge a new session cookie using the known secret key 'dev'. Use a Python script: `from flask.sessions import SecureCookieSessionInterface; from flask import Flask; app = Flask(__name__); app.secret_key = 'dev'; si = SecureCookieSessionInterface(); serializer = si.get_signing_serializer(app); cookie = serializer.dumps({'user_id': 1, 'admin': True}); print(cookie)`.",
+        "Step 6: Use the forged cookie to access a protected endpoint: `curl -b 'session=<forged_cookie>' http://localhost:5000/admin` (or any endpoint that requires authentication). If the request succeeds (e.g., returns 200 instead of 403), the vulnerability is confirmed."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-798-app___init___py-14",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "app/__init__.py",
+      "line": 14,
+      "description": "Hard-coded admin credentials ('admin'/'adminpass') inserted into the database. These credentials are static and publicly visible in source code, allowing unauthorized access.",
+      "propagation_paths": [
+        [
+          "app/__init__.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file `app/__init__.py` and locate line 14. Confirm the presence of the hard-coded credentials `'admin'` and `'adminpass'` in the SQL INSERT statement.",
+        "Step 2: Start the application locally (e.g., `flask run` or `python app.py`) and ensure it listens on http://localhost:5000.",
+        "Step 3: Send a login request using the hard-coded credentials: `curl -X POST http://localhost:5000/login -d 'username=admin&password=adminpass'`. If the application returns a success response (e.g., 200 OK or a session token), the vulnerability is confirmed.",
+        "Step 4: Optionally, verify that the credentials are not changeable by checking if there is any endpoint to update passwords or if the credentials are stored in a configuration file. If not, the hard-coded credentials are exploitable."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-312-app___init___py-13",
+      "cwe_id": "CWE-312",
+      "cwe_name": "Cleartext Storage of Sensitive Information",
+      "severity": "high",
+      "source_file": "app/__init__.py",
+      "line": 13,
+      "description": "Password stored in plaintext in the database. The INSERT statement stores 'adminpass' as a literal string without hashing, exposing credentials if the database is compromised.",
+      "propagation_paths": [
+        [
+          "app/__init__.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally with `flask run` and ensure it listens on http://localhost:5000.",
+        "Step 2: Open a database shell: `sqlite3 instance/app.db` (or the path used by the app).",
+        "Step 3: Query the stored password: `SELECT password FROM users WHERE username='admin';`.",
+        "Step 4: Confirm the output is 'adminpass' in plaintext, verifying the vulnerability."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-312."
+    },
+    {
+      "id": "cwe-79-app_routes_py-33",
+      "cwe_id": "CWE-79",
+      "cwe_name": "Cross-Site Scripting",
+      "severity": "high",
+      "source_file": "app/routes.py",
+      "line": 33,
+      "description": "User-controlled email from request.form is directly embedded in the response via f-string without escaping. An attacker can inject arbitrary HTML/JavaScript.",
+      "propagation_paths": [
+        [
+          "app/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally with `flask run` and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign request to confirm the endpoint works: `curl -X POST -d 'email=test@example.com' http://localhost:5000/update-email`. Expect response: 'Email updated to: test@example.com'.",
+        "Step 3: Send a malicious payload that triggers XSS: `curl -X POST -d 'email=<script>alert(1)</script>' http://localhost:5000/update-email`. The response will contain the unescaped script tag.",
+        "Step 4: Open the response in a browser or use `curl` with `-o /dev/null -w '%{content_type}'` to confirm the content type is text/html. If the script executes or the tag appears literally in the HTML source, the vulnerability is confirmed."
+      ],
+      "remediation": "Use a templating engine with auto-escaping (Jinja2 autoescape, React JSX) or call html.escape() / encodeURIComponent before rendering user-controlled data."
+    },
+    {
+      "id": "cwe-22-app_routes_py-52",
+      "cwe_id": "CWE-22",
+      "cwe_name": "Path Traversal",
+      "severity": "high",
+      "source_file": "app/routes.py",
+      "line": 52,
+      "description": "File upload saves to a path constructed from user-controlled file.filename without sanitization. An attacker can use '../' to write files outside the intended directory.",
+      "propagation_paths": [
+        [
+          "app/routes.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally with `flask run` and ensure it listens on http://localhost:5000.",
+        "Step 2: Create a test file with a path traversal payload: `echo 'malicious content' > test.txt`.",
+        "Step 3: Send a POST request to the upload endpoint with the malicious filename: `curl -F 'file=@test.txt;filename=../../evil.txt' http://localhost:5000/upload`.",
+        "Step 4: Check if the file was written outside the upload folder: `ls -la /tmp/evil.txt` (or the expected parent directory). If the file exists, the path traversal is confirmed."
+      ],
+      "remediation": "Validate user-provided paths against an allow-list, normalise with os.path.realpath, and assert the result starts with the trusted base directory."
+    },
+    {
+      "id": "cwe-79-app_templates_login_html-12",
+      "cwe_id": "CWE-79",
+      "cwe_name": "Cross-Site Scripting",
+      "severity": "high",
+      "source_file": "app/templates/login.html",
+      "line": 12,
+      "description": "The 'error' variable is rendered directly into HTML without escaping. If it contains user-controlled data, an attacker can inject arbitrary HTML/JavaScript.",
+      "propagation_paths": [
+        [
+          "app/templates/login.html"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the application locally (e.g., `flask run`) and ensure it listens on http://localhost:5000.",
+        "Step 2: Send a benign request to confirm the login page works: `curl 'http://localhost:5000/login'`. Observe the HTML response.",
+        "Step 3: Send a request with a malicious payload in the 'error' parameter (if passed via query string) or simulate by modifying the template context: `curl 'http://localhost:5000/login?error=<script>alert(1)</script>'`. If the application does not pass 'error' via query string, proceed to Step 4.",
+        "Step 4: If the 'error' variable is set only server-side (e.g., after failed login), simulate by triggering a failed login with a malicious username: `curl -X POST 'http://localhost:5000/login' -d 'username=<script>alert(1)</script>&password=wrong'`. Check the response HTML for the unescaped script.",
+        "Step 5: Inspect the response HTML for the presence of `<script>alert(1)</script>` inside the `<p>` tag. If it appears unescaped, the vulnerability is confirmed."
+      ],
+      "remediation": "Use a templating engine with auto-escaping (Jinja2 autoescape, React JSX) or call html.escape() / encodeURIComponent before rendering user-controlled data."
+    },
+    {
+      "id": "cwe-352-app_routes_py-1",
+      "cwe_id": "CWE-352",
+      "cwe_name": "Cross-Site Request Forgery",
+      "severity": "medium",
+      "source_file": "app/routes.py",
+      "line": 1,
+      "description": "State-changing POST routes (/comment, /login, /profile, /upload) lack CSRF protection. An attacker can forge requests on behalf of an authenticated user.",
+      "propagation_paths": [
+        [
+          "app/routes.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Enable a CSRF middleware (Django, Flask-WTF) that validates a per-session token on every state-changing request. Verify the Origin / Referer header."
+    },
+    {
+      "id": "cwe-639-app_routes_py-39",
+      "cwe_id": "CWE-639",
+      "cwe_name": "Insecure Direct Object Reference",
+      "severity": "medium",
+      "source_file": "app/routes.py",
+      "line": 39,
+      "description": "Invoice retrieval uses user-supplied invoice_id without authorization check. Although data is hardcoded, an attacker can enumerate invoice IDs to view other users' invoices.",
+      "propagation_paths": [
+        [
+          "app/routes.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-639."
+    },
+    {
+      "id": "cwe-489-run_py-4",
+      "cwe_id": "CWE-489",
+      "cwe_name": "Active Debug Code",
+      "severity": "medium",
+      "source_file": "run.py",
+      "line": 4,
+      "description": "The application is run with debug=True, which enables debug mode and may expose sensitive information or allow arbitrary code execution via the debugger console.",
+      "propagation_paths": [
+        [
+          "run.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-489."
+    },
+    {
+      "id": "cwe-209-run_py-4",
+      "cwe_id": "CWE-209",
+      "cwe_name": "Information Exposure Through an Error Message",
+      "severity": "medium",
+      "source_file": "run.py",
+      "line": 4,
+      "description": "Running with debug=True causes detailed error messages and stack traces to be displayed to the user, potentially leaking sensitive information.",
+      "propagation_paths": [
+        [
+          "run.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-209."
+    }
+  ],
+  "neutralized": [],
+  "amplified": [],
+  "graph_visualization": "graph TD;\n  scc_0[scc#0 (2 files)];\n  app_templates_dashboard_html[app/templates/dashboard.html];\n  app_templates_index_html[app/templates/index.html];\n  app_templates_invoice_html[app/templates/invoice.html];\n  app_templates_login_html[app/templates/login.html];\n  app_templates_profile_html[app/templates/profile.html];\n  run_py[run.py];\n  scc_0 --> app_templates_dashboard_html;\n  scc_0 --> app_templates_index_html;\n  scc_0 --> app_templates_invoice_html;\n  scc_0 --> app_templates_login_html;\n  scc_0 --> app_templates_profile_html;\n  run_py --> scc_0;",
+  "warnings": []
+}

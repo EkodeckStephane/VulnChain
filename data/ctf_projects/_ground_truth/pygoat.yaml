@@ -1,0 +1,161 @@
+project: pygoat
+source_url: https://github.com/adeyosemanputra/pygoat
+commit_sha: 19d17cc8874861142b330636d068bbde54e86b85
+license_note: "pygoat is MIT licensed. Annotations here are derivative research data."
+description: >
+  Django-based OWASP Top 10 teaching platform. The single Django app
+  `introduction/` exposes most lessons in `introduction/views.py` (~1238 lines).
+  Ground truth audited and line-verified on the pinned commit (2026-05-12).
+  Entries pointing to files that do not exist at this SHA (e.g. introduction/middleware.py)
+  were removed; entries with diffuse responsibility (broken access control, rate-limit
+  absence, stored XSS) keep `line: null` because they describe structural patterns
+  rather than a single sink.
+
+vulnerabilities:
+  # --- A03:2021 Injection ---
+  - file: introduction/views.py
+    line: 162
+    cwe_id: CWE-89
+    cwe_name: "SQL Injection"
+    severity: critical
+    description: "Login form uses Django raw() with concatenated SQL string."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: >
+      Taint flows from request.POST to .objects.raw(sql_query). A second SQLi
+      site exists at line 878 (sql_lab_table.objects.raw) for the SQL lab.
+    source: "https://github.com/adeyosemanputra/pygoat/blob/master/introduction/views.py"
+
+  - file: introduction/views.py
+    line: 430
+    cwe_id: CWE-78
+    cwe_name: "OS Command Injection"
+    severity: critical
+    description: "subprocess.Popen(command, shell=True) where command = 'dig {}'.format(domain) from user input."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Direct user input → format → subprocess.Popen with shell=True."
+    source: "https://github.com/adeyosemanputra/pygoat"
+
+  # --- A01:2021 Broken Access Control ---
+  - file: introduction/views.py
+    line: null
+    cwe_id: CWE-284
+    cwe_name: "Improper Access Control"
+    severity: high
+    description: "Several views fetch objects by id from request without verifying request.user owns them (IDOR pattern across the app)."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Structural finding across multiple views — not a single sink."
+    source: "https://github.com/adeyosemanputra/pygoat"
+
+  # --- A07:2021 Identification and Authentication Failures ---
+  - file: introduction/views.py
+    line: null
+    cwe_id: CWE-307
+    cwe_name: "Improper Restriction of Excessive Authentication Attempts"
+    severity: medium
+    description: "Login endpoint has no rate limiting — structural absence rather than a sink."
+    expected_in_baseline: false
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: >
+      Isolated analysis can rarely infer rate-limit absence; propagation may
+      surface this as a missing protection across login flow.
+    source: "https://github.com/adeyosemanputra/pygoat"
+
+  # --- A02:2021 Cryptographic Failures ---
+  - file: introduction/views.py
+    line: 1026
+    cwe_id: CWE-327
+    cwe_name: "Use of a Broken or Risky Cryptographic Algorithm"
+    severity: high
+    description: "Password hashed with MD5 (from hashlib import md5; md5(password.encode()).hexdigest())."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Local weakness. Previously located in models.py — corrected to views.py:1026 after source audit (2026-05-12)."
+    source: "https://github.com/adeyosemanputra/pygoat"
+
+  # --- A05:2021 Security Misconfiguration ---
+  - file: pygoat/settings.py
+    line: 30
+    cwe_id: CWE-489
+    cwe_name: "Active Debug Code"
+    severity: medium
+    description: "DEBUG = True in settings."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Configuration-level finding."
+    source: "https://github.com/adeyosemanputra/pygoat/blob/master/pygoat/settings.py"
+
+  - file: pygoat/settings.py
+    line: 25
+    cwe_id: CWE-798
+    cwe_name: "Use of Hard-coded Credentials"
+    severity: high
+    description: "SECRET_KEY is hardcoded and committed to the repository."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Configuration-level finding."
+    source: "https://github.com/adeyosemanputra/pygoat/blob/master/pygoat/settings.py"
+
+  # --- A08:2021 Software and Data Integrity Failures ---
+  - file: introduction/views.py
+    line: 214
+    cwe_id: CWE-502
+    cwe_name: "Deserialization of Untrusted Data"
+    severity: critical
+    description: "pickle.loads(token) on user-supplied session token — RCE."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "End-to-end RCE when user input reaches pickle.loads."
+    source: "https://github.com/adeyosemanputra/pygoat"
+
+  # --- A10:2021 SSRF ---
+  - file: introduction/views.py
+    line: 963
+    cwe_id: CWE-918
+    cwe_name: "Server-Side Request Forgery"
+    severity: high
+    description: "requests.get(url) where url comes from request.POST['url'] without allow-list (ssrf_lab2 view)."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Taint propagates from request.POST → requests.get directly."
+    source: "https://github.com/adeyosemanputra/pygoat"
+
+  # --- XSS in templates ---
+  - file: introduction/views.py
+    line: null
+    cwe_id: CWE-79
+    cwe_name: "Cross-site Scripting (stored)"
+    severity: high
+    description: "Comment view stores HTML without escape and templates render via |safe in pygoat's XSS lab."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "View + template co-operate. Sink lives in templates ; not a single Python line."
+    source: "https://github.com/adeyosemanputra/pygoat"
+
+  # --- XXE ---
+  - file: introduction/views.py
+    line: 260
+    cwe_id: CWE-611
+    cwe_name: "XML External Entity"
+    severity: high
+    description: "parseString(request.body, parser) with a parser that does not disable external entities."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Parser construction in the same view at the lines just above the parseString call."
+    source: "https://github.com/adeyosemanputra/pygoat"
+
+  # REMOVED 2026-05-12 — no introduction/middleware.py exists at the pinned SHA.
+  # CWE-778 (Insufficient Logging) — pending re-location to actual logging-relevant code.

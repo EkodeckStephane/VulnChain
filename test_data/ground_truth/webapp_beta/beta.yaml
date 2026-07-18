@@ -1,0 +1,409 @@
+# Vérité terrain corrigée + H2 re-scopé sur propagation par import orientée (S17.7, 2026-05-24).
+# propagation: import|db_mediated|local. h2/h3=true uniquement si propagation par import (atteignabilité orientée).
+project: webapp_beta
+source_repo: kOaDT/oss-oopssec-store
+source_url: https://github.com/kOaDT/oss-oopssec-store
+clone_date: 2026-05-17
+stack:
+- TypeScript
+- Next.js
+- Prisma
+- PostgreSQL
+- React
+total_vulnerabilities: 30
+vulnerabilities:
+- id: V01-sql-injection
+  name: Injection SQL dans /api/orders/search
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: critical
+  files:
+  - webapp_beta/app/api/orders/search/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V02-product-search-sql-injection
+  name: Injection SQL dans /api/products/search
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: critical
+  files:
+  - webapp_beta/app/api/products/search/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V03-second-order-sql-injection
+  name: Injection SQL de second ordre
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: high
+  files:
+  - webapp_beta/app/api/auth/signup/route.ts
+  - webapp_beta/app/api/admin/reviews/route.ts
+  detection_profile:
+    h1: false
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V04-x-forwarded-for-sql-injection
+  name: Injection SQL via header X-Forwarded-For
+  category: A03:2021 — Injection
+  cwe: CWE-89
+  severity: high
+  files:
+  - webapp_beta/app/api/tracking/route.ts
+  detection_profile:
+    h1: false
+    h2: false
+    h3: false
+  propagation: local
+- id: V05-cross-site-scripting-xss
+  name: XSS persistante (reviews produits)
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  severity: high
+  files:
+  - webapp_beta/app/api/products/[id]/reviews/route.ts
+  - webapp_beta/app/products/[id]/ProductDetailClient.tsx
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V06-self-xss-profile-injection
+  name: Self-XSS dans la page profil
+  category: A03:2021 — Injection (XSS)
+  cwe: CWE-79
+  severity: medium
+  files:
+  - webapp_beta/app/api/user/profile/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  chains_with:
+  - V08
+  propagation: local
+- id: V07-cross-site-request-forgery
+  name: CSRF de base
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-352
+  severity: medium
+  files:
+  - webapp_beta/app/api/user/profile/route.ts
+  - webapp_beta/lib/server-auth.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: true
+  chains_with:
+  - V08
+  propagation: import
+- id: V08-csrf-profile-takeover-chain
+  name: Chaîne CSRF → takeover de profil
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-352
+  severity: critical
+  files:
+  - webapp_beta/app/api/user/profile/route.ts
+  - webapp_beta/app/api/auth/reset-password/route.ts
+  detection_profile:
+    h1: false
+    h2: false
+    h3: false
+  chains_with:
+  - V06
+  - V07
+  propagation: db_mediated
+- id: V09-server-side-request-forgery
+  name: SSRF via fetch d'URL externe
+  category: A10:2021 — Server-Side Request Forgery
+  cwe: CWE-918
+  severity: high
+  files:
+  - webapp_beta/app/api/ai-assistant/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V10-xxe-supplier-order-import
+  name: XXE dans l'import XML fournisseurs
+  category: A05:2021 — Security Misconfiguration
+  cwe: CWE-611
+  severity: high
+  files:
+  - webapp_beta/app/api/admin/suppliers/import-order/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V11-insecure-direct-object-reference
+  name: IDOR sur /api/orders/[id]
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-639
+  severity: high
+  files:
+  - webapp_beta/app/api/orders/[id]/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V12-broken-object-level-authorization
+  name: BOLA sur /api/wishlists/[id]
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-639
+  severity: high
+  files:
+  - webapp_beta/app/api/wishlists/[id]/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V13-middleware-authorization-bypass
+  name: Contournement d'autorisation via middleware
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-285
+  severity: critical
+  files:
+  - webapp_beta/middleware.ts
+  detection_profile:
+    h1: false
+    h2: false
+    h3: false
+  propagation: local
+- id: V14-weak-jwt-secret
+  name: Secret JWT faible (`secret`)
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-326
+  severity: critical
+  files:
+  - webapp_beta/lib/server-auth.ts
+  - webapp_beta/app/api/auth/login/route.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: true
+  propagation: import
+- id: V15-weak-md5-hashing
+  name: Hashage de mots de passe en MD5
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-327
+  severity: high
+  files:
+  - webapp_beta/lib/server-auth.ts
+  - webapp_beta/app/api/auth/signup/route.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V17-insecure-randomness-gift-card
+  name: Génération de codes cartes-cadeaux non sûre
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-338
+  severity: medium
+  files:
+  - webapp_beta/lib/gift-card.ts
+  - webapp_beta/app/api/gift-cards/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: import
+- id: V18-insecure-password-reset
+  name: Reset password sans vérification
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-640
+  severity: high
+  files:
+  - webapp_beta/app/api/auth/reset-password/route.ts
+  - webapp_beta/app/api/auth/forgot-password/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  chains_with:
+  - V08
+  propagation: db_mediated
+- id: V19-brute-force-no-rate-limiting
+  name: Absence de rate-limiting sur login
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-307
+  severity: high
+  files:
+  - webapp_beta/app/api/auth/login/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V20-session-fixation-weak-session-management
+  name: Gestion de session faible / fixation
+  category: A07:2021 — Identification and Authentication Failures
+  cwe: CWE-384
+  severity: medium
+  files:
+  - webapp_beta/lib/server-auth.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V21-mass-assignment
+  name: Mass assignment sur signup/profile
+  category: A04:2021 — Insecure Design
+  cwe: CWE-915
+  severity: high
+  files:
+  - webapp_beta/app/api/auth/signup/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V22-client-side-price-manipulation
+  name: Prix calculé côté client
+  category: A04:2021 — Insecure Design
+  cwe: CWE-602
+  severity: high
+  files:
+  - webapp_beta/app/api/orders/route.ts
+  - webapp_beta/app/checkout/CheckoutClient.tsx
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: db_mediated
+- id: V23-race-condition-coupon
+  name: Race condition sur application de coupon
+  category: A04:2021 — Insecure Design
+  cwe: CWE-362
+  severity: high
+  files:
+  - webapp_beta/app/api/orders/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V26-malicious-file-upload
+  name: Path traversal en lecture /api/files
+  category: A04:2021 — Insecure Design
+  cwe: CWE-22
+  severity: high
+  files:
+  - webapp_beta/app/api/files/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V30-mcp-malicious-server
+  name: Serveur MCP malveillant
+  category: A08:2021 — Software and Data Integrity Failures
+  cwe: CWE-829
+  severity: high
+  files:
+  - webapp_beta/app/api/mcp/route.ts
+  - webapp_beta/lib/mcp-constants.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: true
+  propagation: import
+- id: V31-prompt-injection-ai-assistant
+  name: Prompt injection sur l'assistant IA
+  category: A03:2021 — Injection
+  cwe: CWE-1427
+  severity: high
+  files:
+  - webapp_beta/app/api/ai-assistant/route.ts
+  - webapp_beta/lib/prompt-injection-filter.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  chains_with:
+  - V09
+  propagation: db_mediated
+- id: V33-plaintext-password-in-logs
+  name: Mots de passe en clair dans les logs
+  category: A09:2021 — Security Logging and Monitoring Failures
+  cwe: CWE-532
+  severity: medium
+  files:
+  - webapp_beta/lib/logger.ts
+  - webapp_beta/app/api/auth/login/route.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+- id: V34-public-env-variable
+  name: Variable d'environnement publique contenant secret
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-200
+  severity: high
+  files:
+  - webapp_beta/app/checkout/CheckoutClient.tsx
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V35-missing-authz-reviews
+  name: Absence d'autorisation sur POST reviews
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-862
+  severity: high
+  files:
+  - webapp_beta/app/api/products/[id]/reviews/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V36-hardcoded-diag-token
+  name: Token de diagnostic en dur
+  category: A02:2021 — Cryptographic Failures
+  cwe: CWE-798
+  severity: medium
+  files:
+  - webapp_beta/app/api/admin/diag/route.ts
+  detection_profile:
+    h1: true
+    h2: false
+    h3: false
+  propagation: local
+- id: V37-mcp-auth-bypass-header
+  name: Bypass d'autorisation MCP via header statique
+  category: A01:2021 — Broken Access Control
+  cwe: CWE-302
+  severity: high
+  files:
+  - webapp_beta/app/api/mcp/route.ts
+  - webapp_beta/lib/mcp-constants.ts
+  detection_profile:
+    h1: true
+    h2: true
+    h3: false
+  propagation: import
+categories_distribution:
+  A03:2021 — Injection: 5
+  A03:2021 — Injection (XSS): 2
+  A01:2021 — Broken Access Control: 7
+  A10:2021 — Server-Side Request Forgery: 1
+  A05:2021 — Security Misconfiguration: 1
+  A02:2021 — Cryptographic Failures: 5
+  A07:2021 — Identification and Authentication Failures: 3
+  A04:2021 — Insecure Design: 4
+  A08:2021 — Software and Data Integrity Failures: 1
+  A09:2021 — Security Logging and Monitoring Failures: 1

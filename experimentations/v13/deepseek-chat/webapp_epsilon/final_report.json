@@ -1,0 +1,255 @@
+{
+  "project_name": "webapp_epsilon",
+  "summary": {
+    "total_vulnerabilities": 11,
+    "by_severity": {
+      "critical": 1,
+      "high": 7,
+      "medium": 3
+    },
+    "by_cwe": {
+      "CWE-798": 3,
+      "CWE-79": 3,
+      "CWE-489": 1,
+      "CWE-209": 1,
+      "CWE-307": 1,
+      "CWE-117": 2
+    }
+  },
+  "detailed_vulnerabilities": [
+    {
+      "id": "cwe-798-config_settings_py-16",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "critical",
+      "source_file": "config/settings.py",
+      "line": 16,
+      "description": "The SECRET_KEY is hardcoded in the source file as a literal string. This key is used for cryptographic signing and should be kept secret; exposure allows session forgery and other attacks.",
+      "propagation_paths": [
+        [
+          "config/settings.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file config/settings.py and locate line 16. Confirm that the SECRET_KEY is assigned a literal string value, e.g., 'django-insecure-#3dcnrj#xhum$&2d_0tz=q0f07_l$jyasep+q!ktm3q&fd9i4f'.",
+        "Step 2: Run the Django management command to check for hardcoded secrets: `python manage.py check --deploy`. Observe that the output includes a warning about a hardcoded SECRET_KEY.",
+        "Step 3: Start a Python shell and import the settings: `from django.conf import settings`. Then print the SECRET_KEY: `print(settings.SECRET_KEY)`. Confirm that the printed value matches the hardcoded string from step 1.",
+        "Step 4: Verify that the key is not loaded from an environment variable by checking if `os.environ.get('SECRET_KEY')` returns None. In the same Python shell, run: `import os; print(os.environ.get('SECRET_KEY'))`. If it prints None, the key is indeed hardcoded.",
+        "Step 5: (Optional) To confirm exploitability, attempt to forge a session cookie using the known secret. Install the `django-session-cookie` tool or use a script to decode an existing session cookie with the hardcoded key. If the session decodes successfully, the vulnerability is confirmed."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-79-musicians_templates_band_list_html-8",
+      "cwe_id": "CWE-79",
+      "cwe_name": "Cross-Site Scripting",
+      "severity": "high",
+      "source_file": "musicians/templates/band_list.html",
+      "line": 8,
+      "description": "The search parameter from GET request is directly rendered in the HTML input value without escaping. An attacker can inject arbitrary JavaScript by crafting a malicious search query.",
+      "propagation_paths": [
+        [
+          "musicians/templates/band_list.html"
+        ],
+        [
+          "musicians/templates/band_list.html",
+          "musicians/views.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the Django development server locally: `python manage.py runserver` and ensure it listens on http://localhost:8000.",
+        "Step 2: Open a browser and navigate to the band list page: `http://localhost:8000/bands/`. Confirm the page loads normally.",
+        "Step 3: Inject a JavaScript payload via the search parameter: `http://localhost:8000/bands/?search=<script>alert('XSS')</script>`. If the page shows an alert dialog, the vulnerability is confirmed.",
+        "Step 4: Alternatively, use curl to verify the payload is reflected unescaped: `curl 'http://localhost:8000/bands/?search=%3Cscript%3Ealert(%27XSS%27)%3C/script%3E'`. Check the response HTML for the unescaped script tag inside the input value attribute."
+      ],
+      "remediation": "Use a templating engine with auto-escaping (Jinja2 autoescape, React JSX) or call html.escape() / encodeURIComponent before rendering user-controlled data."
+    },
+    {
+      "id": "cwe-79-musicians_templates_band_list_html-11",
+      "cwe_id": "CWE-79",
+      "cwe_name": "Cross-Site Scripting",
+      "severity": "high",
+      "source_file": "musicians/templates/band_list.html",
+      "line": 11,
+      "description": "The wilaya parameter from GET request is directly rendered in the selected attribute without escaping. An attacker can inject arbitrary JavaScript by crafting a malicious wilaya value.",
+      "propagation_paths": [
+        [
+          "musicians/templates/band_list.html"
+        ],
+        [
+          "musicians/templates/band_list.html",
+          "musicians/views.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the Django development server: `python manage.py runserver` and ensure it listens on http://localhost:8000.",
+        "Step 2: Send a benign request to confirm the endpoint works: `curl 'http://localhost:8000/bands/?wilaya=1'`. Observe that the option with value '1' is selected.",
+        "Step 3: Send a malicious payload that injects a script: `curl 'http://localhost:8000/bands/?wilaya=%22%3E%3Cscript%3Ealert(1)%3C/script%3E'`. The URL-encoded payload is `\"><script>alert(1)</script>`.",
+        "Step 4: Inspect the HTML response for the injected script. Use `curl -s 'http://localhost:8000/bands/?wilaya=%22%3E%3Cscript%3Ealert(1)%3C/script%3E' | grep -i script`. If the response contains `<script>alert(1)</script>` unescaped, the vulnerability is confirmed."
+      ],
+      "remediation": "Use a templating engine with auto-escaping (Jinja2 autoescape, React JSX) or call html.escape() / encodeURIComponent before rendering user-controlled data."
+    },
+    {
+      "id": "cwe-79-musicians_templates_index_html-16",
+      "cwe_id": "CWE-79",
+      "cwe_name": "Cross-Site Scripting",
+      "severity": "high",
+      "source_file": "musicians/templates/index.html",
+      "line": 16,
+      "description": "The search query parameter is reflected in the HTML input value without proper escaping. An attacker can inject arbitrary JavaScript by crafting a malicious search parameter.",
+      "propagation_paths": [
+        [
+          "musicians/templates/index.html"
+        ],
+        [
+          "musicians/templates/index.html",
+          "musicians/views.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the Django development server with `python manage.py runserver` and ensure it listens on http://localhost:8000.",
+        "Step 2: Open a browser and navigate to http://localhost:8000/?search=test to confirm the search parameter is reflected in the input field.",
+        "Step 3: Send a request with a JavaScript payload: `curl 'http://localhost:8000/?search=%3Cscript%3Ealert(1)%3C/script%3E'`.",
+        "Step 4: Inspect the response HTML for the input field. If the value contains `<script>alert(1)</script>` unescaped, the vulnerability is confirmed."
+      ],
+      "remediation": "Use a templating engine with auto-escaping (Jinja2 autoescape, React JSX) or call html.escape() / encodeURIComponent before rendering user-controlled data."
+    },
+    {
+      "id": "cwe-489-config_settings_py-18",
+      "cwe_id": "CWE-489",
+      "cwe_name": "Active Debug Code",
+      "severity": "high",
+      "source_file": "config/settings.py",
+      "line": 18,
+      "description": "DEBUG is set to True, which enables detailed error pages and stack traces that can leak sensitive information to users.",
+      "propagation_paths": [
+        [
+          "config/settings.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file config/settings.py and locate line 18. Confirm that the line reads `DEBUG = True`.",
+        "Step 2: Start the application locally using the project's standard command (e.g., `python manage.py runserver` or `flask run`).",
+        "Step 3: Trigger an error by visiting a non-existent URL, e.g., `curl http://localhost:8000/nonexistent` or open it in a browser.",
+        "Step 4: Observe the response. If the page displays a detailed error message with stack traces, environment variables, or source code snippets, the vulnerability is confirmed. If only a generic error page is shown, DEBUG is not active in the running environment."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-489."
+    },
+    {
+      "id": "cwe-209-config_settings_py-18",
+      "cwe_id": "CWE-209",
+      "cwe_name": "Information Exposure Through an Error Message",
+      "severity": "high",
+      "source_file": "config/settings.py",
+      "line": 18,
+      "description": "DEBUG=True causes Django to display detailed error pages with stack traces, environment variables, and settings, exposing sensitive information to users.",
+      "propagation_paths": [
+        [
+          "config/settings.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Start the Django development server locally: `python manage.py runserver`.",
+        "Step 2: Trigger a 404 error by visiting a non-existent URL: `curl http://localhost:8000/nonexistent`.",
+        "Step 3: Observe the response. If it contains a detailed error page with stack trace, environment variables, or settings, the vulnerability is confirmed.",
+        "Step 4: Check the response for the presence of `DEBUG = True` or other sensitive settings. If visible, the vulnerability is exploitable."
+      ],
+      "remediation": "Refer to the official CWE description and OWASP Top 10 guidance for CWE-209."
+    },
+    {
+      "id": "cwe-798-musicians_management_commands_seed_db_py-9",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "musicians/management/commands/seed_db.py",
+      "line": 9,
+      "description": "Hard-coded password 'toor' for superuser creation. The password is visible in source code, allowing anyone with access to the codebase to authenticate as superuser.",
+      "propagation_paths": [
+        [
+          "musicians/management/commands/seed_db.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file musicians/management/commands/seed_db.py and locate line 9.",
+        "Step 2: Confirm the hard-coded password 'toor' is present in the create_superuser call.",
+        "Step 3: Run the seed command locally: `python manage.py seed_db` (or equivalent).",
+        "Step 4: Attempt to log in as superuser with email 'admin@example.com' and password 'toor' via the application's login endpoint or admin interface.",
+        "Step 5: If login succeeds, the vulnerability is confirmed."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-798-musicians_management_commands_seed_db_py-27",
+      "cwe_id": "CWE-798",
+      "cwe_name": "Use of Hard-coded Credentials",
+      "severity": "high",
+      "source_file": "musicians/management/commands/seed_db.py",
+      "line": 27,
+      "description": "Hard-coded password 'your_password' for musician account. The password is visible in source code, allowing anyone with access to the codebase to authenticate as this user.",
+      "propagation_paths": [
+        [
+          "musicians/management/commands/seed_db.py"
+        ]
+      ],
+      "verification_procedure": [
+        "Step 1: Open the file musicians/management/commands/seed_db.py and locate line 27. Confirm the hard-coded password 'your_password' is present.",
+        "Step 2: Start the Django development server: `python manage.py runserver`.",
+        "Step 3: Attempt to log in as the musician user using the hard-coded password. Send a POST request to the login endpoint (e.g., /admin/login/ or /api/auth/login/) with username 'musician' and password 'your_password'.",
+        "Step 4: If login succeeds, the vulnerability is confirmed. Alternatively, check the database directly: `python manage.py shell` and run `from django.contrib.auth import get_user_model; User = get_user_model(); user = User.objects.get(username='musician'); print(user.check_password('your_password'))`. If it returns True, the password is valid."
+      ],
+      "remediation": "Move secrets to environment variables or a secret manager (Vault, AWS Secrets Manager). Never commit credentials to version control."
+    },
+    {
+      "id": "cwe-307-config_settings_py-20",
+      "cwe_id": "CWE-307",
+      "cwe_name": "Improper Restriction of Excessive Authentication Attempts",
+      "severity": "medium",
+      "source_file": "config/settings.py",
+      "line": 20,
+      "description": "No rate-limiting or lockout mechanism is configured for authentication attempts. The AUTH_PASSWORD_VALIDATORS are minimal (only MinimumLengthValidator with min_length=5) and other validators are commented out, increasing brute-force risk.",
+      "propagation_paths": [
+        [
+          "config/settings.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Add rate limiting on authentication endpoints (token bucket, exponential backoff) and lock accounts after a threshold of failed attempts."
+    },
+    {
+      "id": "cwe-117-musicians_admin_py-12",
+      "cwe_id": "CWE-117",
+      "cwe_name": "Improper Output Neutralization for Logs",
+      "severity": "medium",
+      "source_file": "musicians/admin.py",
+      "line": 12,
+      "description": "Log message includes user-controlled data (obj.email, obj.full_name(), obj.band.name) via f-string without sanitization. An attacker could inject fake log entries or exploit log injection if logs are monitored or processed.",
+      "propagation_paths": [
+        [
+          "musicians/admin.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Sanitise log inputs (escape newlines, control characters) or use a structured logger that handles encoding (e.g. structlog, JSON logs)."
+    },
+    {
+      "id": "cwe-117-musicians_views_py-27",
+      "cwe_id": "CWE-117",
+      "cwe_name": "Improper Output Neutralization for Logs",
+      "severity": "medium",
+      "source_file": "musicians/views.py",
+      "line": 27,
+      "description": "User-controlled email is logged via string formatting (%s) without sanitization, enabling log injection (e.g., fake log entries).",
+      "propagation_paths": [
+        [
+          "musicians/views.py"
+        ]
+      ],
+      "verification_procedure": [],
+      "remediation": "Sanitise log inputs (escape newlines, control characters) or use a structured logger that handles encoding (e.g. structlog, JSON logs)."
+    }
+  ],
+  "neutralized": [],
+  "amplified": [],
+  "graph_visualization": "graph TD;\n  musicians_admin_py[musicians/admin.py];\n  musicians_models_py[musicians/models.py];\n  musicians_forms_py[musicians/forms.py];\n  musicians_management_commands_seed_db_py[musicians/management/commands/seed_db.py];\n  musicians_templates_band_detail_html[musicians/templates/band_detail.html];\n  musicians_templates_base_html[musicians/templates/base.html];\n  musicians_templates_band_list_html[musicians/templates/band_list.html];\n  musicians_templates_partials_footer_html[musicians/templates/partials/footer.html];\n  musicians_templates_partials_nav_html[musicians/templates/partials/nav.html];\n  musicians_templates_index_html[musicians/templates/index.html];\n  musicians_templates_tnc_privacy_html[musicians/templates/tnc/privacy.html];\n  musicians_templates_tnc_terms_of_service_html[musicians/templates/tnc/terms_of_service.html];\n  musicians_templates_users_login_html[musicians/templates/users/login.html];\n  musicians_templates_users_register_html[musicians/templates/users/register.html];\n  musicians_urls_py[musicians/urls.py];\n  musicians_views_py[musicians/views.py];\n  musicians_admin_py --> musicians_models_py;\n  musicians_forms_py --> musicians_models_py;\n  musicians_management_commands_seed_db_py --> musicians_models_py;\n  musicians_templates_band_detail_html --> musicians_templates_base_html;\n  musicians_templates_band_list_html --> musicians_templates_base_html;\n  musicians_templates_base_html --> musicians_templates_partials_footer_html;\n  musicians_templates_base_html --> musicians_templates_partials_nav_html;\n  musicians_templates_index_html --> musicians_templates_base_html;\n  musicians_templates_tnc_privacy_html --> musicians_templates_base_html;\n  musicians_templates_tnc_terms_of_service_html --> musicians_templates_base_html;\n  musicians_templates_users_login_html --> musicians_templates_base_html;\n  musicians_templates_users_register_html --> musicians_templates_base_html;\n  musicians_urls_py --> musicians_views_py;\n  musicians_views_py --> musicians_models_py;\n  musicians_views_py --> musicians_forms_py;\n  musicians_views_py --> musicians_templates_band_detail_html;\n  musicians_views_py --> musicians_templates_band_list_html;\n  musicians_views_py --> musicians_templates_index_html;\n  musicians_views_py --> musicians_templates_tnc_privacy_html;\n  musicians_views_py --> musicians_templates_tnc_terms_of_service_html;\n  musicians_views_py --> musicians_templates_users_login_html;\n  musicians_views_py --> musicians_templates_users_register_html;",
+  "warnings": []
+}

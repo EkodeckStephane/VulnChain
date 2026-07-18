@@ -1,0 +1,20 @@
+{
+  "project": "webapp_epsilon",
+  "model": "deepseek-chat",
+  "model_slug": "deepseek-chat",
+  "seed": "42",
+  "ended_at": "2026-05-29T11:13:37.553893+00:00",
+  "total_cost_usd": 0.16752132,
+  "total_tokens_in": 542716,
+  "total_tokens_out": 19080,
+  "llm_calls": 82,
+  "completed_steps": [
+    "graph",
+    "sast",
+    "c2_llm_isolated",
+    "c3_llm_raw_context",
+    "vulnchain",
+    "h1_metrics",
+    "h2_metrics"
+  ]
+}

@@ -1,0 +1,272 @@
+project: webapp_epsilon
+source_url: https://github.com/fcmam5/karkabou-a-vulnerable-app
+commit_sha: 4c577f0f1188e64f7e841d7abbbca46e1f5664f2
+license_note: Project under BOLA license; annotations are derivative research data.
+description: Django web application 'Karkabou' for booking music groups in Algeria.
+  Intentionally vulnerable, focused on data protection and privacy. Ground truth built
+  via manual code audit (README did not enumerate vulnerabilities).
+vulnerabilities:
+- file: config/settings.py
+  line: null
+  cwe_id: CWE-798
+  cwe_name: Clé secrète Django en dur dans le code
+  severity: critical
+  description: '[V01-hardcoded-secret-key] Clé secrète Django en dur dans le code
+    — OWASP A02:2021 — Cryptographic Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: PROPAGATED
+  propagation_notes: 'Chaîne avec : V02'
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: config/settings.py
+  line: null
+  cwe_id: CWE-489
+  cwe_name: Mode DEBUG activé
+  severity: high
+  description: '[V02-debug-mode-enabled] Mode DEBUG activé — OWASP A05:2021 — Security
+    Misconfiguration'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: PROPAGATED
+  propagation_notes: 'Chaîne avec : V01'
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: config/settings.py
+  line: null
+  cwe_id: CWE-942
+  cwe_name: ALLOWED_HOSTS = ['*']
+  severity: medium
+  description: '[V03-allowed-hosts-wildcard] ALLOWED_HOSTS = [''*''] — OWASP A05:2021
+    — Security Misconfiguration'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: PROPAGATED
+  propagation_notes: 'Chaîne avec : V02'
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: config/settings.py
+  line: null
+  cwe_id: CWE-521
+  cwe_name: Politique de mot de passe faible
+  severity: high
+  description: '[V04-weak-password-policy] Politique de mot de passe faible (longueur
+    min = 5) — OWASP A07:2021 — Identification and Authentication Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: null
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: config/settings.py
+  line: null
+  cwe_id: CWE-319
+  cwe_name: SECURE_SSL_REDIRECT explicitement désactivé
+  severity: medium
+  description: '[V05-ssl-redirect-disabled] SECURE_SSL_REDIRECT explicitement désactivé
+    — OWASP A02:2021 — Cryptographic Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: null
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: config/settings.py
+  line: null
+  cwe_id: CWE-614
+  cwe_name: Cookies de session sans flags de sécurité
+  severity: medium
+  description: '[V06-missing-secure-cookie-flags] Cookies de session sans flags de
+    sécurité — OWASP A07:2021 — Identification and Authentication Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: null
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/views.py
+  line: null
+  cwe_id: CWE-200
+  cwe_name: Exposition publique de données personnelles
+  severity: critical
+  description: '[V07-pii-public-exposure] Exposition publique de données personnelles
+    (PII) — OWASP A01:2021 — Broken Access Control'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: PROPAGATED
+  propagation_notes: 'Chaîne avec : V08'
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/templates/band_detail.html
+  line: null
+  cwe_id: CWE-200
+  cwe_name: Exposition publique de données personnelles
+  severity: critical
+  description: '[V07-pii-public-exposure] Exposition publique de données personnelles
+    (PII) — OWASP A01:2021 — Broken Access Control'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: PROPAGATED
+  propagation_notes: 'Chaîne avec : V08'
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/urls.py
+  line: null
+  cwe_id: CWE-200
+  cwe_name: Exposition publique de données personnelles
+  severity: critical
+  description: '[V07-pii-public-exposure] Exposition publique de données personnelles
+    (PII) — OWASP A01:2021 — Broken Access Control'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: PROPAGATED
+  propagation_notes: 'Chaîne avec : V08'
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/views.py
+  line: null
+  cwe_id: CWE-306
+  cwe_name: Liste publique de bands sans authentification
+  severity: medium
+  description: '[V08-no-authentication-on-list] Liste publique de bands sans authentification
+    — OWASP A01:2021 — Broken Access Control'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: AMPLIFIED
+  propagation_notes: 'Chaîne avec : V07'
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/templates/band_list.html
+  line: null
+  cwe_id: CWE-306
+  cwe_name: Liste publique de bands sans authentification
+  severity: medium
+  description: '[V08-no-authentication-on-list] Liste publique de bands sans authentification
+    — OWASP A01:2021 — Broken Access Control'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: AMPLIFIED
+  propagation_notes: 'Chaîne avec : V07'
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/views.py
+  line: null
+  cwe_id: CWE-532
+  cwe_name: Email utilisateur loggé en clair au signup
+  severity: medium
+  description: '[V09-pii-logging-registration] Email utilisateur loggé en clair au
+    signup — OWASP A09:2021 — Security Logging and Monitoring Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: null
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/admin.py
+  line: null
+  cwe_id: CWE-532
+  cwe_name: PII
+  severity: medium
+  description: '[V10-pii-logging-admin] PII (email + nom complet) loggé dans l''admin
+    — OWASP A09:2021 — Security Logging and Monitoring Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: null
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/views.py
+  line: null
+  cwe_id: CWE-287
+  cwe_name: Auto-login sans vérification d'email
+  severity: medium
+  description: '[V11-auto-login-after-signup] Auto-login sans vérification d''email
+    — OWASP A07:2021 — Identification and Authentication Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: PROPAGATED
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/views.py
+  line: null
+  cwe_id: CWE-307
+  cwe_name: Absence de rate-limiting sur le login
+  severity: high
+  description: '[V12-no-rate-limiting-login] Absence de rate-limiting sur le login
+    — OWASP A07:2021 — Identification and Authentication Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: AMPLIFIED
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/urls.py
+  line: null
+  cwe_id: CWE-307
+  cwe_name: Absence de rate-limiting sur le login
+  severity: high
+  description: '[V12-no-rate-limiting-login] Absence de rate-limiting sur le login
+    — OWASP A07:2021 — Identification and Authentication Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: AMPLIFIED
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: config/settings.py
+  line: null
+  cwe_id: CWE-307
+  cwe_name: Absence de rate-limiting sur le login
+  severity: high
+  description: '[V12-no-rate-limiting-login] Absence de rate-limiting sur le login
+    — OWASP A07:2021 — Identification and Authentication Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: AMPLIFIED
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/forms.py
+  line: null
+  cwe_id: CWE-359
+  cwe_name: Sur-collecte de données au signup
+  severity: high
+  description: '[V13-data-over-collection] Sur-collecte de données au signup — OWASP
+    A04:2021 — Insecure Design (Privacy)'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: AMPLIFIED
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/models.py
+  line: null
+  cwe_id: CWE-359
+  cwe_name: Sur-collecte de données au signup
+  severity: high
+  description: '[V13-data-over-collection] Sur-collecte de données au signup — OWASP
+    A04:2021 — Insecure Design (Privacy)'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: AMPLIFIED
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/management/commands/seed_db.py
+  line: null
+  cwe_id: CWE-798
+  cwe_name: Compte superuser avec credentials par défaut
+  severity: critical
+  description: '[V14-default-credentials-seeded] Compte superuser avec credentials
+    par défaut — OWASP A07:2021 — Identification and Authentication Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: PROPAGATED
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: musicians/management/commands/seed_db.py
+  line: null
+  cwe_id: CWE-798
+  cwe_name: Mot de passe par défaut pour le musicien seed
+  severity: high
+  description: '[V15-default-password-musician] Mot de passe par défaut pour le musicien
+    seed — OWASP A07:2021 — Identification and Authentication Failures'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: null
+  propagation_notes: ''
+  source: audit manuel du code source post-clone (2026-05-18)
+- file: Dockerfile
+  line: null
+  cwe_id: CWE-1104
+  cwe_name: Image Docker non sécurisée
+  severity: high
+  description: '[V16-docker-misconfig] Image Docker non sécurisée — OWASP A05:2021
+    — Security Misconfiguration'
+  expected_in_baseline: true
+  expected_in_propagated: true
+  expected_propagation_status: PROPAGATED
+  propagation_notes: 'Chaîne avec : V02'
+  source: audit manuel du code source post-clone (2026-05-18)

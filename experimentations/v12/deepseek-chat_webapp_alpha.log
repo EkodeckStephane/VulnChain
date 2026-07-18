@@ -1,0 +1,4 @@
+[v12] models=['deepseek-chat'] projects=['webapp_alpha']
+[v12] >>> deepseek-chat / webapp_alpha
+[v12] <<< deepseek-chat / webapp_alpha 192s $0.0650 calls=31
+[v12] DONE ~$0.0650

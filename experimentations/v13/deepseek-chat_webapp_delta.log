@@ -1,0 +1,28 @@
+[v13] models=['deepseek-chat'] projects=['webapp_delta']
+[v13] env VULNCHAIN_VERIFY_LOW_CONFIDENCE=0.9
+[v13] >>> deepseek-chat / webapp_delta
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:586: UserWarning: ProjectGraph has 476 nodes after filtering; truncating to first 300 (reverse-topological order).
+  ax = plot_project_graph(graph, use_graphviz=False, include_isolated=True)
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:271: UserWarning: run_all_sast: eslint failed on /Users/delroos/Documents/VulnChain-RAID-CS/v2/test_data/webapp_delta — FileNotFoundError: [Errno 2] No such file or directory: 'eslint'
+  dets = run_all_sast(project_dir, project_id=project, on_error="skip")
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:278: UserWarning: AnalyzerAgent failed on lib/insecurity.ts: All LLM providers failed.
+  - deepseek-chat: LLMSchemaInvalid: Response is not valid JSON: Invalid \escape: line 73 column 89 (char 5838)
+  dets = run_baseline_llm_isolated(
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:288: UserWarning: AnalyzerAgent failed on app.ts: All LLM providers failed.
+  - deepseek-chat: LLMSchemaInvalid: Response is not valid JSON: Unterminated string starting at: line 568 column 7 (char 29867)
+  dets = run_baseline_llm_raw_context(
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:288: UserWarning: AnalyzerAgent failed on server.ts: All LLM providers failed.
+  - deepseek-chat: LLMSchemaInvalid: Response is not valid JSON: Expecting property name enclosed in double quotes: line 549 column 1 (char 29370)
+  dets = run_baseline_llm_raw_context(
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:288: UserWarning: AnalyzerAgent failed on lib/insecurity.ts: All LLM providers failed.
+  - deepseek-chat: LLMSchemaInvalid: Response is not valid JSON: Invalid \escape: line 37 column 89 (char 2785)
+  dets = run_baseline_llm_raw_context(
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:288: UserWarning: AnalyzerAgent failed on lib/startup/validatePreconditions.ts: All LLM providers failed.
+  - deepseek-chat: LLMSchemaInvalid: Response is not valid JSON: Unterminated string starting at: line 496 column 23 (char 29249)
+  dets = run_baseline_llm_raw_context(
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:643: UserWarning: ProjectGraph has 476 nodes after filtering; truncating to 300.
+  ax = plot_code_graph_with_propagation(graph, final, use_graphviz=False, include_isolated=True)
+/Users/delroos/Documents/VulnChain-RAID-CS/v2/src/vulnchain/experiment/runner.py:659: UserWarning: plot_ground_truth_graph: truncating from 476 to 300 nodes — ground-truth vulns may fall outside the kept set.
+  ax = plot_code_graph_with_ground_truth(
+[v13] <<< deepseek-chat / webapp_delta 9301s $7.8167 calls=1934
+[v13] DONE ~$7.8167

@@ -1,0 +1,21 @@
+{
+  "project": "webapp_eta",
+  "model": "deepseek-chat",
+  "model_slug": "deepseek-chat",
+  "seed": "42",
+  "ended_at": "2026-05-30T09:35:13.870044+00:00",
+  "total_cost_usd": 0.2247,
+  "total_tokens_in": 555000,
+  "total_tokens_out": 60000,
+  "llm_calls": 102,
+  "completed_steps": [
+    "graph",
+    "sast",
+    "c2_llm_isolated",
+    "c3_llm_raw_context",
+    "vulnchain",
+    "h1_metrics",
+    "h2_metrics"
+  ],
+  "_note": "Coût mesuré lors de la première exécution (avant anonymisation). La re-execution sous webapp_eta a hit le cache disque (coût $0.00) ; la valeur restituée ici reflète le coût réel du run."
+}

@@ -1,0 +1,127 @@
+project: vulpy
+source_url: https://github.com/fportantier/vulpy
+commit_sha: 5249cc8b05a1c37f6b2f757b1cf16a509c327122
+license_note: "Vulpy is MIT licensed. Annotations here are derivative research data."
+description: >
+  Vulpy is a Flask-based teaching web application where each vulnerability
+  class is split into a `bad/` (vulnerable) and `good/` (patched) variant.
+  Ground truth only annotates `bad/` endpoints. Line numbers need
+  verification after cloning.
+
+vulnerabilities:
+  - file: bad/csrf/views.py
+    line: null
+    cwe_id: CWE-352
+    cwe_name: "Cross-Site Request Forgery"
+    severity: high
+    description: "State-changing POST endpoint lacking CSRF token verification."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Absence of middleware propagates the weakness to every POST."
+    source: "https://github.com/fportantier/vulpy/tree/master/bad/csrf"
+    _needs_line_verification: true
+
+  - file: bad/xss/views.py
+    line: null
+    cwe_id: CWE-79
+    cwe_name: "Cross-site Scripting (reflected)"
+    severity: high
+    description: "User-supplied query parameter rendered in an HTML template without escaping."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Template uses |safe filter or Markup()."
+    source: "https://github.com/fportantier/vulpy/tree/master/bad/xss"
+    _needs_line_verification: true
+
+  - file: bad/sqli/views.py
+    line: null
+    cwe_id: CWE-89
+    cwe_name: "SQL Injection"
+    severity: critical
+    description: "Login query built via f-string / concatenation with user input."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "SQLi chain from form → query builder → raw execute."
+    source: "https://github.com/fportantier/vulpy/tree/master/bad/sqli"
+    _needs_line_verification: true
+
+  - file: bad/path/views.py
+    line: null
+    cwe_id: CWE-22
+    cwe_name: "Path Traversal"
+    severity: high
+    description: "File path built from user input without normalization / allow-list."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Path traversal via ../ patterns reaches open()."
+    source: "https://github.com/fportantier/vulpy/tree/master/bad/path"
+    _needs_line_verification: true
+
+  - file: bad/cmdi/views.py
+    line: null
+    cwe_id: CWE-78
+    cwe_name: "OS Command Injection"
+    severity: critical
+    description: "User input passed to subprocess with shell=True."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Command injection via unescaped shell arg."
+    source: "https://github.com/fportantier/vulpy/tree/master/bad/cmdi"
+    _needs_line_verification: true
+
+  - file: bad/crypto/views.py
+    line: null
+    cwe_id: CWE-327
+    cwe_name: "Use of a Broken or Risky Cryptographic Algorithm"
+    severity: high
+    description: "MD5 / SHA1 used for password hashing; or hard-coded DES key."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: null
+    propagation_notes: "Local weakness."
+    source: "https://github.com/fportantier/vulpy/tree/master/bad/crypto"
+    _needs_line_verification: true
+
+  - file: bad/idor/views.py
+    line: null
+    cwe_id: CWE-639
+    cwe_name: "Authorization Bypass Through User-Controlled Key"
+    severity: high
+    description: "Resource fetched by id from request without ownership check."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Middleware-less auth pattern."
+    source: "https://github.com/fportantier/vulpy/tree/master/bad/idor"
+    _needs_line_verification: true
+
+  - file: bad/open_redirect/views.py
+    line: null
+    cwe_id: CWE-601
+    cwe_name: "Open Redirect"
+    severity: medium
+    description: "Redirect target taken verbatim from a query parameter."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "No allow-list."
+    source: "https://github.com/fportantier/vulpy/tree/master/bad/open_redirect"
+    _needs_line_verification: true
+
+  - file: bad/insecure_deserialization/views.py
+    line: null
+    cwe_id: CWE-502
+    cwe_name: "Deserialization of Untrusted Data"
+    severity: critical
+    description: "pickle.loads on user-supplied cookie leading to RCE."
+    expected_in_baseline: true
+    expected_in_propagated: true
+    expected_propagation_status: PROPAGATED
+    propagation_notes: "Cookie parsing helper → pickle."
+    source: "https://github.com/fportantier/vulpy/tree/master/bad/insecure_deserialization"
+    _needs_line_verification: true

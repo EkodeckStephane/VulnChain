@@ -1,0 +1,12 @@
+{
+  "project_id": "webapp_epsilon",
+  "scope": "VulnChain detailed_vulnerabilities",
+  "n_vulnerabilities": 11,
+  "has_path": 11,
+  "has_path_pct": 100.0,
+  "has_verification": 8,
+  "has_verification_pct": 72.7,
+  "has_remediation": 11,
+  "has_remediation_pct": 100.0,
+  "baselines_note": "C1/C2/C3 ne produisent ni chemin ni verification ni remediation (0%)"
+}

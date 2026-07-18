@@ -1,0 +1,9 @@
+tasks:
+  - init: npm install
+    command: npm start
+
+ports:
+  - name:  WebApp
+    description: The WebApp web server
+    port: 3000
+    onOpen: open-preview

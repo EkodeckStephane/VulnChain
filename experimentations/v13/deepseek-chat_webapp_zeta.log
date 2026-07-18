@@ -1,0 +1,5 @@
+[v13] models=['deepseek-chat'] projects=['webapp_zeta']
+[v13] env VULNCHAIN_VERIFY_LOW_CONFIDENCE=0.9
+[v13] >>> deepseek-chat / webapp_zeta
+[v13] <<< deepseek-chat / webapp_zeta 684s $0.5225 calls=191
+[v13] DONE ~$0.5225

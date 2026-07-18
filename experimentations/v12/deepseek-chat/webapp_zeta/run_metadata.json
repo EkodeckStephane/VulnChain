@@ -1,0 +1,20 @@
+{
+  "project": "webapp_zeta",
+  "model": "deepseek-chat",
+  "model_slug": "deepseek-chat",
+  "seed": "42",
+  "ended_at": "2026-05-29T11:22:57.561316+00:00",
+  "total_cost_usd": 0.55984981,
+  "total_tokens_in": 1468803,
+  "total_tokens_out": 148430,
+  "llm_calls": 193,
+  "completed_steps": [
+    "graph",
+    "sast",
+    "c2_llm_isolated",
+    "c3_llm_raw_context",
+    "vulnchain",
+    "h1_metrics",
+    "h2_metrics"
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "project_id": "webapp_zeta",
+  "model": "deepseek-chat",
+  "scope": "analyzed-files (graph nodes)",
+  "n_paths_raw": 28,
+  "n_relations_all_cwe": 28,
+  "n_relations_propagable": 28,
+  "relations_by_cwe": {
+    "CWE-347": 19,
+    "CWE-918": 2,
+    "CWE-78": 3,
+    "CWE-862": 2,
+    "CWE-915": 1,
+    "CWE-639": 1
+  },
+  "gt_import_chains": 4,
+  "gt_import_chains_found": 3,
+  "relations": [
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/admin/service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/admin/services/get_disk_stats_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/auth/service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/auth/services/get_profile_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/auth/services/get_token_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/auth/services/patch_profile_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/auth/services/update_profile_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/auth/utils/__init__.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/auth/utils/roles_based_auth_checker.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/menu/services/create_menu_item_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/menu/services/delete_menu_item_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/menu/services/update_menu_item_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/orders/services/create_order_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/orders/services/get_order_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/orders/services/get_order_status.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/orders/services/get_orders_service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/referrals/service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/users/service.py"
+    ],
+    [
+      "CWE-347",
+      "apis/auth/utils/jwt_auth.py",
+      "apis/users/services/update_user_role_service.py"
+    ],
+    [
+      "CWE-639",
+      "apis/auth/services/update_profile_service.py",
+      "apis/auth/service.py"
+    ],
+    [
+      "CWE-78",
+      "apis/admin/services/get_disk_stats_service.py",
+      "apis/admin/service.py"
+    ],
+    [
+      "CWE-78",
+      "apis/admin/utils.py",
+      "apis/admin/service.py"
+    ],
+    [
+      "CWE-78",
+      "apis/admin/utils.py",
+      "apis/admin/services/get_disk_stats_service.py"
+    ],
+    [
+      "CWE-862",
+      "apis/menu/services/delete_menu_item_service.py",
+      "apis/menu/service.py"
+    ],
+    [
+      "CWE-862",
+      "apis/users/services/update_user_role_service.py",
+      "apis/users/service.py"
+    ],
+    [
+      "CWE-915",
+      "apis/auth/services/patch_profile_service.py",
+      "apis/auth/service.py"
+    ],
+    [
+      "CWE-918",
+      "apis/menu/utils.py",
+      "apis/menu/services/create_menu_item_service.py"
+    ],
+    [
+      "CWE-918",
+      "init_app.py",
+      "main.py"
+    ]
+  ]
+}
