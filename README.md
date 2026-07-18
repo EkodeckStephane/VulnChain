@@ -22,15 +22,15 @@ implémentée, testée et accompagnée de campagnes expérimentales.
 
 État constaté dans cette version :
 
-- paquet Python `vulnchain` en version `0.1.0`, statut recherche/alpha ;
+- paquet Python `vulnchain` en version `0.2.0`, statut recherche/alpha ;
 - pipeline complet disponible en CLI : `parse`, `analyze`, `propagate`,
   `report`, `scan` ;
 - parseur de projets Python, JavaScript/TypeScript et templates ;
 - agents LLM pour analyse locale, propagation, audit local et rapport final ;
 - couche LLM multi-provider : DeepSeek et Gemini ;
 - corpus local `test_data/` avec applications volontairement vulnérables ;
-- campagne expérimentale la plus récente dans `experimentations/v13/` ;
-- tests automatisés nombreux, avec un problème connu sur quelques tests CLI ;
+- campagne principale de détection dans `experimentations/v13/` et étude sémantique complémentaire dans `experimentations/semantic_graph_campaign/` ;
+- suite automatisée validée : 1 110 tests réussis, 4 ignorés et 0 échec ;
 - hypothèses H1/H2/H3 documentées, mais résultats empiriques plus nuancés que
   l'ambition initiale.
 
@@ -1231,19 +1231,15 @@ Lancer la suite :
 .venv/bin/python -m pytest
 ```
 
-État observé localement lors de la mise à jour de ce README :
+État validé sur le périmètre complet de tests, exécuté en deux groupes (hors visualisation puis visualisation) :
 
 ```text
-1110 tests collectés
-1099 passed
-3 skipped
-8 failed
+1110 passed
+4 skipped
+0 failed
 ```
 
-Les 8 échecs connus concernent des tests CLI qui lisent `result.stderr` avec
-Click, alors que la configuration actuelle de `CliRunner` mélange `stdout` et
-`stderr` par défaut. Les échecs repérés sont donc liés au harnais de test CLI,
-pas à une erreur de fond du pipeline.
+Les tests couvrent notamment le parser, les graphes, le matching, les métriques H1/H2/H3, la consolidation, la propagation, la CLI et les visualisations. Cinq tests supplémentaires ciblent le backend sémantique, le chargement d'arêtes externes et les imports paresseux.
 
 Tests ciblés utiles :
 
@@ -1256,7 +1252,7 @@ Tests ciblés utiles :
 Outils qualité :
 
 ```bash
-.venv/bin/ruff check src tests
+.venv/bin/ruff check src
 .venv/bin/mypy src
 ```
 
@@ -1575,4 +1571,26 @@ Licence : MIT, voir [`pyproject.toml`](pyproject.toml).
 
 Auteur : TOUNGSI YOUMBISSI Delano Roosvelt  
 Email : <delanoroosvelt733@gmail.com>  
-Dépôt : <https://github.com/DelRoos/VulnChain-RAID-CS>
+Dépôt : <https://github.com/EkodeckStephane/VulnChain>
+
+## Backend de graphe sémantique
+
+Le Parser propose trois backends compatibles avec la même interface :
+
+```bash
+vulnchain parse PATH --graph-backend import
+vulnchain parse PATH --graph-backend hybrid
+vulnchain parse PATH --graph-backend external --semantic-edges edges.jsonl
+```
+
+- `import` conserve le graphe structurel fondé sur les imports et les liens de templates ;
+- `hybrid` ajoute des faits déterministes de source, sink, sanitizer, route, middleware et taint intraprocédural, ainsi que des relations de middleware conservatrices ;
+- `external` permet d'injecter des arêtes file-level exportées par un moteur externe de type CPG/data-flow.
+
+La campagne `experimentations/semantic_graph_campaign/` compare les backends sur les dépôts de test et fournit une étude structurelle H2 ainsi qu'une étude multi-modèle secondaire.
+
+### Résultats structurels du backend hybride
+
+L'étude `experimentations/semantic_graph_campaign/` couvre 7 dépôts et 813 fichiers. Elle extrait 565 faits sémantiques (sources, sinks, sanitizers, routes, middlewares et chemins de taint intraprocéduraux) et ajoute 14 relations de middleware. Sur les 28 chaînes H2 annotées, la connectivité faible reste 28/28 et la comparabilité directionnelle passe de 26/28 avec le backend `import` à 27/28 avec le backend `hybrid`.
+
+Ce résultat indique que le faible taux final de chaînes H2 retrouvées (5/28 dans la campagne principale) ne s'explique pas principalement par une absence de connectivité du graphe. La qualification de propagation et la politique de CWE constituent des verrous majeurs. Les résultats détaillés sont dans `experimentations/semantic_graph_campaign/results.json` et `AUDIT_V6.md`.

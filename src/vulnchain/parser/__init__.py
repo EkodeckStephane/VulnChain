@@ -9,10 +9,14 @@ Public API:
 
 from .models import (
     Edge,
+    EdgeKind,
     FileNode,
+    GraphBackend,
     GraphNode,
     Language,
     ProjectGraph,
+    SemanticFact,
+    SemanticFactKind,
     StronglyConnectedComponent,
     SuperNode,
     UnresolvedImport,
@@ -22,9 +26,13 @@ from .parser_agent import run_parser
 
 __all__ = [
     "Edge",
+    "EdgeKind",
     "FileNode",
+    "GraphBackend",
     "GraphNode",
     "Language",
+    "SemanticFact",
+    "SemanticFactKind",
     "ProjectGraph",
     "StronglyConnectedComponent",
     "SuperNode",

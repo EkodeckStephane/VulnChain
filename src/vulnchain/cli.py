@@ -32,7 +32,7 @@ from .agents import (
 from .llm.cache import DiskCache
 from .llm.config import build_default_clients, load_llm_config
 from .llm.cost import TokenCounter
-from .parser import Language, run_parser
+from .parser import GraphBackend, Language, run_parser
 from .parser.models import ProjectGraph
 
 
@@ -62,6 +62,19 @@ def main() -> None:
     help="Skip files in tests/ and matching test_*.py / *.test.js conventions.",
 )
 @click.option(
+    "--graph-backend",
+    type=click.Choice([backend.value for backend in GraphBackend], case_sensitive=False),
+    default=GraphBackend.IMPORT.value,
+    show_default=True,
+    help="Graph backend: import (V5), hybrid (V6 semantic enrichment), external.",
+)
+@click.option(
+    "--semantic-edges",
+    type=click.Path(exists=True, dir_okay=False, readable=True, path_type=Path),
+    default=None,
+    help="Optional JSON/JSONL file containing external Joern/CodeQL file-level edges.",
+)
+@click.option(
     "--output",
     "-o",
     type=click.Path(dir_okay=False, writable=True, path_type=Path),
@@ -77,6 +90,8 @@ def parse_command(
     path: Path,
     languages: tuple[str, ...],
     exclude_tests: bool,
+    graph_backend: str,
+    semantic_edges: Path | None,
     output: Path | None,
     summary: bool,
 ) -> None:
@@ -88,7 +103,13 @@ def parse_command(
     """
     selected = tuple(Language(s.lower()) for s in languages)
 
-    graph = run_parser(path, languages=selected, exclude_tests=exclude_tests)
+    graph = run_parser(
+        path,
+        languages=selected,
+        exclude_tests=exclude_tests,
+        graph_backend=GraphBackend(graph_backend.lower()),
+        external_semantic_edges=semantic_edges,
+    )
 
     if summary:
         click.echo(_format_summary(graph, path))
@@ -513,6 +534,19 @@ def report_command(
     help="Skip files in tests/ and matching test_*.py / *.test.js conventions.",
 )
 @click.option(
+    "--graph-backend",
+    type=click.Choice([backend.value for backend in GraphBackend], case_sensitive=False),
+    default=GraphBackend.IMPORT.value,
+    show_default=True,
+    help="Graph backend: import (V5), hybrid (V6 semantic enrichment), external.",
+)
+@click.option(
+    "--semantic-edges",
+    type=click.Path(exists=True, dir_okay=False, readable=True, path_type=Path),
+    default=None,
+    help="Optional JSON/JSONL file containing external Joern/CodeQL file-level edges.",
+)
+@click.option(
     "--format",
     "output_format",
     type=click.Choice(["md", "json"], case_sensitive=False),
@@ -583,6 +617,8 @@ def scan_command(
     project_name: str,
     languages: tuple[str, ...],
     exclude_tests: bool,
+    graph_backend: str,
+    semantic_edges: Path | None,
     output_format: str,
     output: Path | None,
     use_cache: bool,
@@ -624,6 +660,8 @@ def scan_command(
         line_distance=line_distance,
         verify_low_confidence=verify_low_confidence,
         propagator_local_threshold=propagator_local_threshold,
+        graph_backend=GraphBackend(graph_backend.lower()),
+        external_semantic_edges=semantic_edges,
     )
 
     rendered = (

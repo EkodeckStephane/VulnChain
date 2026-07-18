@@ -41,7 +41,7 @@ from pathlib import Path
 from ..llm.base import LLMClient
 from ..llm.cache import DiskCache
 from ..llm.cost import TokenCounter
-from ..parser import Language, run_parser
+from ..parser import GraphBackend, Language, run_parser
 from ..parser.models import FileNode, ProjectGraph, SuperNode
 from .analyzer import AnalyzerAgent
 from .local_auditor import LocalAuditor
@@ -111,6 +111,8 @@ class ScanOrchestrator:
         line_distance: int = 2,
         verify_low_confidence: float | None = None,
         propagator_local_threshold: float = 1.01,
+        graph_backend: GraphBackend | str = GraphBackend.IMPORT,
+        external_semantic_edges: Path | None = None,
         on_report: Callable[[str, LocalReport | PropagatedReport], None] | None = None,
     ) -> FinalReport:
         """Run the full pipeline (Phases 1-5) on ``path`` and return a FinalReport.
@@ -151,6 +153,8 @@ class ScanOrchestrator:
             languages=languages,
             exclude_tests=exclude_tests,
             exclude_patterns=exclude_patterns,
+            graph_backend=graph_backend,
+            external_semantic_edges=external_semantic_edges,
         )
 
         # Phase 4: alternation Analyzer / Propagator in reverse-topo order.

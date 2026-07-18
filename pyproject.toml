@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vulnchain"
-version = "0.1.0"
+version = "0.2.0"
 description = "Multi-agent LLM system for vulnerability detection via bottom-up propagation in dependency graphs"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -75,8 +75,8 @@ dev = [
 vulnchain = "vulnchain.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/DelRoos/vulnchain"
-Repository = "https://github.com/DelRoos/vulnchain"
+Homepage = "https://github.com/EkodeckStephane/VulnChain"
+Repository = "https://github.com/EkodeckStephane/VulnChain"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vulnchain"]

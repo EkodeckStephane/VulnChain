@@ -31,6 +31,51 @@ class Language(StrEnum):
     TEMPLATE = "template"
 
 
+class EdgeKind(StrEnum):
+    """Semantic provenance attached to a project-graph edge (V6)."""
+
+    IMPORT = "import"
+    TEMPLATE = "template"
+    MIDDLEWARE = "middleware"
+    ROUTE = "route"
+    CALL = "call"
+    DATA_FLOW = "data_flow"
+    TAINT = "taint"
+    EXTERNAL = "external"
+
+
+
+
+class GraphBackend(StrEnum):
+    """Graph-construction backend used by the parser (V6)."""
+
+    IMPORT = "import"
+    HYBRID = "hybrid"
+    EXTERNAL = "external"
+
+
+class SemanticFactKind(StrEnum):
+    """Lightweight semantic facts extracted without an LLM (V6)."""
+
+    SOURCE = "source"
+    SINK = "sink"
+    SANITIZER = "sanitizer"
+    MIDDLEWARE = "middleware"
+    ROUTE = "route"
+    TAINT_PATH = "taint_path"
+
+
+class SemanticFact(BaseModel):
+    """Auditable semantic evidence attached to a source file."""
+
+    model_config = ConfigDict(frozen=True)
+
+    file: str
+    kind: SemanticFactKind
+    line: int = Field(ge=1)
+    symbol: str
+    evidence: str
+
 class UnresolvedReason(StrEnum):
     """Why an import could not be resolved to a project file (spec §2c)."""
 
@@ -87,16 +132,30 @@ GraphNode = FileNode | SuperNode
 
 
 class Edge(BaseModel):
-    """Directed dependency edge ``u -> v`` meaning *u imports v*.
+    """Directed dependency/semantic edge ``u -> v``.
+
+    V5 used untyped file-level dependency edges.  V6 keeps the same direction
+    convention (``u`` depends on ``v``) but records *why* the relation exists.
+    This preserves backward compatibility for the orchestrator while allowing
+    import, template, middleware, route and future data-flow/taint evidence to
+    coexist in one graph.
 
     Edges in the contracted DAG G' satisfy ``π(u) ≠ π(v)`` (intra-SCC edges
-    are removed by contraction, spec §2d).
+    are removed by contraction).
     """
 
     model_config = ConfigDict(frozen=True)
 
-    source: str = Field(description="node_id of the importer.")
-    target: str = Field(description="node_id of the imported module.")
+    source: str = Field(description="node_id of the dependent/caller/consumer.")
+    target: str = Field(description="node_id of the dependency/provider.")
+    kinds: tuple[EdgeKind, ...] = Field(
+        default=(EdgeKind.IMPORT,),
+        description="One or more provenance kinds merged for this node pair.",
+    )
+    evidence: tuple[str, ...] = Field(
+        default=(),
+        description="Compact deterministic evidence strings explaining the relation.",
+    )
 
 
 class UnresolvedImport(BaseModel):
@@ -144,6 +203,14 @@ class ProjectGraph(BaseModel):
     projection: dict[str, str] = Field(
         description="π: file relative_path -> node_id in the contracted DAG."
     )
+    backend: GraphBackend = Field(
+        default=GraphBackend.IMPORT,
+        description="Graph-construction backend used for this project graph.",
+    )
+    semantic_facts: list[SemanticFact] = Field(
+        default_factory=list,
+        description="Deterministic source/sink/sanitizer/middleware/taint evidence (V6).",
+    )
 
     def node_by_id(self, node_id: str) -> GraphNode:
         """Look up a node (file or super-node) by its id."""
@@ -189,9 +256,13 @@ class ProjectGraph(BaseModel):
 
 __all__ = [
     "Edge",
+    "EdgeKind",
     "FileNode",
+    "GraphBackend",
     "GraphNode",
     "Language",
+    "SemanticFact",
+    "SemanticFactKind",
     "ProjectGraph",
     "StronglyConnectedComponent",
     "SuperNode",

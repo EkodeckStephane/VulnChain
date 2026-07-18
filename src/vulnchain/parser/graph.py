@@ -25,6 +25,7 @@ import networkx as nx
 
 from .models import (
     Edge,
+    EdgeKind,
     FileNode,
     GraphNode,
     StronglyConnectedComponent,
@@ -34,7 +35,7 @@ from .models import (
 
 def contract_cycles(
     files: list[FileNode],
-    raw_edges: Iterable[tuple[str, str]],
+    raw_edges: Iterable[Edge | tuple[str, str]],
 ) -> tuple[list[GraphNode], list[Edge], list[StronglyConnectedComponent], dict[str, str]]:
     """Run Tarjan and contract every non-trivial SCC into a super-node.
 
@@ -63,10 +64,14 @@ def contract_cycles(
 
     g: nx.DiGraph[str] = nx.DiGraph()
     g.add_nodes_from(file_by_id)
-    for u, v in raw_edges:
+    raw_edge_items: list[Edge] = []
+    for item in raw_edges:
+        edge = item if isinstance(item, Edge) else Edge(source=item[0], target=item[1])
+        u, v = edge.source, edge.target
         # Self-loops are kept so Tarjan flags single-node cycles correctly.
         if u in file_by_id and v in file_by_id:
             g.add_edge(u, v)
+            raw_edge_items.append(edge)
 
     sccs = list(nx.strongly_connected_components(g))
 
@@ -95,29 +100,39 @@ def contract_cycles(
         for m in members:
             projection[m] = super_id
 
-    edges = _contract_edges(g, projection)
+    edges = _contract_edges(raw_edge_items, projection)
 
     return nodes, edges, cycles, projection
 
 
-def _contract_edges(g: nx.DiGraph[str], projection: dict[str, str]) -> list[Edge]:
-    """Apply π to every raw edge and drop intra-SCC ones.
+def _contract_edges(
+    raw_edges: Iterable[Edge],
+    projection: dict[str, str],
+) -> list[Edge]:
+    """Apply π to every raw edge, drop intra-SCC edges and merge provenance.
 
-    A ``set`` deduplicates parallel edges that emerge after contraction
-    (multiple files in an SCC pointing to the same external dependency).
+    V6 can discover several semantic reasons for the same file pair.  The
+    contracted graph remains simple (one edge per node pair) while retaining
+    the union of edge kinds and compact evidence strings.
     """
-    seen: set[tuple[str, str]] = set()
-    out: list[Edge] = []
-    for u, v in g.edges():
-        pu, pv = projection[u], projection[v]
+    merged: dict[tuple[str, str], tuple[set[EdgeKind], set[str]]] = {}
+    for edge in raw_edges:
+        pu, pv = projection[edge.source], projection[edge.target]
         if pu == pv:
             continue
-        key = (pu, pv)
-        if key in seen:
-            continue
-        seen.add(key)
-        out.append(Edge(source=pu, target=pv))
-    return out
+        kinds, evidence = merged.setdefault((pu, pv), (set(), set()))
+        kinds.update(edge.kinds)
+        evidence.update(edge.evidence)
+
+    return [
+        Edge(
+            source=source,
+            target=target,
+            kinds=tuple(sorted(kinds, key=str)),
+            evidence=tuple(sorted(evidence)),
+        )
+        for (source, target), (kinds, evidence) in sorted(merged.items())
+    ]
 
 
 def reverse_topological_order(

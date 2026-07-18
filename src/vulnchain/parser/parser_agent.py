@@ -23,11 +23,15 @@ from .discovery import discover_files
 from .graph import contract_cycles, reverse_topological_order
 from .imports import ImportResolver, extract_imports
 from .models import (
+    Edge,
+    EdgeKind,
     FileNode,
+    GraphBackend,
     Language,
     ProjectGraph,
     UnresolvedImport,
 )
+from .semantic import enrich_hybrid_edges, extract_semantic_facts, load_external_semantic_edges
 from .template_links import extract_template_edges
 
 
@@ -37,6 +41,8 @@ def run_parser(
     *,
     exclude_tests: bool = False,
     exclude_patterns: Iterable[str] = (),
+    graph_backend: GraphBackend | str = GraphBackend.IMPORT,
+    external_semantic_edges: Path | None = None,
 ) -> ProjectGraph:
     """Run the full Parser pipeline on ``root`` and return a ProjectGraph.
 
@@ -58,6 +64,7 @@ def run_parser(
         propagates if either is violated, which would indicate a bug.
     """
     languages = tuple(languages)
+    backend = GraphBackend(graph_backend)
 
     # Phase 1.
     files = discover_files(
@@ -68,7 +75,7 @@ def run_parser(
     )
 
     # Phase 2 — extraction + resolution.
-    raw_edges: list[tuple[str, str]] = []
+    raw_edges: list[Edge] = []
     unresolved: list[UnresolvedImport] = []
     resolver = ImportResolver(files, root)
     for f in files:
@@ -90,20 +97,31 @@ def run_parser(
             else:
                 # No self-loop: ``a -> a`` is meaningless and would fool Tarjan.
                 if outcome != f.relative_path:
-                    raw_edges.append((f.relative_path, outcome))
+                    raw_edges.append(Edge(source=f.relative_path, target=outcome, kinds=(EdgeKind.IMPORT,), evidence=(f"import:{imp.module}",)))
             # ``from PKG import sub`` — also link the imported submodule file(s),
             # not just the package (Story S17.9). Carries propagation edges the
             # package-only resolution would miss.
             for target in resolver.resolve_submodule_targets(imp, f):
                 if target != f.relative_path:
-                    raw_edges.append((f.relative_path, target))
+                    raw_edges.append(Edge(source=f.relative_path, target=target, kinds=(EdgeKind.IMPORT,), evidence=(f"submodule:{imp.module}",)))
 
     # Phase 2e — view/template edges (render calls + template inheritance).
     # These are internal dependencies the import graph cannot see, so views are
     # no longer isolated. Only edges resolving to files in F are added.
     for src, dst in extract_template_edges(files, root):
         if src != dst:
-            raw_edges.append((src, dst))
+            raw_edges.append(Edge(source=src, target=dst, kinds=(EdgeKind.TEMPLATE,), evidence=("template-link",)))
+
+    # V6 semantic enrichment.  The default IMPORT backend is byte-for-byte
+    # compatible with V5 graph topology.  HYBRID adds deterministic semantic
+    # facts and conservative middleware relations; EXTERNAL additionally loads
+    # file-level edges exported by a Joern/CodeQL adapter.
+    semantic_facts = []
+    if backend in {GraphBackend.HYBRID, GraphBackend.EXTERNAL}:
+        semantic_facts = extract_semantic_facts(files)
+        raw_edges = enrich_hybrid_edges(files, raw_edges, semantic_facts)
+    if external_semantic_edges is not None:
+        raw_edges.extend(load_external_semantic_edges(external_semantic_edges))
 
     # Phase 2d.
     nodes, edges, cycles, projection = contract_cycles(files, raw_edges)
@@ -120,6 +138,8 @@ def run_parser(
         cycles=cycles,
         unresolved=_dedupe_unresolved(unresolved),
         projection=projection,
+        backend=backend,
+        semantic_facts=semantic_facts,
     )
     pg.assert_invariants()
     return pg

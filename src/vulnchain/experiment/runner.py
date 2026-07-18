@@ -259,7 +259,8 @@ class ExperimentRunner:
         if step("graph"):
             from ..parser import run_parser
 
-            graph = run_parser(project_dir, languages=_LANGS)
+            _graph_backend = os.environ.get("VULNCHAIN_GRAPH_BACKEND", "import")
+            graph = run_parser(project_dir, languages=_LANGS, graph_backend=_graph_backend)
             (out / "graph.json").write_text(graph.model_dump_json(indent=2), encoding="utf-8")
             run_log.log("graph_built", nodes=len(graph.nodes), edges=len(graph.edges))
             # Figure produced as soon as the graph exists (incremental).
@@ -322,6 +323,7 @@ class ExperimentRunner:
                 languages=_LANGS,
                 propagator_local_threshold=_prop_threshold,
                 verify_low_confidence=_verify,
+                graph_backend=os.environ.get("VULNCHAIN_GRAPH_BACKEND", "import"),
                 on_report=on_report,
             )
             (out / "final_report.json").write_text(to_json(final), encoding="utf-8")
