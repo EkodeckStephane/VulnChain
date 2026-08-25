@@ -130,6 +130,46 @@ class SecurityFlowGraph(BaseModel):
         canonical = normalize_project_path(file)
         return tuple(edge for edge in self.edges if edge.source.file == canonical)
 
+    def file_paths(
+        self,
+        source: str,
+        target: str,
+        *,
+        max_depth: int = 10,
+        max_paths: int = 50,
+    ) -> tuple[tuple[str, ...], ...]:
+        """Return deterministic simple file paths over typed flow edges."""
+
+        start = normalize_project_path(source)
+        end = normalize_project_path(target)
+        if max_depth < 0 or max_paths < 1:
+            raise ValueError("max_depth must be non-negative and max_paths positive")
+        if start == end:
+            return ((start,),)
+
+        adjacency: dict[str, set[str]] = {}
+        for edge in self.edges:
+            adjacency.setdefault(edge.source.file, set()).add(edge.target.file)
+
+        paths: list[tuple[str, ...]] = []
+
+        def _visit(current: str, path: tuple[str, ...]) -> None:
+            if len(paths) >= max_paths or len(path) - 1 >= max_depth:
+                return
+            for neighbour in sorted(adjacency.get(current, ())):
+                if neighbour in path:
+                    continue
+                candidate = (*path, neighbour)
+                if neighbour == end:
+                    paths.append(candidate)
+                    if len(paths) >= max_paths:
+                        return
+                else:
+                    _visit(neighbour, candidate)
+
+        _visit(start, (start,))
+        return tuple(sorted(paths, key=lambda path: (len(path), path)))
+
 
 __all__ = [
     "SecurityEdgeKind",

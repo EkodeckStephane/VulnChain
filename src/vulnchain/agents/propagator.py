@@ -36,6 +36,7 @@ from ..llm.cache import DiskCache
 from ..llm.cost import TokenCounter
 from ..llm.orchestrator import call_llm_validated
 from ..prompts import build_propagator_prompt
+from ..security_flow import SecurityFlowEdge
 from .models import (
     InheritedVuln,
     LocalReport,
@@ -92,6 +93,7 @@ class PropagatorAgent:
         context_reports: Iterable[LocalReport | PropagatedReport],
         *,
         dep_code_provider: Callable[[str], str | None] | None = None,
+        security_evidence: Iterable[SecurityFlowEdge] = (),
     ) -> PropagatedReport:
         """Run the Propagator pipeline on a single file with its upstream context.
 
@@ -108,7 +110,11 @@ class PropagatorAgent:
         # Materialise iterables: a generator could be passed once.
         ctx = tuple(context_reports)
         request = build_propagator_prompt(
-            file_path, code, ctx, dep_code_provider=dep_code_provider
+            file_path,
+            code,
+            ctx,
+            dep_code_provider=dep_code_provider,
+            security_evidence=security_evidence,
         )
         try:
             response = call_llm_validated(

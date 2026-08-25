@@ -23,6 +23,7 @@ from ..llm.cost import TokenCounter
 from ..llm.orchestrator import call_llm_validated
 from ..parser.models import FileNode, ProjectGraph, SuperNode
 from ..prompts import build_verification_prompt
+from ..security_flow import SecurityFlowGraph
 from .consolidation import (
     VulnCluster,
     compute_propagation_paths,
@@ -85,6 +86,7 @@ class ReporterAgent:
         project_name: str,
         *,
         line_distance: int = 2,
+        security_flow: SecurityFlowGraph | None = None,
     ) -> FinalReport:
         """Consolidate ``reports`` into a typed :class:`FinalReport` (§6.5).
 
@@ -118,7 +120,12 @@ class ReporterAgent:
             # enumerating every simple path inflates the count combinatorially
             # without adding information — the source→observer relation is what
             # matters for H2.
-            paths = compute_propagation_paths(cluster, graph, shortest_only=True)
+            paths = compute_propagation_paths(
+                cluster,
+                graph,
+                security_flow=security_flow,
+                shortest_only=True,
+            )
             procedure: tuple[str, ...] = ()
             if cluster.representative.severity in _VERIFICATION_SEVERITIES:
                 procedure, warning = self._call_verification(cluster, paths)

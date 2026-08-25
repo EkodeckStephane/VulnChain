@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from vulnchain.security_flow import SecurityEdgeKind, normalize_sarif
 
 
@@ -112,3 +114,16 @@ def test_normalize_sarif_maps_absolute_project_paths(tmp_path: Path) -> None:
     graph = normalize_sarif(payload, project_root=tmp_path)
 
     assert graph.edges[0].source.file == "src/api.py"
+
+
+def test_normalize_sarif_rejects_empty_runs(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="at least one run"):
+        normalize_sarif({"version": "2.1.0", "runs": []}, project_root=tmp_path)
+
+
+def test_normalize_sarif_rejects_failed_invocation(tmp_path: Path) -> None:
+    payload = _sarif_payload()
+    payload["runs"][0]["invocations"] = [{"executionSuccessful": False}]
+
+    with pytest.raises(ValueError, match="unsuccessful analysis invocation"):
+        normalize_sarif(payload, project_root=tmp_path)

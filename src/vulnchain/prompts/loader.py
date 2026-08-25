@@ -36,12 +36,13 @@ from ..agents.schemas import (
     verification_procedure_schema,
 )
 from ..llm.base import LLMRequest
+from ..security_flow import SecurityFlowEdge
 
 # Pinned in source so a `pip install` of the package always knows which
 # revision of the prompt is active. Keep in sync with the front-matter
 # inside the corresponding markdown file.
 ANALYZER_PROMPT_VERSION = "0.3.0"
-PROPAGATOR_PROMPT_VERSION = "0.8.0"
+PROPAGATOR_PROMPT_VERSION = "0.9.0"
 VERIFICATION_PROMPT_VERSION = "0.2.0"
 
 _PROMPT_DIR = Path(__file__).parent
@@ -56,6 +57,7 @@ _CTX_DESCRIPTION_MAX_CHARS = 200
 # entries (zeta produced 163 inherited vulns on a single non-leaf in v7).
 _EXCERPT_RADIUS = 5
 _EXCERPT_TOTAL_BUDGET = 8000  # characters across all excerpts
+_SECURITY_EVIDENCE_MAX_EDGES = 50
 
 
 class PromptTemplate(BaseModel):
@@ -181,6 +183,7 @@ def build_propagator_prompt(
     context_reports: Iterable[LocalReport | PropagatedReport],
     *,
     dep_code_provider: Callable[[str], str | None] | None = None,
+    security_evidence: Iterable[SecurityFlowEdge] = (),
 ) -> LLMRequest:
     """Compose the :class:`LLMRequest` a Propagator agent should send.
 
@@ -216,7 +219,11 @@ def build_propagator_prompt(
     template = load_propagator_prompt()
     context = _flatten_context(context_reports)
     user_message = _build_propagator_user_message(
-        file_path, code, context, dep_code_provider=dep_code_provider
+        file_path,
+        code,
+        context,
+        dep_code_provider=dep_code_provider,
+        security_evidence=tuple(security_evidence),
     )
     return LLMRequest(
         system=template.content,
@@ -259,6 +266,7 @@ def _build_propagator_user_message(
     context: list[tuple[Vulnerability, str]],
     *,
     dep_code_provider: Callable[[str], str | None] | None = None,
+    security_evidence: tuple[SecurityFlowEdge, ...] = (),
 ) -> str:
     """Assemble the user message: file header + code fence + context block.
 
@@ -309,6 +317,19 @@ def _build_propagator_user_message(
             for line in excerpt.splitlines():
                 lines.append(f"  {line}")
             lines.append("  ```")
+    lines.extend(["", "## Typed security-flow evidence (candidate paths)", ""])
+    if not security_evidence:
+        lines.append("No external security-flow evidence was supplied for this file.")
+    else:
+        for index, edge in enumerate(
+            security_evidence[:_SECURITY_EVIDENCE_MAX_EDGES], start=1
+        ):
+            lines.append(_format_security_edge(index, edge))
+        remaining = len(security_evidence) - _SECURITY_EVIDENCE_MAX_EDGES
+        if remaining > 0:
+            lines.append(
+                f"- … {remaining} additional candidate edge(s) omitted by the prompt budget."
+            )
     lines.extend(
         [
             "",
@@ -316,6 +337,33 @@ def _build_propagator_user_message(
         ]
     )
     return "\n".join(lines)
+
+
+def _format_security_edge(index: int, edge: SecurityFlowEdge) -> str:
+    """Render one deterministic, compact external-flow evidence line."""
+
+    source = _format_security_location(
+        edge.source.file, edge.source.line, edge.source.symbol
+    )
+    target = _format_security_location(
+        edge.target.file, edge.target.line, edge.target.symbol
+    )
+    metadata = [f"provider={edge.provider}"]
+    if edge.rule_id:
+        metadata.append(f"rule={edge.rule_id}")
+    if edge.cwe_ids:
+        metadata.append(f"cwe={','.join(edge.cwe_ids)}")
+    if edge.path_id:
+        metadata.append(f"path={edge.path_id}")
+    return (
+        f"- [F{index}] {edge.kind.value.upper()} `{source}` → `{target}`; "
+        + "; ".join(metadata)
+    )
+
+
+def _format_security_location(file: str, line: int | None, symbol: str | None) -> str:
+    location = f"{file}:{line}" if line is not None else file
+    return f"{location} ({symbol})" if symbol else location
 
 
 def _build_dep_excerpt(

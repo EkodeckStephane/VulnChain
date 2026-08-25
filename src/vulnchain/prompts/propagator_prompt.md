@@ -1,6 +1,6 @@
 ---
 name: propagator_prompt
-version: 0.8.0
+version: 0.9.0
 language: en
 agent: propagator
 mode: propagated
@@ -27,7 +27,7 @@ Your task is threefold:
 
 ## INPUT
 
-The user message contains two blocks:
+The user message contains three blocks:
 
 1. **Source code of the current file** (`file_path`) in a fenced block — your justifications must rely solely on this code.
 2. **Inherited vulnerabilities to classify**, each prefixed with a stable identifier of the form `[V1]`, `[V2]`, ... in the exact form:
@@ -39,6 +39,14 @@ The user message contains two blocks:
    where `N` is **the exact line** of the vulnerability in `source_file`, as reported by the upstream Analyzer agent. You MUST reproduce this value `N` verbatim in the `original.line` field of the output JSON for the corresponding `[VN]` entry. Never invent it, never default to `1`.
 
 If the inherited-vulnerabilities block is empty, only report local vulnerabilities (the `vulnerabilities_inherited` array will be empty and `linkages` will be empty).
+
+3. **Typed security-flow evidence**, when available, uses stable identifiers
+   `[F1]`, `[F2]`, ... and describes candidate source-to-target edges produced
+   by a static-analysis provider. Treat these edges as directional evidence
+   for source, sink, call and sanitizer reasoning. Confirm every classification
+   against the visible current-file code and the inherited vulnerability
+   context. A candidate edge strengthens path grounding while the current file
+   determines usage, neutralization and amplification.
 
 ## OBJECTIVE
 

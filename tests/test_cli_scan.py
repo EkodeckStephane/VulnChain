@@ -359,3 +359,83 @@ def test_scan_exclude_tests_skips_test_files(
 
     assert result.exit_code == 0, result.output
     assert len(client.calls) == 1
+
+
+def test_scan_flow_requires_security_flow_option(tmp_path: Path) -> None:
+    root = _make_project(tmp_path, {"a.py": "x = 1\n"})
+
+    result = CliRunner().invoke(
+        main,
+        ["scan", str(root), "--project-name", "flow", "--mode", "flow"],
+    )
+
+    assert result.exit_code == 2
+    assert "--mode=flow requires --security-flow PATH" in result.output
+
+
+def test_scan_flow_loads_normalized_graph(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    root = _make_project(tmp_path, {"a.py": "x = 1\n"})
+    graph_path = tmp_path / "security-flow.json"
+    graph_path.write_text(
+        json.dumps(
+            {
+                "provider": "codeql",
+                "edges": [],
+                "results_seen": 0,
+                "code_flows_seen": 0,
+                "skipped_locations": 0,
+            }
+        ),
+        encoding="utf-8",
+    )
+    client = ScriptedLLMClient(
+        "scripted-m", [_resp(_local_report_json("a.py"))]
+    )
+    _patch_clients(monkeypatch, [client])
+
+    result = CliRunner().invoke(
+        main,
+        [
+            "scan",
+            str(root),
+            "--project-name",
+            "flow",
+            "--mode",
+            "flow",
+            "--security-flow",
+            str(graph_path),
+            "--format",
+            "json",
+            "--no-cache",
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output)["project_name"] == "flow"
+    assert len(client.calls) == 1
+
+
+def test_scan_flow_rejects_invalid_normalized_graph(tmp_path: Path) -> None:
+    root = _make_project(tmp_path, {"a.py": "x = 1\n"})
+    graph_path = tmp_path / "invalid.json"
+    graph_path.write_text("{}", encoding="utf-8")
+
+    result = CliRunner().invoke(
+        main,
+        [
+            "scan",
+            str(root),
+            "--project-name",
+            "flow",
+            "--mode",
+            "flow",
+            "--security-flow",
+            str(graph_path),
+        ],
+    )
+
+    assert result.exit_code == 2
+    assert "cannot parse security-flow file" in result.output

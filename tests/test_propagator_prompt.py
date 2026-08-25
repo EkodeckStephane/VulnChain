@@ -22,6 +22,11 @@ from vulnchain.prompts import (
     build_propagator_prompt,
     load_propagator_prompt,
 )
+from vulnchain.security_flow import (
+    SecurityEdgeKind,
+    SecurityFlowEdge,
+    SecurityFlowLocation,
+)
 
 PRIORITY_CWES: list[str] = [
     "CWE-79",
@@ -322,11 +327,11 @@ def test_build_request_truncates_long_descriptions() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_prompt_version_is_0_8_0_after_S21_5() -> None:
-    """S21.5 — Bump to v0.8.0 once the context-revealed-only refactor lands."""
+def test_prompt_version_is_0_9_0_after_typed_flow_evidence() -> None:
+    """V14.2 — Bump after adding typed candidate-flow evidence."""
     template = load_propagator_prompt()
-    assert template.version == "0.8.0", f"Expected 0.8.0, got {template.version!r}"
-    assert PROPAGATOR_PROMPT_VERSION == "0.8.0"
+    assert template.version == "0.9.0", f"Expected 0.9.0, got {template.version!r}"
+    assert PROPAGATOR_PROMPT_VERSION == "0.9.0"
 
 
 def test_prompt_v0_8_0_mentions_context_revealed_S21_5() -> None:
@@ -353,6 +358,57 @@ def test_prompt_v0_8_0_lists_disqualifying_findings_S21_5() -> None:
         f"S21.5: prompt should explicitly call out ≥3 Analyzer-territory CWEs "
         f"(found: {hits})"
     )
+
+
+def test_build_request_renders_typed_security_flow_evidence() -> None:
+    edge = SecurityFlowEdge(
+        source=SecurityFlowLocation(file="src/api.py", line=4, symbol="read_id"),
+        target=SecurityFlowLocation(file="src/db.py", line=12, symbol="execute"),
+        kind=SecurityEdgeKind.TAINT,
+        provider="codeql",
+        rule_id="py/sql-injection",
+        cwe_ids=("CWE-89",),
+        path_id="r0:q0:f0:t0",
+    )
+
+    request = build_propagator_prompt(
+        "src/db.py", "execute(value)\n", [], security_evidence=(edge,)
+    )
+
+    assert "[F1] TAINT" in request.user
+    assert "`src/api.py:4 (read_id)` → `src/db.py:12 (execute)`" in request.user
+    assert "provider=codeql" in request.user
+    assert "rule=py/sql-injection" in request.user
+    assert "cwe=CWE-89" in request.user
+    assert "path=r0:q0:f0:t0" in request.user
+
+
+def test_build_request_without_security_evidence_preserves_explicit_empty_block() -> None:
+    request = build_propagator_prompt("src/api.py", "code\n", [])
+
+    assert "Typed security-flow evidence" in request.user
+    assert "No external security-flow evidence" in request.user
+    assert "[F1]" not in request.user
+
+
+def test_build_request_caps_typed_security_flow_evidence() -> None:
+    edges = tuple(
+        SecurityFlowEdge(
+            source=SecurityFlowLocation(file=f"src/source_{index}.py", line=1),
+            target=SecurityFlowLocation(file="src/target.py", line=index + 1),
+            kind=SecurityEdgeKind.CALL,
+            provider="codeql",
+        )
+        for index in range(52)
+    )
+
+    request = build_propagator_prompt(
+        "src/target.py", "code\n", [], security_evidence=edges
+    )
+
+    assert "[F50]" in request.user
+    assert "[F51]" not in request.user
+    assert "2 additional candidate edge(s) omitted" in request.user
 
 
 def test_prompt_has_linkages_section() -> None:

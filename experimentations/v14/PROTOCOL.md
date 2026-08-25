@@ -44,6 +44,55 @@ The paired comparison uses the same project commits and local candidates.
 CodeQL CLI, query packs, custom models, model identifiers, prompts and matching
 rules are pinned before campaign execution.
 
+## V14.2 executable binding
+
+The implementation exposes two distinct, auditable boundaries:
+
+1. `vulnchain codeql-security-flow` runs a required CodeQL CLI version and an
+   explicit query list, persists command logs and normalizes successful SARIF;
+2. `vulnchain scan --mode flow --security-flow GRAPH.json` performs an
+   isolated pass over every file and a second pass over typed inter-file edges.
+
+The pilot CLI pin is `2.26.1`. Campaign manifests must additionally identify
+the resolved query suite or pack and preserve its local SHA-256. A campaign may
+adopt another CodeQL release by changing the prospective manifest before any
+outcome is observed. Version mismatch, process failure, missing SARIF, an empty
+SARIF run list and an unsuccessful SARIF invocation each fail the run.
+
+Reference command:
+
+```bash
+vulnchain codeql-security-flow PROJECT_ROOT \
+  --artifact-dir ARTIFACT_DIR \
+  --language python \
+  --query PINNED_LOCAL_QUERY_SUITE \
+  --expected-version 2.26.1 \
+  --codeql /absolute/path/to/codeql
+
+vulnchain scan PROJECT_ROOT \
+  --project-name PROJECT_ID \
+  --mode flow \
+  --security-flow ARTIFACT_DIR/security-flow-python.json \
+  --format json \
+  --output ARTIFACT_DIR/vulnchain-flow.json
+```
+
+The CodeQL CLI command contracts and SARIF format are documented in the
+[CodeQL CLI manual](https://docs.github.com/en/code-security/reference/code-scanning/codeql/codeql-cli-manual)
+and the
+[SARIF output reference](https://docs.github.com/en/code-security/reference/code-scanning/codeql/codeql-cli/sarif-output).
+
+### Deterministic flow semantics
+
+- Only typed edges whose source and target belong to the parsed project enter
+  the propagation schedule.
+- Inter-file edges supply both source-report context and compact `[F…]` path
+  evidence to the Propagator prompt.
+- Strongly connected components form sorted processing groups; every member
+  reads the same isolated-report snapshot for intra-component sources.
+- The Reporter combines observed typed paths with structural import paths.
+- `iso` and `prop` remain unchanged comparison configurations.
+
 ## Project-level outcome
 
 The primary project outcome is the paired difference in project-balanced

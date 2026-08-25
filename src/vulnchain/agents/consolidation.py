@@ -23,6 +23,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from ..parser.models import FileNode, ProjectGraph, SuperNode
 from .models import (
@@ -32,6 +33,9 @@ from .models import (
     ReportStatus,
     Vulnerability,
 )
+
+if TYPE_CHECKING:
+    from ..security_flow import SecurityFlowGraph
 
 
 def _normalize_path(file_path: str, project_root: Path | str) -> str:
@@ -287,6 +291,7 @@ def compute_propagation_paths(
     cluster: VulnCluster,
     project_graph: ProjectGraph,
     *,
+    security_flow: SecurityFlowGraph | None = None,
     max_depth: int = _DEFAULT_MAX_DEPTH,
     max_paths: int = _DEFAULT_MAX_PATHS,
     shortest_only: bool = False,
@@ -321,15 +326,26 @@ def compute_propagation_paths(
     f_src_raw = cluster.source_file
     f_src = _normalize_path(f_src_raw, project_graph.root)
     observed_files = {_normalize_path(f, project_graph.root) for f in cluster.observed_in_files}
-    fallback = ((f_src,),)
+    paths: set[tuple[str, ...]] = {(f_src,)}
+    if security_flow is not None:
+        for f_obs in sorted(observed_files):
+            if f_obs == f_src:
+                continue
+            flow_paths = list(
+                security_flow.file_paths(
+                    f_src, f_obs, max_depth=max_depth, max_paths=max_paths
+                )
+            )
+            if shortest_only and flow_paths:
+                flow_paths = [min(flow_paths, key=lambda path: (len(path), path))]
+            paths.update(flow_paths)
 
     if f_src not in project_graph.projection:
-        return fallback
+        return tuple(sorted(paths, key=lambda path: (len(path), path)))
 
     src_node_id = project_graph.projection[f_src]
     adjacency = _build_inverse_adjacency(project_graph)
 
-    paths: set[tuple[str, ...]] = {(f_src,)}
     for f_obs in sorted(observed_files):
         if f_obs == f_src:
             continue

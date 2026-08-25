@@ -56,6 +56,8 @@ def normalize_sarif(
 
     if not isinstance(payload, dict) or not isinstance(payload.get("runs", []), list):
         raise ValueError("SARIF payload must contain a runs array")
+    if not payload.get("runs"):
+        raise ValueError("SARIF payload must contain at least one run")
 
     root = project_root.resolve()
     edges: list[SecurityFlowEdge] = []
@@ -67,6 +69,18 @@ def normalize_sarif(
     for run_index, run in enumerate(payload.get("runs", [])):
         if not isinstance(run, dict):
             continue
+        invocations = run.get("invocations", [])
+        if isinstance(invocations, list):
+            failed = [
+                invocation
+                for invocation in invocations
+                if isinstance(invocation, dict)
+                and invocation.get("executionSuccessful") is False
+            ]
+            if failed:
+                raise ValueError(
+                    f"SARIF run {run_index} records an unsuccessful analysis invocation"
+                )
         results = run.get("results", [])
         if not isinstance(results, list):
             continue

@@ -13,6 +13,12 @@ from vulnchain.agents import (
 )
 from vulnchain.llm.base import LLMResponse, TokenUsage
 from vulnchain.llm.testing import ScriptedLLMClient
+from vulnchain.security_flow import (
+    SecurityEdgeKind,
+    SecurityFlowEdge,
+    SecurityFlowGraph,
+    SecurityFlowLocation,
+)
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -491,6 +497,98 @@ def test_run_rejects_invalid_mode(tmp_path: Path) -> None:
     orchestrator = ScanOrchestrator(clients=[client])
     with pytest.raises(ValueError, match="mode"):
         orchestrator.run(path=root, project_name="bad-mode", mode="foo")
+
+
+def test_run_flow_requires_typed_security_evidence(tmp_path: Path) -> None:
+    root = _make_project(tmp_path, {"a.py": "x = 1\n"})
+    orchestrator = ScanOrchestrator(clients=[ScriptedLLMClient("scripted-m", [])])
+
+    with pytest.raises(ValueError, match="requires a SecurityFlowGraph"):
+        orchestrator.run(path=root, project_name="missing-flow", mode="flow")
+
+
+def test_run_flow_propagates_without_an_import_edge(tmp_path: Path) -> None:
+    """V14.2 — typed flow connects files beyond the parser import graph."""
+
+    root = _make_project(
+        tmp_path,
+        {
+            "a_source.py": "def read_id():\n    return request.args['id']\n",
+            "z_sink.py": "def lookup(value):\n    return execute(value)\n",
+        },
+    )
+    flow = SecurityFlowGraph(
+        provider="codeql",
+        edges=(
+            SecurityFlowEdge(
+                source=SecurityFlowLocation(
+                    file="a_source.py", line=2, symbol="read_id"
+                ),
+                target=SecurityFlowLocation(file="z_sink.py", line=2, symbol="execute"),
+                kind=SecurityEdgeKind.TAINT,
+                provider="codeql",
+                rule_id="py/sql-injection",
+                cwe_ids=("CWE-89",),
+                path_id="r0:q0:f0:t0",
+            ),
+        ),
+    )
+    propagated = json.dumps(
+        {
+            "file_path": "z_sink.py",
+            "vulnerabilities_local": [],
+            "vulnerabilities_inherited": [
+                {
+                    "original": json.loads(_local_report_json("a_source.py"))[
+                        "vulnerabilities"
+                    ][0],
+                    "source_file": "a_source.py",
+                    "status": "propagated",
+                    "justification": "Line 2 sends the value to execute.",
+                    "propagation_path": ["a_source.py", "z_sink.py"],
+                    "vulnerable_symbol": "read_id",
+                    "usage_line": 2,
+                    "usage_explanation": "Line 2 passes the source value into execute.",
+                    "confidence": 0.9,
+                }
+            ],
+            "linkages": [],
+            "status": "success",
+            "error": None,
+        }
+    )
+    client = ScriptedLLMClient(
+        "scripted-m",
+        [
+            _resp(_local_report_json("a_source.py")),
+            _resp(_local_report_json("z_sink.py", with_vuln=False)),
+            _resp(propagated),
+        ],
+    )
+    observed: list[tuple[str, str]] = []
+
+    final = ScanOrchestrator(clients=[client]).run(
+        root,
+        "typed-flow",
+        mode="flow",
+        security_flow=flow,
+        on_report=lambda path, report: observed.append((path, type(report).__name__)),
+    )
+
+    assert len(client.calls) == 3
+    propagator_request = client.calls[2]
+    assert "[V1]" in propagator_request.user
+    assert "[F1] TAINT" in propagator_request.user
+    assert "a_source.py:2 (read_id)" in propagator_request.user
+    assert observed == [
+        ("a_source.py", "LocalReport"),
+        ("z_sink.py", "PropagatedReport"),
+    ]
+    [finding] = final.detailed_vulnerabilities
+    assert finding.propagation_paths == (
+        ("a_source.py",),
+        ("a_source.py", "z_sink.py"),
+    )
 
 
 # ---------------------------------------------------------------------------

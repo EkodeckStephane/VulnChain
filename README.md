@@ -25,6 +25,8 @@ implémentée, testée et accompagnée de campagnes expérimentales.
 - paquet Python `vulnchain` en version `0.1.0`, statut recherche/alpha ;
 - pipeline complet disponible en CLI : `parse`, `analyze`, `propagate`,
   `report`, `scan` ;
+- mode expérimental V14 `flow` : exécution CodeQL épinglée, normalisation SARIF
+  typée et propagation dirigée par les relations source-vers-sink ;
 - parseur de projets Python, JavaScript/TypeScript et templates ;
 - agents LLM pour analyse locale, propagation, audit local et rapport final ;
 - couche LLM multi-provider : DeepSeek et Gemini ;
@@ -726,7 +728,45 @@ Commandes disponibles :
 | `analyze` | analyser un seul fichier | oui |
 | `propagate` | classer les vulnérabilités héritées d'un fichier | oui |
 | `report` | consolider des rapports existants | oui |
+| `import-security-flow` | normaliser un SARIF existant | non |
+| `codeql-security-flow` | exécuter CodeQL avec version et requêtes explicites | non |
 | `scan` | lancer tout le pipeline | oui |
+
+### `codeql-security-flow` et mode `flow`
+
+Le runner V14 vérifie exactement la version du CLI, crée la base avec un mode
+de construction explicite, exécute les suites indiquées, exige un SARIF valide
+et conserve le manifeste ainsi que les journaux. Exemple pour Python :
+
+```bash
+.venv/bin/python -m vulnchain.cli codeql-security-flow PROJECT_ROOT \
+  --artifact-dir artifacts/codeql-python \
+  --language python \
+  --query /opt/codeql-packs/pinned-python-security-suite \
+  --expected-version 2.26.1 \
+  --codeql /opt/codeql/codeql
+```
+
+Le chemin fourni à `--query` doit désigner une suite, un pack ou un dossier de
+requêtes résolu et figé pour la campagne. Le manifeste enregistre son SHA-256
+lorsqu'il s'agit d'un chemin local.
+
+Le graphe produit peut ensuite guider le pipeline complet :
+
+```bash
+.venv/bin/python -m vulnchain.cli scan PROJECT_ROOT \
+  --project-name PROJECT_ID \
+  --mode flow \
+  --security-flow artifacts/codeql-python/security-flow-python.json \
+  --format json \
+  -o final-flow.json
+```
+
+Le mode `flow` applique deux passes. L'Analyzer couvre d'abord chaque fichier,
+puis le Propagator traite les cibles selon l'ordre source-vers-cible du graphe
+typé. Les composantes cycliques partagent le même instantané local, ce qui rend
+leur traitement indépendant de l'ordre des membres. Les modes historiques
+`iso` et `prop` conservent leur comportement.
 
 ### `parse`
 

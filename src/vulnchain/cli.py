@@ -35,7 +35,13 @@ from .llm.config import build_default_clients, load_llm_config
 from .llm.cost import TokenCounter
 from .parser import Language, run_parser
 from .parser.models import ProjectGraph
-from .security_flow import SarifSecurityFlowProvider
+from .security_flow import (
+    CodeQLExecutionError,
+    CodeQLLanguage,
+    CodeQLRunner,
+    SarifSecurityFlowProvider,
+    SecurityFlowGraph,
+)
 
 
 @click.group()
@@ -185,6 +191,81 @@ def import_security_flow_command(
     else:
         output.write_text(rendered, encoding="utf-8")
         click.echo(f"Wrote {output} ({len(rendered)} bytes)", err=True)
+
+
+@main.command("codeql-security-flow")
+@click.argument(
+    "project_root",
+    type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path),
+)
+@click.option(
+    "--artifact-dir",
+    required=True,
+    type=click.Path(file_okay=False, dir_okay=True, writable=True, path_type=Path),
+    help="Directory for the database, SARIF, normalized graph, logs and manifest.",
+)
+@click.option(
+    "--language",
+    required=True,
+    type=click.Choice([language.value for language in CodeQLLanguage]),
+)
+@click.option(
+    "--query",
+    "query_specifiers",
+    multiple=True,
+    required=True,
+    help="Explicit CodeQL query suite, pack or local path. Repeat as needed.",
+)
+@click.option(
+    "--expected-version",
+    required=True,
+    help="Exact CodeQL CLI version required by the campaign.",
+)
+@click.option("--codeql", "executable", default="codeql", show_default=True)
+@click.option("--threads", type=click.IntRange(min=0), default=0, show_default=True)
+@click.option("--ram-mb", type=click.IntRange(min=512), default=4096, show_default=True)
+@click.option("--overwrite-database/--preserve-database", default=False)
+def codeql_security_flow_command(
+    project_root: Path,
+    artifact_dir: Path,
+    language: str,
+    query_specifiers: tuple[str, ...],
+    expected_version: str,
+    executable: str,
+    threads: int,
+    ram_mb: int,
+    overwrite_database: bool,
+) -> None:
+    """Run pinned CodeQL and persist normalized typed security-flow evidence."""
+
+    try:
+        result = CodeQLRunner(
+            executable, expected_version=expected_version
+        ).run(
+            project_root,
+            artifact_dir,
+            language=CodeQLLanguage(language),
+            query_specifiers=query_specifiers,
+            threads=threads,
+            ram_mb=ram_mb,
+            overwrite_database=overwrite_database,
+        )
+    except (CodeQLExecutionError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+
+    click.echo(
+        json.dumps(
+            {
+                "normalized_graph": str(result.normalized_graph),
+                "sarif": str(result.sarif),
+                "manifest": str(result.manifest),
+                "typed_edges": len(result.graph.edges),
+                "inter_file_edges": len(result.graph.inter_file_edges),
+            },
+            indent=2,
+            sort_keys=True,
+        )
+    )
 
 
 @main.command("analyze")
@@ -602,13 +683,30 @@ def report_command(
 )
 @click.option(
     "--mode",
-    type=click.Choice(["prop", "iso"], case_sensitive=False),
+    type=click.Choice(["prop", "iso", "flow"], case_sensitive=False),
     default="prop",
     help=(
         "Pipeline variant (S19.4). prop (default) = augmented pipeline post-S19.3 "
         "(Analyzer on leaves, Propagator on non-leaves). iso = baseline-C2 pipeline "
         "(Analyzer on every file, no propagation). Use --mode=iso to generate the "
-        "ISO baseline for the paired H1 comparison."
+        "ISO baseline for the paired H1 comparison. flow = two-pass analysis "
+        "guided by a typed security-flow graph supplied with --security-flow."
+    ),
+)
+@click.option(
+    "--security-flow",
+    "security_flow_path",
+    type=click.Path(
+        exists=True,
+        file_okay=True,
+        dir_okay=False,
+        readable=True,
+        path_type=Path,
+    ),
+    default=None,
+    help=(
+        "Normalized SecurityFlowGraph JSON. Required by --mode=flow; create it "
+        "with `vulnchain import-security-flow`."
     ),
 )
 @click.option(
@@ -655,6 +753,7 @@ def scan_command(
     output: Path | None,
     use_cache: bool,
     mode: str,
+    security_flow_path: Path | None,
     line_distance: int,
     verify_low_confidence: float | None,
     propagator_local_threshold: float,
@@ -672,12 +771,20 @@ def scan_command(
       0 — success (report produced, possibly with warnings)
       2 — no LLM provider configured, or PATH is invalid
     """
+    selected_languages = tuple(Language(s.lower()) for s in languages)
+    selected_mode = mode.lower()
+    if selected_mode == "flow" and security_flow_path is None:
+        raise click.UsageError("--mode=flow requires --security-flow PATH")
+    security_flow = (
+        _load_security_flow_graph(security_flow_path)
+        if security_flow_path is not None
+        else None
+    )
+
     config = load_llm_config()
     clients = build_default_clients(config)
     if not clients:
         _die_no_provider()
-
-    selected_languages = tuple(Language(s.lower()) for s in languages)
 
     cache = DiskCache(config.cache_dir) if use_cache else None
     orchestrator = ScanOrchestrator(
@@ -686,12 +793,13 @@ def scan_command(
     final = orchestrator.run(
         path=path,
         project_name=project_name,
-        mode=mode.lower(),
+        mode=selected_mode,
         languages=selected_languages,
         exclude_tests=exclude_tests,
         line_distance=line_distance,
         verify_low_confidence=verify_low_confidence,
         propagator_local_threshold=propagator_local_threshold,
+        security_flow=security_flow,
     )
 
     rendered = (
@@ -727,6 +835,21 @@ def _load_project_graph(path: Path) -> ProjectGraph:
         click.echo(f"error: cannot parse graph file {path}: {exc}", err=True)
         sys.exit(2)
 
+
+def _load_security_flow_graph(path: Path) -> SecurityFlowGraph:
+    """Read a normalized typed security-flow graph or exit with code 2."""
+
+    try:
+        content = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        click.echo(f"error: cannot read security-flow file {path}: {exc}", err=True)
+        sys.exit(2)
+
+    try:
+        return SecurityFlowGraph.model_validate_json(content)
+    except ValidationError as exc:
+        click.echo(f"error: cannot parse security-flow file {path}: {exc}", err=True)
+        sys.exit(2)
 
 def _load_reports_directory(
     path: Path,

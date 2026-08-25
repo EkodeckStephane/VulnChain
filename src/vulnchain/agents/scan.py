@@ -43,6 +43,7 @@ from ..llm.cache import DiskCache
 from ..llm.cost import TokenCounter
 from ..parser import Language, run_parser
 from ..parser.models import FileNode, ProjectGraph, SuperNode
+from ..security_flow import SecurityFlowEdge, SecurityFlowGraph, flow_processing_groups
 from .analyzer import AnalyzerAgent
 from .local_auditor import LocalAuditor
 from .models import (
@@ -111,6 +112,7 @@ class ScanOrchestrator:
         line_distance: int = 2,
         verify_low_confidence: float | None = None,
         propagator_local_threshold: float = 1.01,
+        security_flow: SecurityFlowGraph | None = None,
         on_report: Callable[[str, LocalReport | PropagatedReport], None] | None = None,
     ) -> FinalReport:
         """Run the full pipeline (Phases 1-5) on ``path`` and return a FinalReport.
@@ -126,6 +128,9 @@ class ScanOrchestrator:
             - ``"iso"`` — baseline-C2 pipeline: Analyzer on **every** file
               (leaf or not), no context propagation, no Propagator calls. Used
               for the paired H1 comparison (F1_prop vs F1_iso).
+            - ``"flow"`` — two-pass V14 pipeline: isolated analysis on every
+              file, followed by typed source-to-target propagation using the
+              required ``security_flow`` graph.
 
         ``on_report`` (optional) is invoked as ``on_report(relative_path, report)``
         immediately after each module is analysed — used by the experiment runner
@@ -134,10 +139,12 @@ class ScanOrchestrator:
         """
         if not project_name:
             raise ValueError("project_name must be a non-empty string")
-        if mode not in {"prop", "iso"}:
+        if mode not in {"prop", "iso", "flow"}:
             raise ValueError(
-                f"mode must be one of 'prop' or 'iso'; got {mode!r}"
+                f"mode must be one of 'prop', 'iso' or 'flow'; got {mode!r}"
             )
+        if mode == "flow" and security_flow is None:
+            raise ValueError("mode='flow' requires a SecurityFlowGraph")
 
         root = Path(path)
         if not root.exists():
@@ -156,6 +163,28 @@ class ScanOrchestrator:
         # Phase 4: alternation Analyzer / Propagator in reverse-topo order.
         files_by_relpath = {f.relative_path: f for f in graph.files}
         reports: dict[str, LocalReport | PropagatedReport] = {}
+
+        if mode == "flow":
+            assert security_flow is not None  # narrowed by the validation above
+            effective_flow = _scope_security_flow(security_flow, set(files_by_relpath))
+            reports = self._run_flow_mode(
+                root,
+                files_by_relpath,
+                effective_flow,
+                propagator_local_threshold=propagator_local_threshold,
+                on_report=on_report,
+            )
+            if verify_low_confidence is not None:
+                reports = self._audit_low_confidence_locals(
+                    reports, files_by_relpath, threshold=verify_low_confidence
+                )
+            return self._reporter.report(
+                reports=reports,
+                graph=graph,
+                project_name=project_name,
+                line_distance=line_distance,
+                security_flow=effective_flow,
+            )
 
         for node_id in graph.topo_order:
             node = graph.node_by_id(node_id)
@@ -235,6 +264,80 @@ class ScanOrchestrator:
             project_name=project_name,
             line_distance=line_distance,
         )
+
+    def _run_flow_mode(
+        self,
+        root: Path,
+        files_by_relpath: dict[str, FileNode],
+        security_flow: SecurityFlowGraph,
+        *,
+        propagator_local_threshold: float,
+        on_report: Callable[[str, LocalReport | PropagatedReport], None] | None,
+    ) -> dict[str, LocalReport | PropagatedReport]:
+        """Run an isolated pass, then propagate along typed inter-file edges."""
+
+        local_reports: dict[str, LocalReport] = {}
+        for relative_path in sorted(files_by_relpath):
+            file = files_by_relpath[relative_path]
+            local_reports[relative_path] = self._analyzer.analyze(
+                relative_path, _read_code(file.path)
+            )
+
+        reports: dict[str, LocalReport | PropagatedReport] = dict(local_reports)
+        provider = self._make_dep_code_provider(root, files_by_relpath)
+        known_files = set(files_by_relpath)
+        incoming_by_target: dict[str, list[SecurityFlowEdge]] = {}
+        for edge in security_flow.inter_file_edges:
+            if edge.source.file in known_files and edge.target.file in known_files:
+                incoming_by_target.setdefault(edge.target.file, []).append(edge)
+
+        for group in flow_processing_groups(security_flow, known_files):
+            group_members = set(group)
+            for target in group:
+                incoming = tuple(
+                    sorted(
+                        incoming_by_target.get(target, ()),
+                        key=_security_edge_sort_key,
+                    )
+                )
+                if not incoming:
+                    continue
+
+                context: list[LocalReport | PropagatedReport] = []
+                seen_sources: set[str] = set()
+                for edge in incoming:
+                    source = edge.source.file
+                    if source in seen_sources:
+                        continue
+                    seen_sources.add(source)
+                    # Every member of a cycle reads the same isolated snapshot.
+                    # This prevents member ordering from changing the result.
+                    context.append(
+                        local_reports[source]
+                        if source in group_members
+                        else reports[source]
+                    )
+
+                file = files_by_relpath[target]
+                code = _read_code(file.path)
+                propagated = self._propagator.propagate(
+                    target,
+                    code,
+                    context_reports=context,
+                    dep_code_provider=provider,
+                    security_evidence=incoming,
+                )
+                reports[target] = _audit_first_with_inheritance(
+                    local_reports[target],
+                    propagated,
+                    target,
+                    propagator_local_threshold=propagator_local_threshold,
+                )
+
+        if on_report is not None:
+            for relative_path in sorted(reports):
+                on_report(relative_path, reports[relative_path])
+        return reports
 
     def _audit_low_confidence_locals(
         self,
@@ -373,6 +476,33 @@ def _read_code(path: Path) -> str:
     receives byte-for-byte the same code, hence the same prompt and cache key.
     """
     return Path(path).read_text(encoding="utf-8", errors="replace")
+
+
+def _security_edge_sort_key(edge: SecurityFlowEdge) -> tuple[object, ...]:
+    """Stable key for prompt evidence and source-context collection."""
+
+    return (
+        edge.source.file,
+        edge.source.line or 0,
+        edge.target.file,
+        edge.target.line or 0,
+        edge.kind.value,
+        edge.rule_id or "",
+        edge.path_id or "",
+    )
+
+
+def _scope_security_flow(
+    graph: SecurityFlowGraph, known_files: set[str]
+) -> SecurityFlowGraph:
+    """Restrict path evidence to the exact files selected by the parser."""
+
+    edges = tuple(
+        edge
+        for edge in graph.edges
+        if edge.source.file in known_files and edge.target.file in known_files
+    )
+    return graph if edges == graph.edges else graph.model_copy(update={"edges": edges})
 
 
 def _audit_first_with_inheritance(
