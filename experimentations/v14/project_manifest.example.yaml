@@ -1,0 +1,15 @@
+protocol_version: v14
+planned_total_projects: 30
+minimum_non_tied_projects: 20
+technical_repetitions_per_project: 3
+primary_comparison: V14-flow_vs_C2
+primary_test: exact_sign_test_two_sided
+alpha: 0.05
+projects:
+  - project_id: replace-me
+    repository_url: https://github.com/owner/repository
+    commit: full-40-character-sha
+    language: python
+    framework: replace-me
+    inclusion_evidence: replace-me
+    selected_before_outcomes: true

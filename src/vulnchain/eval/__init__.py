@@ -128,10 +128,17 @@ from .h3 import (  # noqa: E402
 )
 from .matching import compare_against_truth, detection_keys  # noqa: E402
 from .mcnemar import mcnemar_test  # noqa: E402
+from .project_evidence import (  # noqa: E402
+    SignTestResult,
+    exact_sign_test,
+    exact_sign_test_power,
+    minimum_non_tied_projects,
+)
 
 __all__ = [
     "ExploitabilityAnnotation",
     "ProjectGroundTruth",
+    "SignTestResult",
     "StatusAnnotation",
     "VulnerabilityAnnotation",
     "aggregate_h2",
@@ -141,10 +148,13 @@ __all__ = [
     "compare_against_truth",
     "compute_e_score",
     "detection_keys",
+    "exact_sign_test",
+    "exact_sign_test_power",
     "load_all_ground_truths",
     "load_project_ground_truth",
     "match_detection",
     "mcnemar_test",
+    "minimum_non_tied_projects",
     "precision_recall_f1",
     "predicted_keys_against_gt",
     "truth_keys",

@@ -3,6 +3,7 @@
 Subcommands:
 
     vulnchain parse <path>        Run the Parser agent (Phases 1-3) on a directory.
+    vulnchain import-security-flow Normalize an external SARIF path artifact.
     vulnchain analyze <file>      Run the Analyser agent on a single source file.
     vulnchain propagate <file>    Run the Propagator agent on a single non-leaf file.
     vulnchain report              Consolidate per-file reports into a FinalReport.
@@ -34,6 +35,7 @@ from .llm.config import build_default_clients, load_llm_config
 from .llm.cost import TokenCounter
 from .parser import Language, run_parser
 from .parser.models import ProjectGraph
+from .security_flow import SarifSecurityFlowProvider
 
 
 @click.group()
@@ -117,6 +119,72 @@ def _format_summary(graph, path: Path) -> str:  # type: ignore[no-untyped-def]
         f"{n_cycles} cycles, "
         f"{n_unresolved} unresolved imports"
     )
+
+
+@main.command("import-security-flow")
+@click.argument(
+    "sarif",
+    type=click.Path(
+        exists=True,
+        file_okay=True,
+        dir_okay=False,
+        readable=True,
+        path_type=Path,
+    ),
+)
+@click.option(
+    "--project-root",
+    type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path),
+    required=True,
+    help="Project root used to convert absolute SARIF paths to portable relative paths.",
+)
+@click.option(
+    "--provider",
+    default="codeql",
+    show_default=True,
+    help="Program-analysis provider recorded on every normalized edge.",
+)
+@click.option(
+    "--output",
+    "-o",
+    type=click.Path(dir_okay=False, writable=True, path_type=Path),
+    default=None,
+    help="Write normalized JSON to this file instead of stdout.",
+)
+@click.option(
+    "--summary/--no-summary",
+    default=False,
+    help="Print auditable artifact counters instead of normalized JSON.",
+)
+def import_security_flow_command(
+    sarif: Path,
+    project_root: Path,
+    provider: str,
+    output: Path | None,
+    summary: bool,
+) -> None:
+    """Normalize SARIF code-flow paths without changing the dependency DAG."""
+
+    try:
+        graph = SarifSecurityFlowProvider(sarif, provider=provider).build(project_root)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+
+    if summary:
+        click.echo(
+            f"{sarif}: {graph.results_seen} results, "
+            f"{graph.code_flows_seen} code flows, {len(graph.edges)} typed edges, "
+            f"{len(graph.inter_file_edges)} inter-file edges, "
+            f"{graph.skipped_locations} skipped locations"
+        )
+        return
+
+    rendered = graph.model_dump_json(indent=2)
+    if output is None:
+        click.echo(rendered)
+    else:
+        output.write_text(rendered, encoding="utf-8")
+        click.echo(f"Wrote {output} ({len(rendered)} bytes)", err=True)
 
 
 @main.command("analyze")

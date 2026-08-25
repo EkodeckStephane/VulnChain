@@ -1,0 +1,23 @@
+schema_version: v14
+relations:
+  - relation_id: replace-me
+    project_id: replace-me
+    commit: full-40-character-sha
+    expected_label: positive
+    cwe_id: CWE-89
+    framework: replace-me
+    ordered_path:
+      - file: src/route.py
+        line: 10
+        role: source
+      - file: src/service.py
+        line: 24
+        role: intermediate
+      - file: src/db.py
+        line: 41
+        role: sink
+    sanitizer_evidence: []
+    annotator_a: positive
+    annotator_b: positive
+    adjudicated_label: positive
+    rationale: replace-me
