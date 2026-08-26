@@ -44,6 +44,11 @@ The paired comparison uses the same project commits and local candidates.
 CodeQL CLI, query packs, custom models, model identifiers, prompts and matching
 rules are pinned before campaign execution.
 
+The V14 LLM pin is `deepseek-v4-flash` through the OpenAI-compatible endpoint,
+with thinking explicitly disabled, temperature `0.0`, JSON-object output and
+post-response schema validation. The retired `deepseek-chat` identifier remains
+limited to historical V13 artifacts and is excluded from V14 execution.
+
 ## V14.2 executable binding
 
 The implementation exposes two distinct, auditable boundaries:

@@ -607,7 +607,7 @@ Variables reconnues :
 ```bash
 export DEEPSEEK_API_KEY="..."
 export GEMINI_API_KEY="..."
-export VULNCHAIN_DEFAULT_MODEL="deepseek-chat"
+export VULNCHAIN_DEFAULT_MODEL="deepseek-v4-flash"
 export VULNCHAIN_LLM_CACHE_DIR=".llm_cache"
 ```
 
@@ -635,7 +635,7 @@ Exemple de fichier local :
 
 ```bash
 DEEPSEEK_API_KEY=...
-VULNCHAIN_DEFAULT_MODEL=deepseek-chat
+VULNCHAIN_DEFAULT_MODEL=deepseek-v4-flash
 VULNCHAIN_LLM_CACHE_DIR=.llm_cache
 PYTHONHASHSEED=42
 ```

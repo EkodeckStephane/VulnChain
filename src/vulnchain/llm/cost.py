@@ -29,9 +29,10 @@ MODEL_PRICING: dict[str, tuple[float, float]] = {
     # DeepSeek (OpenAI-compatible)
     "deepseek-chat":       (0.27, 1.10),
     "deepseek-reasoner":   (0.55, 2.19),
-    # Sprint 17 — input = tarif cache-miss ($0.14) ; cache-hit ($0.028) non
-    # distingué par TokenUsage, on retient le tarif prudent. Output $0.28.
-    "deepseek-v4-flash":   (0.14, 0.28),
+    # V14 — conservative peak, cache-miss rates frozen for reproducibility.
+    # The provider also advertises lower off-peak and cache-hit rates, which
+    # TokenUsage cannot distinguish. Actual invoices remain the authority.
+    "deepseek-v4-flash":   (0.44, 1.32),
 }
 
 

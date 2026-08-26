@@ -5,6 +5,13 @@ technical_repetitions_per_project: 3
 primary_comparison: V14-flow_vs_C2
 primary_test: exact_sign_test_two_sided
 alpha: 0.05
+llm:
+  provider: deepseek
+  model: deepseek-v4-flash
+  endpoint: https://api.deepseek.com
+  thinking: disabled
+  temperature: 0.0
+  response_format: json_object
 projects:
   - project_id: replace-me
     repository_url: https://github.com/owner/repository

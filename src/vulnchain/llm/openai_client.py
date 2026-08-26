@@ -16,6 +16,7 @@ when the SDK is absent.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 from .base import (
@@ -41,6 +42,7 @@ class OpenAIClient:
         base_url: str | None = None,
         timeout: float = 60.0,
         strict_json_schema: bool = True,
+        default_request_args: Mapping[str, Any] | None = None,
     ) -> None:
         if not api_key:
             raise LLMUnavailable(
@@ -60,6 +62,7 @@ class OpenAIClient:
         self.model_id = model_id
         self._client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout)
         self._strict = strict_json_schema
+        self._default_request_args = dict(default_request_args or {})
 
     def call(self, request: LLMRequest) -> LLMResponse:
         try:
@@ -109,6 +112,7 @@ class OpenAIClient:
                 }
             else:
                 kwargs["response_format"] = {"type": "json_object"}
+        kwargs.update(self._default_request_args)
         kwargs.update(request.extra)
         return kwargs
 

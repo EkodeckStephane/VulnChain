@@ -3,7 +3,7 @@
 Honours the variables defined in ``v2/.env``:
 
 - ``DEEPSEEK_API_KEY``, ``GEMINI_API_KEY`` — provider credentials.
-- ``VULNCHAIN_DEFAULT_MODEL`` — model identifier (e.g. ``deepseek-chat``)
+- ``VULNCHAIN_DEFAULT_MODEL`` — model identifier (e.g. ``deepseek-v4-flash``)
   used to determine the primary provider.
 - ``VULNCHAIN_LLM_CACHE_DIR`` — optional override for the on-disk cache
   location. Defaults to ``~/.cache/vulnchain/llm``.
@@ -72,7 +72,7 @@ def load_llm_config(env: Mapping[str, str] | None = None) -> LLMConfig:
     if env is None:
         env = os.environ
 
-    model = env.get("VULNCHAIN_DEFAULT_MODEL", "deepseek-chat")
+    model = env.get("VULNCHAIN_DEFAULT_MODEL", "deepseek-v4-flash")
     provider = _detect_provider(model)
     api_key = env.get(_API_KEY_VAR[provider])
 
@@ -98,7 +98,7 @@ def build_default_clients(
 ) -> list[LLMClient]:
     """Instantiate the documented fallback chain (spec §6.6).
 
-    Order: DeepSeek-V3 ≻ Gemini-Flash, restricted to
+    Order: DeepSeek-V4-Flash ≻ Gemini-Flash, restricted to
     providers whose API key is configured.
 
     The ``primary`` model from ``config`` is always tried first when
@@ -116,7 +116,7 @@ def build_default_clients(
         seen_providers.add(config.provider)
 
     fallback_specs: list[tuple[Provider, str, str | None]] = [
-        ("deepseek", "deepseek-chat", "https://api.deepseek.com"),
+        ("deepseek", "deepseek-v4-flash", "https://api.deepseek.com"),
         ("gemini", "gemini-2.0-flash", None),
     ]
     for provider, model, base_url in fallback_specs:
@@ -158,11 +158,17 @@ def _build_client(
         if provider == "deepseek":
             # DeepSeek exposes an OpenAI-compatible API; reuse OpenAIClient.
             # DeepSeek rejects response_format=json_schema → json_object mode.
+            # V4 enables thinking by default. Disable it explicitly so the
+            # frozen temperature=0 campaign remains deterministic and the
+            # response contains only the schema-constrained JSON payload.
             return OpenAIClient(
                 model_id=model,
                 api_key=api_key,
                 base_url=base_url,
                 strict_json_schema=False,
+                default_request_args={
+                    "extra_body": {"thinking": {"type": "disabled"}}
+                },
             )
         if provider == "gemini":
             return GeminiClient(model_id=model, api_key=api_key)
