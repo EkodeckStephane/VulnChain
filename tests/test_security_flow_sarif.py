@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from vulnchain.security_flow import SecurityEdgeKind, normalize_sarif
+from vulnchain.security_flow.sarif import _relative_windows_artifact
 
 
 def _sarif_payload() -> dict:
@@ -114,6 +115,30 @@ def test_normalize_sarif_maps_absolute_project_paths(tmp_path: Path) -> None:
     graph = normalize_sarif(payload, project_root=tmp_path)
 
     assert graph.edges[0].source.file == "src/api.py"
+
+
+@pytest.mark.parametrize(
+    "candidate",
+    [
+        r"C:\work\VulnChain\src\api.py",
+        "/C:/work/VulnChain/src/api.py",
+    ],
+)
+def test_relative_windows_artifact_maps_drive_paths(candidate: str) -> None:
+    assert (
+        _relative_windows_artifact(candidate, r"C:\work\VulnChain")
+        == "src/api.py"
+    )
+
+
+def test_relative_windows_artifact_rejects_external_drive_path() -> None:
+    assert (
+        _relative_windows_artifact(
+            r"C:\work\external\api.py",
+            r"C:\work\VulnChain",
+        )
+        is None
+    )
 
 
 def test_normalize_sarif_rejects_empty_runs(tmp_path: Path) -> None:

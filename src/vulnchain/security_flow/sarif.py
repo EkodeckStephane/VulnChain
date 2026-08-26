@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 from urllib.parse import unquote, urlparse
 
@@ -21,6 +21,7 @@ from .models import (
 )
 
 _CWE_PATTERN = re.compile(r"(?:CWE-|cwe[-/])(\d+)", re.IGNORECASE)
+_WINDOWS_DRIVE_PATH = re.compile(r"^/?[A-Za-z]:[\\/]")
 
 
 class SarifSecurityFlowProvider:
@@ -194,8 +195,16 @@ def _location_from_sarif(
 
 def _relative_artifact_uri(uri: str, project_root: Path) -> str | None:
     decoded = unquote(uri)
+    # ``urlparse(r"C:\\repo\\file.py")`` treats ``C`` as a URI scheme.
+    # Recognize drive-qualified Windows paths first so CodeQL SARIF produced
+    # on Windows remains relative to the analyzed project.
+    if _WINDOWS_DRIVE_PATH.match(decoded):
+        return _relative_windows_artifact(decoded, str(project_root))
+
     parsed = urlparse(decoded)
     if parsed.scheme == "file":
+        if _WINDOWS_DRIVE_PATH.match(parsed.path):
+            return _relative_windows_artifact(parsed.path, str(project_root))
         candidate = Path(parsed.path)
     elif parsed.scheme:
         return None
@@ -211,6 +220,26 @@ def _relative_artifact_uri(uri: str, project_root: Path) -> str | None:
         return None
     normalized = candidate.as_posix().lstrip("./")
     return normalized or None
+
+
+def _relative_windows_artifact(candidate_text: str, project_root_text: str) -> str | None:
+    """Relativize a drive-qualified Windows path using Windows path rules."""
+
+    # RFC 8089 file URIs encode a drive path as ``/C:/...``.
+    if candidate_text.startswith("/"):
+        candidate_text = candidate_text[1:]
+
+    candidate = PureWindowsPath(candidate_text)
+    project_root = PureWindowsPath(project_root_text)
+    if not candidate.is_absolute() or not project_root.is_absolute():
+        return None
+    try:
+        relative = candidate.relative_to(project_root)
+    except ValueError:
+        return None
+    if not relative.parts or ".." in relative.parts:
+        return None
+    return PurePosixPath(*relative.parts).as_posix()
 
 
 def _extract_cwes(result: dict[str, Any]) -> tuple[str, ...]:
